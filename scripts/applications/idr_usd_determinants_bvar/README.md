@@ -30,6 +30,12 @@ results failed a check:
   no same-quarter effect of a BI shock on GDP and prices. Its magnitudes lead for BI-hike numbers.
 - **Fix B** (`--set identification.foreign_scheme=signs --tag sens_foreign_signs`):
   a sign-identified global block that separates Fed tightening from US growth news.
+  The direct joint run accepts only 83 of 2 million rotations, so the reported fix B
+  (`outputs/v2_sens_foreign_signs_matched/`) is built from the baseline's 1,000 accepted
+  draws. Each draw gets 100 global rotations, and those that pass fix B's signs are kept.
+  This keeps the joint posterior's weighting of parameter draws by both the global and
+  the domestic acceptance rates. Sampling the global block alone drops the domestic
+  weight; it is kept only as a comparison and gives nearly the same answers.
 
 ## Key findings
 
@@ -94,7 +100,8 @@ python scripts/applications/idr_usd_determinants_bvar/report.py
 ```
 
 Each `replicate.py` run writes to `outputs/<version>[_<tag>]/`. `run_sensitivities.py`
-reruns fixes A and B (including fix B sampled on the global block alone) and the
+reruns fixes A and B (including the matched fix B and, for comparison, fix B sampled
+on the global block alone) and the
 seven robustness runs (tighter prior, pre-COVID sample, 1 and 3 lags, VIX ordered
 first, bond and equity outflows split, domestic shocks in reverse order).
 `report.py` reads them all and writes `outputs/report.html` and

@@ -95,6 +95,10 @@ def band_axes(ax, h, qq, colour, label=None, lw=1.6, alpha=0.18):
 # Load runs
 # ---------------------------------------------------------------------------
 runs = {k: R.load_run(folder) for k, (folder, _) in R.RUNS.items()}
+# Fix B as reported: matched to the baseline's accepted draws (run_sensitivities.run_fixb_matched)
+runs["sens_b_matched"] = R.load_run("v2_sens_foreign_signs_matched")
+if runs["sens_b_matched"] is None:
+    raise SystemExit("missing outputs/v2_sens_foreign_signs_matched: run run_sensitivities.py --only sens_foreign_signs_matched")
 base = runs["baseline"]
 irf = base["irf"]
 V, S = list(irf.variable_names), list(irf.shock_names)
@@ -393,9 +397,9 @@ num("OutBondShare", 100 * np.median(-D[:, 0, I["bond_flow"], J["portfolio_outflo
                                   / -(D[:, 0, I["bond_flow"], J["portfolio_outflow"]] + D[:, 0, I["eq_flow"], J["portfolio_outflow"]])), "{:.0f}")
 
 # ---------------------------------------------------------------------------
-# Figure 3: fix B, Fed tightening vs US growth news (global-block-only run)
+# Figure 3: fix B, Fed tightening vs US growth news (joint posterior, matched draws)
 # ---------------------------------------------------------------------------
-b = runs["sens_b_fast"]["irf"]
+b = runs["sens_b_matched"]["irf"]
 bV, bS = list(b.variable_names), list(b.shock_names)
 fig, axs = plt.subplots(2, 3, figsize=(7.0, 3.9), sharex=True)
 panels = [("idr", "USD/IDR, %"), ("gdp", "Real GDP, %"), ("cds", "Sovereign CDS, %"),
@@ -425,14 +429,26 @@ for s, tag in [("us_tightening", "Fed"), ("us_growth_news", "News")]:
     num(f"{tag}Bond", b.median[0, bV.index("bond_flow"), jj], "{:.2f}")
     num(f"{tag}Bi", 100 * b.median[1, bV.index("bi_rate"), jj], "{:.0f}")
 NUM["FixBJointDraws"] = str(runs["sens_b"]["log"]["identification_bands"]["n_accepted"])
-NUM["FixBFastDraws"] = str(b.metadata["n_accepted"])
-num("FixBFastAccept", 100 * b.metadata["acceptance_rate"], "{:.1f}")
+NUM["FixBMatchedDraws"] = f'{b.metadata["n_accepted"]:,}'.replace(",", "{,}")
+NUM["FixBMatchedBase"] = str(b.metadata["n_baseline_draws"])
+NUM["FixBMatchedRot"] = str(b.metadata["rotations_per_draw"])
+num("FixBMatchedEff", b.metadata["effective_baseline_draws"], "{:.0f}")
+num("FixBMatchedAccept", 100 * b.metadata["acceptance_rate"], "{:.1f}")
+fast = runs["sens_b_fast"]["irf"]
+NUM["FixBFastDraws"] = str(fast.metadata["n_accepted"])
+num("FixBFastAccept", 100 * fast.metadata["acceptance_rate"], "{:.1f}")
+# The two approximations the matched run replaces: global block alone, and the 83-draw joint run
+for run, tag in [(fast, "Fast"), (runs["sens_b"]["irf"], "Joint")]:
+    jj, ii = list(run.shock_names).index("us_tightening"), list(run.variable_names).index("idr")
+    num(f"{tag}FedIdrOne", run.median[1, ii, jj], "{:.2f}")
+    num(f"{tag}FedIdrOneLo", run.lower_68[1, ii, jj], "{:.2f}")
+    num(f"{tag}FedIdrOneHi", run.upper_68[1, ii, jj], "{:.2f}")
 
 # ---------------------------------------------------------------------------
 # Robustness table
 # ---------------------------------------------------------------------------
 ROB = [("baseline", "Baseline"), ("v1", "Without the CDS (11 variables)"),
-       ("sens_a", "Fix A: BI shock lagged on GDP and CPI"), ("sens_b_fast", "Fix B: sign-identified global block"),
+       ("sens_a", "Fix A: BI shock lagged on GDP and CPI"), ("sens_b_matched", "Fix B: sign-identified global block"),
        ("rob_lambda1_0.1", r"Tighter prior ($\lambda_1 = 0.1$)"), ("rob_precovid", "Sample ends 2019Q4"),
        ("rob_lags1", "One lag"), ("rob_lags3", "Three lags"), ("rob_vix_first", "VIX ordered first"),
        ("rob_split_flows", "Debt and equity outflows split"), ("rob_reversed_domestic", "Domestic shocks reversed")]
@@ -450,21 +466,19 @@ for key, label in ROB:
         return fmt_cell(ir.median[hh, ii, jj], ir.lower_68[hh, ii, jj], ir.upper_68[hh, ii, jj])[0]
     outflow = "portfolio_outflow" if "portfolio_outflow" in ss else "bond_outflow"
     dom = [c(outflow, 1), c("bi_tightening", 4), c("fx_sales", 1)]
-    if key == "sens_b_fast":
-        dom = ["n.i."] * 3
     shares = []
     for hh in (4, 20):
         fm = r.get("fevd_mt", {}).get(hh)
         shares.append(f"{100 * fm.loc['idr', [x for x in fm.columns if x in R.FOREIGN_SHOCKS]].sum():.0f}" if fm is not None else "--")
     gshare[key] = shares
     n_acc = (r.get("log", {}).get("identification_bands", {}).get("n_accepted") or ir.metadata.get("n_accepted"))
-    usd_cell = c("usd", 1) if key != "sens_b_fast" else c("us_tightening", 1) + r"$^{a}$"
+    usd_cell = c("usd", 1) if key != "sens_b_matched" else c("us_tightening", 1) + r"$^{a}$"
     rows.append(f"{label} & {n_acc} & {usd_cell} & {c('global_risk', 1)} & {c('commodity_tot', 1)} & "
                 + " & ".join(dom) + " & " + " & ".join(shares) + r" \\")
-    if key in ("sens_b_fast",):
+    if key == "sens_b_matched":
         rows.append(r"\midrule")
 (TAB / "tab_robust.tex").write_text("\n".join(rows) + "\n")
-robkeys = [k for k, _ in ROB if k not in ("baseline", "sens_b_fast")]
+robkeys = [k for k, _ in ROB if k not in ("baseline", "sens_b_matched")]
 num("GlobalPtFourLo", min(float(gshare[k][0]) for k in robkeys + ["baseline"]), "{:.0f}")
 num("GlobalPtFourHi", max(float(gshare[k][0]) for k in robkeys + ["baseline"]), "{:.0f}")
 num("GlobalPtTwentyLo", min(float(gshare[k][1]) for k in robkeys + ["baseline"]), "{:.0f}")

@@ -181,3 +181,10 @@
 - Flag: lib gap: zero_sign_restricted_irf cannot return its accepted draws; replicate.identify() captures them by patching IRFContainer.from_draws
 - Flag: lib gap: VARReport.add_diagnostics docstring names research_log['diagnostics'] but needs the {per_equation, system} layout; report.diagnostics_table_input() adapts
 - Flag: lib gap: no marginal likelihood for the asymmetric (block-exogeneity) Minnesota path; lambda_1 was chosen on the symmetric GLP criterion
+
+### revision (iteration 3, 2026-12-04T14:58:59Z)
+
+- Inputs: Methodological comment on the paper: the global-only fix B run weights parameter draws by the global acceptance rate a_G(theta) alone, while the joint sampler weights them by a_G(theta) a_D(theta); 83 joint draws do not establish equivalence
+- Outputs: Comment confirmed in lib: zero_sign_restricted_irf cycles parameter draws round-robin with one rotation per attempt, so accepted draws are weighted by the joint acceptance rate. Matched construction from the baseline's 1,000 accepted draws (theta ~ p(theta) a_D(theta)), 100 Haar global rotations each: 5,882 draws, effective sample 857 baseline draws; baseline global sign check passes at 4000/4000 parameter draws, so the construction is exact. Fed tightening -> IDR at 1q: matched +1.43 [0.53, 2.27], global-only +1.36 [0.48, 2.22], joint (83 draws) +1.42 [0.48, 2.19]. Recursive global responses under p(theta) vs a_D-weighted draws are the same (USD -> IDR at 1q +2.17 in both): a_D barely tilts theta.
+- Decision: Report fix B from the matched construction (run_sensitivities.run_fixb_matched); keep the global-only and 83-draw joint runs as comparisons; revise paper section 5.2, Figure 3, Table 6 (fix B domestic responses now shown) and Appendix A; disclose in section 4.4 that ARRW importance weights are not applied (source: parametric; not separately confirmed). Rationale: The matched draws target the joint posterior exactly; the global-only run is an approximation
+- Flag: outputs/report.html and report.py still show the global-only fix B (Stage 6 artifact, not regenerated)
