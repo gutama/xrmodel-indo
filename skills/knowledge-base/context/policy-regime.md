@@ -1,6 +1,6 @@
 # Policy regime: Indonesia
 
-> **Status: DRAFT (2026-12-04), awaiting user verification.** Agent-drafted
+> **Status: accepted by the user as sufficient (2026-12-04); agent-drafted.** Agent-drafted
 > from parametric knowledge; items marked *(verify)* are least certain.
 
 ## Current regime

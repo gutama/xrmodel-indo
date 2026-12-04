@@ -1,6 +1,6 @@
 # Economy profile: Indonesia
 
-> **Status: DRAFT (2026-12-04), awaiting user verification.** Drafted by the
+> **Status: accepted by the user as sufficient (2026-12-04); agent-drafted.** Drafted by the
 > agent from parametric knowledge (training data to mid-2026). Items marked
 > *(verify)* are the least certain. Edit freely; specific knowledge here
 > overrides the agent's defaults in every later run.
