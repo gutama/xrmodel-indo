@@ -13,6 +13,7 @@ data/registry.local.yaml
 data/uk_macro/
 data/jk_shocks/
 data/romer_romer_shocks/
+data/idr_quarterly/
 
 # Staging area for user-staged data files (e.g., narrative shock CSVs that
 # aren't on a stable public URL; see scripts/replications/romer_romer_2004_narrative_mp/).
