@@ -1,0 +1,224 @@
+"""
+USD/IDR determinants and policy levers: quarterly small-open-economy BVAR.
+
+Mode C application (MaRCo@BIS). Thin orchestration over ``scripts/lib``:
+
+  1. build the model variables from the ``idr_quarterly`` cache (fetch_data.py)
+  2. Minnesota BVAR with the foreign block exogenous (``exogenous_block``)
+  3. diagnostics (residuals, stability, lag criteria)
+  4. zero + sign identification (ARRW 2018): IRFs with parameter uncertainty,
+     plus a point-parameter run whose Fry-Pagan median-target rotation gives a
+     single coherent impact matrix for the variance and historical decompositions
+  5. save numerical outputs to ``outputs/``
+
+All settings come from this folder's ``config.yaml``.
+Run from the repository root:  .venv/bin/python scripts/applications/idr_usd_determinants_bvar/replicate.py
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import yaml
+
+HERE = Path(__file__).resolve().parent
+PROJECT_ROOT = HERE.parent.parent.parent
+OUT = HERE / "outputs"
+sys.path.insert(0, str(HERE.parent.parent))
+
+import lib  # noqa: E402
+
+RAW_COLUMNS = ["us2y", "vix", "usd_broad", "ctot", "rgdp", "ngdp", "cpi", "bi_rate",
+               "bop_debt", "bop_equity", "idr_usd", "reserves"]
+
+
+def load_config() -> dict:
+    return yaml.safe_load((HERE / "config.yaml").read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------------------
+# 1. Data
+# ---------------------------------------------------------------------------
+
+def splice_policy_rate(rate: pd.Series, switch_month: str, shift_pp: float) -> pd.Series:
+    """Shift quarterly-average policy rate for months before the instrument switch.
+
+    The index is the quarter's last month; a quarter containing k pre-switch
+    months (of 3) is shifted by k/3 * shift_pp.
+    """
+    switch = pd.Period(switch_month, "M")
+    out = rate.copy()
+    for ts in rate.index:
+        last = pd.Period(ts, "M")
+        months = [last - 2, last - 1, last]
+        k = sum(m < switch for m in months)
+        out[ts] = rate[ts] + shift_pp * k / 3.0
+    return out
+
+
+def seasonally_adjust_log(level100: pd.Series) -> pd.Series:
+    """Remove deterministic quarterly seasonality from 100*log level via its first difference."""
+    d = level100.diff()
+    q = d.index.quarter
+    seasonal = d.groupby(q).transform("mean") - d.mean()
+    d_sa = (d - seasonal).fillna(0.0)
+    return level100.iloc[0] + d_sa.cumsum()
+
+
+def build_data(cfg: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
+    dc = cfg["data"]
+    raw = lib.load_dataset(source=dc["source"], series={c: c for c in RAW_COLUMNS},
+                           start=dc["sample_start"], end=dc["sample_end"])
+    cols = {}
+    for v in dc["variables"]:
+        kind, _, src = v["build"].partition(":")
+        if kind == "level":
+            cols[v["name"]] = raw[src]
+        elif kind == "log100":
+            cols[v["name"]] = 100.0 * np.log(raw[src])
+        elif kind == "cpi_sa":
+            cols[v["name"]] = seasonally_adjust_log(100.0 * np.log(raw["cpi"]))
+        elif kind == "bi_rate_spliced":
+            sp = dc["bi_rate_splice"]
+            cols[v["name"]] = splice_policy_rate(raw["bi_rate"], sp["switch_month"], sp["shift_pp"])
+        elif kind == "flow_pct_gdp":
+            ngdp_usd_mn = raw["ngdp"] / raw["idr_usd"]          # ngdp in millions of IDR
+            cols[v["name"]] = raw[src] / 1e6 / ngdp_usd_mn * 100.0  # flows in USD
+        else:
+            raise ValueError(f"unknown build rule {v['build']!r}")
+    data = pd.DataFrame(cols)[[v["name"] for v in dc["variables"]]]
+    if data.isna().any().any():
+        raise ValueError(f"missing values in model data:\n{data.isna().sum()}")
+    return data, raw
+
+
+# ---------------------------------------------------------------------------
+# 2-3. Estimation and diagnostics
+# ---------------------------------------------------------------------------
+
+def estimate(cfg: dict, data: pd.DataFrame):
+    pc = cfg["model"]["prior"]
+    prior = lib.MinnesotaPrior(
+        lambda_1=pc["lambda_1"], lambda_2=pc["lambda_2"], lambda_3=pc["lambda_3"],
+        lambda_4=pc["lambda_4"], mu=pc["mu"], delta=pc["delta"],
+        lambda_bex=pc["lambda_bex"],
+        rw_deltas=[float(v["rw_delta"]) for v in cfg["data"]["variables"]],
+    )
+    return lib.fit_minnesota_bvar(data, lags=cfg["model"]["lags"], prior=prior,
+                                  exogenous_block=cfg["model"]["exogenous_block"])
+
+
+# ---------------------------------------------------------------------------
+# 4. Identification
+# ---------------------------------------------------------------------------
+
+def restrictions(cfg: dict) -> tuple[dict, dict]:
+    ic = cfg["identification"]
+    foreign = cfg["model"]["exogenous_block"]
+    signs: dict[str, dict[str, int]] = {}
+    zeros: dict[str, list[dict]] = {}
+    for shock, s in ic["domestic_shocks"].items():
+        signs[shock] = {k: int(v) for k, v in s.items()}
+        zeros[shock] = [{"variable": f, "horizon": 0} for f in foreign]
+    for i, (shock, s) in enumerate(ic["foreign_shocks"].items()):
+        signs[shock] = {k: int(v) for k, v in s.items()}
+        if i > 0:
+            zeros[shock] = [{"variable": f, "horizon": 0} for f in foreign[:i]]
+    return signs, zeros
+
+
+def identify(cfg: dict, fit, parameter_uncertainty: bool, seed: int):
+    ic = cfg["identification"]
+    signs, zeros = restrictions(cfg)
+    return lib.zero_sign_restricted_irf(
+        fit, horizon=cfg["irf"]["horizon"], sign_restrictions=signs,
+        zero_restrictions=zeros, restriction_horizons=ic["restriction_horizons"],
+        target_accepted=ic["target_accepted"], max_rotations=ic["max_rotations"],
+        seed=seed, parameter_uncertainty=parameter_uncertainty,
+        n_param_draws=ic["n_param_draws"] if parameter_uncertainty else None,
+    )
+
+
+def decompositions(cfg: dict, fit, irf_point) -> dict:
+    """FEVD and historical decomposition at the Fry-Pagan median-target rotation."""
+    mt = irf_point.metadata["median_target"]
+    A0 = np.asarray(mt["irf"])[0]                       # (n, n) impact matrix
+    shocks = list(irf_point.shock_names)
+    names = list(fit.variable_names)
+    fevd = {}
+    for h in cfg["fevd_horizons"]:
+        S = lib.structural_fevd(fit, A0, horizon=h, shock_names=shocks)
+        fevd[h] = pd.DataFrame(S, index=names, columns=shocks)
+    hd = lib.historical_decomposition(fit, A0, shock_names=shocks)
+    return {"A0": A0, "fevd": fevd, "hd": hd, "median_target": mt}
+
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+
+def main() -> int:
+    cfg = load_config()
+    seed = cfg["application"]["random_seed"]
+    np.random.seed(seed)
+    OUT.mkdir(exist_ok=True)
+    print(f"== {cfg['application']['title']} [{cfg['application']['version']}]")
+
+    print("[1/4] data")
+    data, raw = build_data(cfg)
+    data.to_csv(OUT / "model_data.csv")
+    print(f"      {data.shape[1]} variables, {data.index[0]:%Y-%m} -> {data.index[-1]:%Y-%m} (T={len(data)})")
+
+    print("[2/4] estimation + diagnostics")
+    fit = estimate(cfg, data)
+    diag = lib.diagnostics(fit, max_lag_search=cfg["model"]["max_lag_search"], lb_lags=8, arch_lags=4)
+    print(diag.summary())
+    max_eig = float(lib.max_eigenvalue_modulus(fit.lag_matrices()))
+    print(f"      max companion eigenvalue: {max_eig:.4f}")
+
+    print("[3/4] identification: IRFs with parameter uncertainty")
+    irf_bands = identify(cfg, fit, parameter_uncertainty=True, seed=seed)
+    m = irf_bands.metadata
+    print(f"      accepted {m['n_accepted']}/{m['n_attempted']} (rate {m['acceptance_rate']:.4f})")
+    print("[4/4] identification at point parameters -> FEVD + historical decomposition")
+    irf_point = identify(cfg, fit, parameter_uncertainty=False, seed=seed + 1)
+    m2 = irf_point.metadata
+    print(f"      accepted {m2['n_accepted']}/{m2['n_attempted']} (rate {m2['acceptance_rate']:.4f})")
+    dec = decompositions(cfg, fit, irf_point)
+
+    # ---- save numerical outputs
+    irf_bands.save_snapshot(str(OUT / "irf_bands.json"))
+    irf_point.save_snapshot(str(OUT / "irf_point_params.json"))
+    for h, df in dec["fevd"].items():
+        df.to_csv(OUT / f"fevd_h{h}.csv")
+    hd = dec["hd"]
+    for shock, df in hd.shocks.items():
+        df.to_csv(OUT / f"hd_{shock}.csv")
+    hd.deterministic_plus_initial.to_csv(OUT / "hd_deterministic_plus_initial.csv")
+    pd.DataFrame(dec["A0"], index=fit.variable_names, columns=irf_point.shock_names).to_csv(OUT / "impact_matrix_median_target.csv")
+    run_log = {
+        "run_at": datetime.now(timezone.utc).isoformat(),
+        "script": str(Path(__file__).relative_to(PROJECT_ROOT)),
+        "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "config_sha256": hashlib.sha256((HERE / "config.yaml").read_bytes()).hexdigest(),
+        "data_source": raw.attrs.get("source"),
+        "sample": [f"{data.index[0]:%Y-%m}", f"{data.index[-1]:%Y-%m}"], "T": len(data),
+        "lags": fit.p, "max_eig": max_eig,
+        "diagnostics": diag.to_log_dict(),
+        "identification_bands": {k: v for k, v in m.items() if k != "median_target"},
+        "identification_point": {k: v for k, v in m2.items() if k != "median_target"},
+        "median_target_distance": dec["median_target"]["distance"],
+    }
+    (OUT / "research_log.json").write_text(json.dumps(run_log, indent=2, default=str))
+    print(f"\nOutputs written to {OUT.relative_to(PROJECT_ROOT)}/")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
