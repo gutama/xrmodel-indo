@@ -67,7 +67,8 @@ results failed a check:
 `fetch_data.py` downloads from public sources (BIS SDMX, IMF data portal, FRED,
 the CSIS registry page that embeds Bank Indonesia's monthly CDS series) and
 registers the panel as `idr_quarterly`. The CDS before 2014 is a quarterly series
-supplied by the user (source not stated). **It is not distributed**: place it at
+from an internal Bank Indonesia model, supplied by the author. **It is not public and
+not distributed**: place it at
 `data/staging/idr/user_cds_quarterly.csv` (columns `quarter,cds_5y_bp`; one row per quarter from `2000Q1` to `2013Q4`, spread in basis points) before running.
 
 ## How to run (from the repository root)
@@ -120,6 +121,3 @@ python scripts/applications/idr_usd_determinants_bvar/paper/make_figures.py
 ```bash
 cd scripts/applications/idr_usd_determinants_bvar/paper && latexmk -pdf paper.tex
 ```
-
-The author name, affiliation and the source of the pre-2014 CDS series are
-placeholders in the paper (shown in red) and need filling in before circulation.

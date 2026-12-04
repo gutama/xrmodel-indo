@@ -19,13 +19,12 @@
 % file, which would start a new row before \bottomrule.
 \makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
 \newcommand{\pp}{percentage point}
-\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
 \setstretch{1.25}
 \setlength{\parskip}{0.35em}
 
 \title{\textbf{What Moves the Rupiah?}\\[0.3em]
 \large Global Shocks, Portfolio Flows and the Limits of Policy in Indonesia}
-\author{\todo{Author name and affiliation}\thanks{\todo{Contact details.} The views expressed are the author's own. Code to reproduce every number, table and figure is in the replication package described in Appendix~\ref{app:repro}.}}
+\author{Ginanjar Utama\thanks{Institut Teknologi Bandung. Email: \href{mailto:ginanjar.utama@gmail.com}{\texttt{ginanjar.utama@gmail.com}}. The views expressed are the author's own. Code to reproduce every number, table and figure is in the replication package described in Appendix~\ref{app:repro}.}\\[0.3em]\normalsize Institut Teknologi Bandung}
 \date{December 2026 \\[0.3em] \small Working paper. Comments welcome.}
 
 \begin{document}
@@ -75,7 +74,7 @@ Two features of this framework shape the empirical design. First, BI leans again
 
 Table~\ref{tab:data} lists the twelve variables. Monthly and daily series are averaged over complete quarters. Real GDP, prices, the exchange rate, reserves, the dollar index, the VIX, the commodity terms of trade and the CDS spread enter as 100 times their logarithm, so responses are in percent. Interest rates enter in percent. Portfolio inflows, the net incurrence of liabilities in debt securities and in equity and investment-fund shares from the balance of payments, enter as a percent of quarterly nominal GDP converted to dollars at the quarterly average exchange rate. Consumer prices are seasonally adjusted by removing the average growth rate of each calendar quarter. The policy rate is spliced at the 2016 instrument change by subtracting 1.25 \pp s from months before August 2016, so the series is continuous through the switch.
 
-The sovereign CDS spread joins two sources with no overlap. From January 2014 I use Bank Indonesia's monthly five-year CDS series. Before 2014 I use a quarterly series \todo{source of the 2000--2013 quarterly CDS series to be documented}. The two pieces meet smoothly: the first month of the Bank Indonesia series is within 2 percent of the last pre-2014 quarterly average. The Bank Indonesia series ends in May 2026, so 2026Q2 averages two months.
+The sovereign CDS spread joins two sources with no overlap. From January 2014 I use Bank Indonesia's monthly five-year CDS series. Before 2014 I use a quarterly series from an internal Bank Indonesia model, which is not publicly available. The two pieces meet smoothly: the first month of the Bank Indonesia series is within 2 percent of the last pre-2014 quarterly average. The Bank Indonesia series ends in May 2026, so 2026Q2 averages two months.
 
 The sample runs from 2006Q1, when the broad dollar index begins, to 2026Q2: \TObs\ quarters, of which \TEff\ are used for estimation with two lags. It starts after Indonesia's adoption of inflation targeting and excludes the 1997--98 crisis. Figure~\ref{fig:data} plots the main series.
 
@@ -101,7 +100,7 @@ Consumer prices & BIS & WS\_LONG\_CPI & 100 log, seasonally adjusted \\
 Policy rate & BIS & WS\_CBPOL & Percent, spliced in 2016 \\
 Portfolio debt inflows & IMF BOP & Liabilities, debt securities & \% of quarterly GDP \\
 Portfolio equity inflows & IMF BOP & Liabilities, equity and fund shares & \% of quarterly GDP \\
-Sovereign CDS, 5 years & Bank Indonesia; see text & & 100 log \\
+Sovereign CDS, 5 years & Bank Indonesia & Internal model to 2013 & 100 log \\
 Rupiah per US dollar & BIS & WS\_XRU & 100 log \\
 FX reserves excluding gold & FRED (IMF IFS) & TRESEGIDM052N & 100 log \\
 \bottomrule
@@ -414,6 +413,6 @@ Because fixes A and B were chosen after seeing results, the posterior bands of t
 
 \section{Replication}\label{app:repro}
 
-The code that downloads the data, estimates every specification and produces every number, table and figure in this paper is in the replication package: \texttt{fetch\_data.py}, \texttt{replicate.py}, \texttt{run\_sensitivities.py} and \texttt{paper/make\_figures.py}. All data are public except the CDS series before 2014, which is not redistributed. Estimation uses a seeded random-number generator, so reruns reproduce the draws.
+The code that downloads the data, estimates every specification and produces every number, table and figure in this paper is in the replication package: \texttt{fetch\_data.py}, \texttt{replicate.py}, \texttt{run\_sensitivities.py} and \texttt{paper/make\_figures.py}. All data are public except the CDS series before 2014, which comes from an internal Bank Indonesia model and is not redistributed. Estimation uses a seeded random-number generator, so reruns reproduce the draws.
 
 \end{document}
