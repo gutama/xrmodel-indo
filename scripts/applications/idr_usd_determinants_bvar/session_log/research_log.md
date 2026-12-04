@@ -188,3 +188,9 @@
 - Outputs: Comment confirmed in lib: zero_sign_restricted_irf cycles parameter draws round-robin with one rotation per attempt, so accepted draws are weighted by the joint acceptance rate. Matched construction from the baseline's 1,000 accepted draws (theta ~ p(theta) a_D(theta)), 100 Haar global rotations each: 5,882 draws, effective sample 857 baseline draws; baseline global sign check passes at 4000/4000 parameter draws, so the construction is exact. Fed tightening -> IDR at 1q: matched +1.43 [0.53, 2.27], global-only +1.36 [0.48, 2.22], joint (83 draws) +1.42 [0.48, 2.19]. Recursive global responses under p(theta) vs a_D-weighted draws are the same (USD -> IDR at 1q +2.17 in both): a_D barely tilts theta.
 - Decision: Report fix B from the matched construction (run_sensitivities.run_fixb_matched); keep the global-only and 83-draw joint runs as comparisons; revise paper section 5.2, Figure 3, Table 6 (fix B domestic responses now shown) and Appendix A; disclose in section 4.4 that ARRW importance weights are not applied (source: parametric; not separately confirmed). Rationale: The matched draws target the joint posterior exactly; the global-only run is an approximation
 - Flag: outputs/report.html and report.py still show the global-only fix B (Stage 6 artifact, not regenerated)
+
+### revision (iteration 4, 2026-12-04T15:02:57Z)
+
+- Inputs: User: regenerate the HTML report too and merge the PR
+- Outputs: report.py uses the matched fix B for the overlay charts and lists it first in the robustness table, with the direct joint run (83 draws) and the global-only run as comparisons; narrative.md fix B numbers updated (rupiah 1.1-1.4%, 1q range 0.5-2.3%, CDS about 8%, BI about 10 bp); outputs/report.html regenerated with no console errors
+- Decision: Report the matched fix B in the HTML report as in the paper (source: user; confirmed by user). Rationale: Same posterior in both outputs

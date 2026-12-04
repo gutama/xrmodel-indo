@@ -62,8 +62,9 @@ RUNS = {  # key: (folder, label)
     "baseline": ("v2", "Baseline (v2, with CDS)"),
     "v1": ("v1", "v1: no CDS (11 variables)"),
     "sens_a": ("v2_sens_bi_timing", "Fix A: BI shock with a one-quarter lag on GDP and CPI"),
-    "sens_b": ("v2_sens_foreign_signs", "Fix B: sign-identified global block (joint run)"),
-    "sens_b_fast": ("v2_sens_foreign_signs_globalonly", "Fix B: global block sampled on its own"),
+    "sens_b_matched": ("v2_sens_foreign_signs_matched", "Fix B: sign-identified global block (joint posterior, matched draws)"),
+    "sens_b": ("v2_sens_foreign_signs", "Fix B, direct joint run (comparison)"),
+    "sens_b_fast": ("v2_sens_foreign_signs_globalonly", "Fix B, global block sampled alone (comparison)"),
     "rob_lambda1_0.1": ("v2_rob_lambda1_0.1", "Tighter prior (lambda_1 = 0.1)"),
     "rob_precovid": ("v2_rob_precovid", "Pre-COVID sample (2006Q1-2019Q4)"),
     "rob_lags1": ("v2_rob_lags1", "1 lag"),
@@ -374,10 +375,10 @@ def main() -> int:
                 ("Baseline BI tightening", "Fix A: no same-quarter effect on GDP and CPI"),
                 [v for v in V if v not in ("us2y", "vix", "usd", "ctot")])
         rep.sections[-1] = ("Fix A: BI tightening with a one-quarter lag (median responses)", rep.sections[-1][1])
-    bfast = runs["sens_b_fast"]
-    if bfast is not None:
+    bmatch = runs["sens_b_matched"]   # joint posterior, built from the baseline draws (run_fixb_matched)
+    if bmatch is not None:
         for alt, txt in [("us_tightening", "Fed tightening"), ("us_growth_news", "US growth news")]:
-            overlay(base, "us_rate", bfast, alt, ("Baseline US 2y yield shock", f"Fix B: {txt}"))
+            overlay(base, "us_rate", bmatch, alt, ("Baseline US 2y yield shock", f"Fix B: {txt}"))
             rep.sections[-1] = (f"Fix B: baseline US yield shock vs. {txt} (median responses)", rep.sections[-1][1])
 
     # --- robustness table
@@ -405,7 +406,9 @@ def main() -> int:
          "BI tightening (4q)", "FX sales (1q)", "Global share 4q (%)", "Global share 20q (%)"], rows,
         "USD/IDR response in %, median [68% band], one-standard-deviation shocks. 'Portfolio outflow' is the bond "
         "outflow shock in the split-flows run. Global shares are at point parameters. In fix B there is no separate "
-        "dollar shock and the global-risk shock is defined differently. Robustness runs use 500 draws."
+        "dollar shock and the global-risk shock is defined differently. The fix B row is built from the baseline's "
+        "accepted draws, which keeps the joint posterior's weighting of parameter draws; the direct joint run (83 draws) "
+        "and the global block sampled alone are shown for comparison. Robustness runs use 500 draws."
         + (f" Not available: {'; '.join(missing)}." if missing else ""))))
 
     # --- diagnostics and log

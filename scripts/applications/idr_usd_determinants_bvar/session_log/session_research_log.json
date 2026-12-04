@@ -741,6 +741,23 @@
    "flags": [
     "outputs/report.html and report.py still show the global-only fix B (Stage 6 artifact, not regenerated)"
    ]
+  },
+  {
+   "timestamp": "2026-12-04T15:02:57Z",
+   "stage": "revision",
+   "iteration": 4,
+   "inputs": "User: regenerate the HTML report too and merge the PR",
+   "outputs": "report.py uses the matched fix B for the overlay charts and lists it first in the robustness table, with the direct joint run (83 draws) and the global-only run as comparisons; narrative.md fix B numbers updated (rupiah 1.1-1.4%, 1q range 0.5-2.3%, CDS about 8%, BI about 10 bp); outputs/report.html regenerated with no console errors",
+   "decisions": [
+    {
+     "description": "Report the matched fix B in the HTML report as in the paper",
+     "rationale": "Same posterior in both outputs",
+     "alternatives_considered": [],
+     "knowledge_source": "user",
+     "human_confirmed": true
+    }
+   ],
+   "flags": []
   }
  ],
  "disposition_history": [
