@@ -104,6 +104,17 @@ def cell(irf, var, shock, h) -> str:
     return f"{irf.median[h, i, j]:+.2f} [{irf.lower_68[h, i, j]:+.2f}, {irf.upper_68[h, i, j]:+.2f}]"
 
 
+def global_share_draws(draws: np.ndarray, names: list[str], shocks: list[str], var: str, h: int) -> np.ndarray:
+    """Per-draw share (%) of var's h-step forecast-error variance due to the global shocks.
+
+    draws: (n_draws, H+1, n_vars, n_shocks) structural IRFs; Lutkepohl convention (h-step error uses IRFs 0..h-1).
+    """
+    i = names.index(var)
+    cum = np.cumsum(draws[:, :h, i, :] ** 2, axis=1)[:, -1, :]
+    fi = [shocks.index(s) for s in shocks if s in FOREIGN_SHOCKS]
+    return 100 * cum[:, fi].sum(axis=1) / cum.sum(axis=1)
+
+
 def table_html(header: list[str], rows: list[list[str]], note: str | None = None) -> str:
     th = "".join(f"<th>{html.escape(h)}</th>" for h in header)
     body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
@@ -193,19 +204,34 @@ def hd_chart(run_dir: Path) -> tuple[str, pd.DataFrame]:
 
 
 def band_chart(series: dict[str, np.ndarray], title_y: str) -> str:
-    """Median lines with 68% bands; series maps label -> (3, H+1) quantiles [p16, p50, p84]."""
+    """Small multiples: one panel per series (median line, 68% band), each on its own y-scale.
+
+    series maps label -> (3, H+1) quantiles [p16, p50, p84]. One series per panel, so the
+    panel title names it and no legend is needed; bands never overlap.
+    """
+    from plotly.subplots import make_subplots
+
     colours = ["#257de0", "#f47230", "#00b894", "#f2a600"]
-    fig = go.Figure()
-    for (label, q), c in zip(series.items(), colours):
+    n = len(series)
+    fig = make_subplots(rows=1, cols=n, subplot_titles=list(series), horizontal_spacing=0.07)
+    for k, ((label, q), c) in enumerate(zip(series.items(), colours), start=1):
         h = np.arange(q.shape[1])
-        rgb = tuple(int(c[k:k + 2], 16) for k in (1, 3, 5))
+        rgb = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
         fig.add_trace(go.Scatter(x=np.r_[h, h[::-1]], y=np.r_[q[2], q[0][::-1]], fill="toself",
-                                 fillcolor=f"rgba{rgb + (0.15,)}", line=dict(width=0),
-                                 hoverinfo="skip", showlegend=False))
-        fig.add_trace(go.Scatter(x=h, y=q[1], name=label, line=dict(color=c, width=2),
-                                 hovertemplate="%{y:+.2f}"))
-    _layout(fig, title_y, height=360)
-    fig.update_xaxes(title_text="Quarters after the shock")
+                                 fillcolor=f"rgba{rgb + (0.18,)}", line=dict(width=0),
+                                 hoverinfo="skip", showlegend=False), row=1, col=k)
+        fig.add_trace(go.Scatter(
+            x=h, y=q[1], name=label, line=dict(color=c, width=2), showlegend=False,
+            customdata=np.c_[q[0], q[2]],
+            hovertemplate="quarter %{x}: %{y:+.2f} [%{customdata[0]:+.2f}, %{customdata[1]:+.2f}]<extra></extra>"),
+            row=1, col=k)
+    _layout(fig, "", height=320)
+    fig.update_layout(hovermode="closest", margin=dict(l=50, r=20, t=40, b=50))
+    fig.update_yaxes(title_text=None, zeroline=True, zerolinewidth=1, rangemode="tozero")
+    fig.update_yaxes(title_text=title_y, row=1, col=1)
+    fig.update_xaxes(title_text="Quarters after the shock", title_font=dict(color=INK_2, size=11))
+    for a in fig.layout.annotations:   # panel titles in text ink, not series colour
+        a.font = dict(color=INK, size=13)
     return fig.to_html(full_html=False, include_plotlyjs=False, config={"responsive": True})
 
 
@@ -267,14 +293,16 @@ def main() -> int:
     for v in ["idr", "cds", "bond_flow", "bi_rate", "reserves"]:
         for h in (1, 4, 20):
             g = F[h][F[h].variable == v].set_index("shock")
-            fr = base["fevd_mt"][h].loc[v]
-            foreign = 100 * fr[[s for s in fr.index if s in FOREIGN_SHOCKS]].sum()
-            rows.append([PANEL_LABELS[v] if h == 1 else "", str(h), f"{foreign:.0f}"]
+            tot = global_share_draws(base["draws"], V, S, v, h)
+            foreign = (f"{np.median(tot):.0f} <span style='color:var(--muted)'>"
+                       f"[{np.percentile(tot, 16):.0f}-{np.percentile(tot, 84):.0f}]</span>")
+            rows.append([PANEL_LABELS[v] if h == 1 else "", str(h), foreign]
                         + [f"{g.loc[s, 'median']:.0f} <span style='color:var(--muted)'>[{g.loc[s, 'p16']:.0f}-{g.loc[s, 'p84']:.0f}]</span>"
                            for s in S])
     rep.sections.append(("How much each shock explains: forecast-error variance shares (%)", table_html(
         ["Variable", "Quarters", "All global"] + [SHORT.get(s, s) for s in S], rows,
-        "Median [16th-84th percentile] across accepted draws. The total for global shocks and each global shock's "
+        "Median [16th-84th percentile] across accepted draws; 'All global' is the total global share computed draw by draw "
+        "(a sum of the individual medians would differ). The total for global shocks and each global shock's "
         "share are pinned down by the identification; how the domestic remainder splits across domestic shocks is "
         "not (each domestic share ranges from under 1% to 15-20%), and those medians mostly reflect the sampler's "
         "uniform prior over rotations.")))
@@ -332,14 +360,19 @@ def main() -> int:
     rep.sections.append(("Policy levers", lever_html))
 
     # --- sensitivities A and B
-    def overlay(base_run, base_shock, alt_run, alt_shock, legend):
+    def overlay(base_run, base_shock, alt_run, alt_shock, legend, variables=None):
         b, a = base_run["irf"], alt_run["irf"]
-        bi = b.median[:, :, [b.shock_names.index(base_shock)]]
-        ai = a.median[:, :, [a.shock_names.index(alt_shock)]]
-        rep.add_robustness(bi, ai, legend, pl)
+        variables = variables or V
+        vi = [b.variable_names.index(v) for v in variables]
+        vj = [a.variable_names.index(v) for v in variables]
+        bi = b.median[:, vi][:, :, [b.shock_names.index(base_shock)]]
+        ai = a.median[:, vj][:, :, [a.shock_names.index(alt_shock)]]
+        rep.add_robustness(bi, ai, legend, [PANEL_LABELS[v] for v in variables])
     if runs["sens_a"] is not None:
+        # domestic variables only: block exogeneity keeps the global block at zero (up to 1e-5 noise)
         overlay(base, "bi_tightening", runs["sens_a"], "bi_tightening",
-                ("Baseline BI tightening", "Fix A: no same-quarter effect on GDP and CPI"))
+                ("Baseline BI tightening", "Fix A: no same-quarter effect on GDP and CPI"),
+                [v for v in V if v not in ("us2y", "vix", "usd", "ctot")])
         rep.sections[-1] = ("Fix A: BI tightening with a one-quarter lag (median responses)", rep.sections[-1][1])
     bfast = runs["sens_b_fast"]
     if bfast is not None:
@@ -360,10 +393,13 @@ def main() -> int:
             fm = r.get("fevd_mt", {}).get(h)
             fshare.append(f"{100 * fm.loc['idr', [s for s in fm.columns if s in FOREIGN_SHOCKS]].sum():.0f}"
                           if fm is not None else "n/a")
-        n_acc = r.get("log", {}).get("identification_bands", {}).get("n_accepted", "n/a")
+        n_acc = (r.get("log", {}).get("identification_bands", {}).get("n_accepted")
+                 or ir.metadata.get("n_accepted", "n/a"))
+        dom = [cell(ir, "idr", outflow, 1), cell(ir, "idr", "bi_tightening", 4), cell(ir, "idr", "fx_sales", 1)]
+        if key == "sens_b_fast":   # domestic shocks are not identified when the global block is sampled alone
+            dom = ["not identified"] * 3
         rows.append([label, str(n_acc), cell(ir, "idr", "usd", 1), cell(ir, "idr", "global_risk", 1),
-                     cell(ir, "idr", "commodity_tot", 1), cell(ir, "idr", outflow, 1),
-                     cell(ir, "idr", "bi_tightening", 4), cell(ir, "idr", "fx_sales", 1)] + fshare)
+                     cell(ir, "idr", "commodity_tot", 1)] + dom + fshare)
     rep.sections.append(("Robustness: USD/IDR responses across specifications", table_html(
         ["Run", "Draws", "USD (1q)", "Global risk (1q)", "Commodity ToT (1q)", "Portfolio outflow (1q)",
          "BI tightening (4q)", "FX sales (1q)", "Global share 4q (%)", "Global share 20q (%)"], rows,
