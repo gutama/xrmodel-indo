@@ -102,3 +102,24 @@ With about 0.06% of rotations accepted, each 1,000-draw run takes tens of minute
 Session records (decisions, user confirmations, disposition): `session_log/`
 (`session_research_log.json`, its summary `research_log.md`, and `run_state.json`).
 The full report is `outputs/report.html` after running the steps above.
+
+## Working paper
+
+`paper/` holds a standalone working paper built on these runs: *What Moves the
+Rupiah? Global Shocks, Portfolio Flows and the Limits of Policy in Indonesia*
+(`paper/paper.pdf`). `paper/make_figures.py` reads the saved runs in `outputs/` and
+writes every figure (`paper/figures/`), table (`paper/tables/`) and number quoted in
+the text (`paper/numbers.tex`). After the runs above, rebuild it with these two
+commands. The first needs matplotlib; the second needs a TeX distribution with
+`latexmk`.
+
+```bash
+python scripts/applications/idr_usd_determinants_bvar/paper/make_figures.py
+```
+
+```bash
+cd scripts/applications/idr_usd_determinants_bvar/paper && latexmk -pdf paper.tex
+```
+
+The author name, affiliation and the source of the pre-2014 CDS series are
+placeholders in the paper (shown in red) and need filling in before circulation.
