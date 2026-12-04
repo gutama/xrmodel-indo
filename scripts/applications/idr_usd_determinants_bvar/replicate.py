@@ -154,15 +154,49 @@ def restrictions(cfg: dict) -> tuple[dict, dict]:
 
 
 def identify(cfg: dict, fit, parameter_uncertainty: bool, seed: int):
+    """Zero + sign identification; also returns the accepted IRF draws.
+
+    ``lib.zero_sign_restricted_irf`` keeps only quantiles of the accepted
+    draws. The draws are captured here, at the hand-off to
+    ``IRFContainer.from_draws``, so variance shares can be summarised across
+    draws rather than at a single rotation.
+    """
     ic = cfg["identification"]
     signs, zeros = restrictions(cfg)
-    return lib.zero_sign_restricted_irf(
-        fit, horizon=cfg["irf"]["horizon"], sign_restrictions=signs,
-        zero_restrictions=zeros, restriction_horizons=ic["restriction_horizons"],
-        target_accepted=ic["target_accepted"], max_rotations=ic["max_rotations"],
-        seed=seed, parameter_uncertainty=parameter_uncertainty,
-        n_param_draws=ic["n_param_draws"] if parameter_uncertainty else None,
-    )
+    captured: dict[str, np.ndarray] = {}
+    original = lib.IRFContainer.from_draws
+
+    def _capture(draws, *args, **kwargs):
+        captured["draws"] = np.asarray(draws)
+        return original(draws, *args, **kwargs)
+
+    lib.IRFContainer.from_draws = staticmethod(_capture)
+    try:
+        irf = lib.zero_sign_restricted_irf(
+            fit, horizon=cfg["irf"]["horizon"], sign_restrictions=signs,
+            zero_restrictions=zeros, restriction_horizons=ic["restriction_horizons"],
+            target_accepted=ic["target_accepted"], max_rotations=ic["max_rotations"],
+            seed=seed, parameter_uncertainty=parameter_uncertainty,
+            n_param_draws=ic["n_param_draws"] if parameter_uncertainty else None,
+        )
+    finally:
+        lib.IRFContainer.from_draws = original
+    return irf, captured["draws"]
+
+
+def fevd_from_draws(draws: np.ndarray, horizons: list[int]) -> dict[int, np.ndarray]:
+    """Variance shares per accepted draw, Lutkepohl convention (H terms, h=1 is impact).
+
+    Every shock in the system is identified (unit variance, Q orthogonal), so
+    the squared responses of all shocks add up to the forecast-error variance.
+    Returns {H: array (n_draws, n_vars, n_shocks)}.
+    """
+    cum = np.cumsum(draws ** 2, axis=1)                  # (D, H+1, n, n)
+    out = {}
+    for h in horizons:
+        num = cum[:, h - 1]
+        out[h] = num / num.sum(axis=2, keepdims=True)
+    return out
 
 
 def decompositions(cfg: dict, fit, irf_point) -> dict:
@@ -213,11 +247,11 @@ def main() -> int:
     print(f"      max companion eigenvalue: {max_eig:.4f}")
 
     print("[3/4] identification: IRFs with parameter uncertainty")
-    irf_bands = identify(cfg, fit, parameter_uncertainty=True, seed=seed)
+    irf_bands, band_draws = identify(cfg, fit, parameter_uncertainty=True, seed=seed)
     m = irf_bands.metadata
     print(f"      accepted {m['n_accepted']}/{m['n_attempted']} (rate {m['acceptance_rate']:.4f})")
     print("[4/4] identification at point parameters -> FEVD + historical decomposition")
-    irf_point = identify(cfg, fit, parameter_uncertainty=False, seed=seed + 1)
+    irf_point, point_draws = identify(cfg, fit, parameter_uncertainty=False, seed=seed + 1)
     m2 = irf_point.metadata
     print(f"      accepted {m2['n_accepted']}/{m2['n_attempted']} (rate {m2['acceptance_rate']:.4f})")
     dec = decompositions(cfg, fit, irf_point)
@@ -226,7 +260,16 @@ def main() -> int:
     irf_bands.save_snapshot(str(OUT / "irf_bands.json"))
     irf_point.save_snapshot(str(OUT / "irf_point_params.json"))
     for h, df in dec["fevd"].items():
-        df.to_csv(OUT / f"fevd_h{h}.csv")
+        df.to_csv(OUT / f"fevd_h{h}.csv")                # at the median-target rotation
+    # variance shares across accepted draws (parameter + rotation uncertainty)
+    names, shocks = list(fit.variable_names), list(irf_bands.shock_names)
+    for h, shares in fevd_from_draws(band_draws, cfg["fevd_horizons"]).items():
+        rows = []
+        for i, v in enumerate(names):
+            for j, s in enumerate(shocks):
+                q = np.percentile(100 * shares[:, i, j], [5, 16, 50, 84, 95])
+                rows.append({"variable": v, "shock": s, "p5": q[0], "p16": q[1], "median": q[2], "p84": q[3], "p95": q[4]})
+        pd.DataFrame(rows).to_csv(OUT / f"fevd_draws_h{h}.csv", index=False)
     hd = dec["hd"]
     for shock, df in hd.shocks.items():
         df.to_csv(OUT / f"hd_{shock}.csv")

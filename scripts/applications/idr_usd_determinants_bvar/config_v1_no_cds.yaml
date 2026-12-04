@@ -71,7 +71,7 @@ identification:
     usd: {usd: +1}
     commodity_tot: {ctot: +1}
   target_accepted: 1000
-  max_rotations: 400000
+  max_rotations: 2000000          # acceptance ~0.06-0.1%: 2M lets the 1,000-draw target be met
   n_param_draws: 4000
 
 irf:
