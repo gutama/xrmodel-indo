@@ -1,0 +1,19 @@
+{
+ "run_id": "idr_usd_determinants_bvar",
+ "script_dir": "scripts/applications/idr_usd_determinants_bvar/",
+ "mode": "C",
+ "current_stage": 7,
+ "stages_completed": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "status": "closed",
+ "disposition": "save_as_application",
+ "next_action": "none (closed); to resume, start a new run from session_log/",
+ "updated_at": "2026-12-04T13:40:55Z"
+}

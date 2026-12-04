@@ -1,0 +1,420 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,threeparttable,multirow,makecell}
+\usepackage{graphicx}
+\usepackage[labelfont=bf,font=small]{caption}
+\usepackage[authoryear,round]{natbib}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor={blue!60!black},citecolor={blue!60!black},urlcolor={blue!60!black}]{hyperref}
+\usepackage{url}
+
+\input{numbers.tex}
+% Primitive \input inside tabulars: LaTeX's \input adds hook code after the
+% file, which would start a new row before \bottomrule.
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+\newcommand{\pp}{percentage point}
+\setstretch{1.25}
+\setlength{\parskip}{0.35em}
+
+\title{\textbf{What Moves the Rupiah?}\\[0.3em]
+\large Global Shocks, Portfolio Flows and the Limits of Policy in Indonesia}
+\author{Ginanjar Utama\thanks{Institut Teknologi Bandung. Email: \href{mailto:ginanjar.utama@gmail.com}{\texttt{ginanjar.utama@gmail.com}}. The views expressed are the author's own. Code to reproduce every number, table and figure is in the replication package described in Appendix~\ref{app:repro}.}\\[0.3em]\normalsize Institut Teknologi Bandung}
+\date{December 2026 \\[0.3em] \small Working paper. Comments welcome.}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+This paper asks what drives the rupiah--dollar exchange rate and what Indonesian policy can do about it. I estimate a quarterly Bayesian vector autoregression for 2006Q1--2026Q2 that treats Indonesia as a small open economy facing four global forces (US interest rates, global risk appetite, the broad dollar and commodity prices) and that includes non-resident portfolio debt and equity flows, the sovereign credit default swap (CDS) spread and foreign-exchange reserves. Shocks are identified with zero and sign restrictions. Global shocks account for about half of the forecast-error variance of the exchange rate (\GlobalShareOne\ percent one quarter ahead, \GlobalShareTwenty\ percent at five years), and the broad dollar alone for a quarter. A Fed tightening, separated from US growth news by sign restrictions, weakens the rupiah by about \FedIdrOne\ percent after a quarter; a rise in US yields driven by growth news does not. Non-resident portfolio outflows are the clearest domestic channel: an outflow of 1 percent of quarterly GDP weakens the rupiah by about \OutIdrOne\ percent after a quarter and coincides with a fall in reserves of about \OutResOneAbs\ percent, while the policy rate shows no systematic response. I find no reliable effect of policy-rate surprises on the exchange rate under either of two identifications of monetary policy.
+
+\medskip
+\noindent\textbf{Keywords:} exchange rates, capital flows, global financial cycle, foreign-exchange intervention, sign restrictions, Bayesian VAR, Indonesia.\\
+\textbf{JEL codes:} F31, F32, E52, E58, C32.
+\end{abstract}
+
+\newpage
+\section{Introduction}\label{sec:intro}
+
+The rupiah has had five large sell-offs in two decades: the global financial crisis of 2008, the ``taper tantrum'' of 2013, the dollar rally of 2014--15, the 2018 episode of US tightening and the COVID-19 shock of 2020. A sixth, more gradual depreciation took the rate past 17{,}000 rupiah per dollar in 2026. Each episode raises the same two questions for Bank Indonesia (BI), whose mandate includes the stability of the rupiah: how much of the pressure comes from abroad, and which of its tools can lean against it?
+
+Exchange rates are notoriously hard to explain with macroeconomic fundamentals \citep{meese1983empirical}, but a large literature now points to a common global component in emerging-market asset prices and capital flows, driven by US monetary policy, global risk appetite and the dollar \citep{rey2013dilemma, miranda2020us, obstfeld2022global}. For an emerging market with a large share of foreign holders in its local-currency bond market, that component reaches the exchange rate through portfolio flows \citep{hofmann2020bond}. Whether domestic policy can offset it is less clear. Raising the policy rate to defend the currency has an uneven record in emerging markets \citep{hnatkovska2016exchange}, while foreign-exchange intervention appears more effective when it is sizeable and aimed at smoothing rather than at a level \citep{fratzscher2019fxi, blanchard2015fxi}.
+
+This paper brings these questions to Indonesian data in a single structural model. I estimate a quarterly Bayesian vector autoregression (BVAR) for 2006Q1--2026Q2 with twelve variables. Four global variables (the US two-year Treasury yield, the VIX, the broad dollar index and Indonesia's commodity terms of trade) form a block that Indonesian variables cannot affect. Eight domestic variables cover real activity, prices, the policy rate, non-resident portfolio debt and equity inflows, the sovereign CDS spread, the exchange rate and foreign-exchange reserves. I identify twelve structural shocks with a combination of zero and sign restrictions \citep{arias2018inference}: four global shocks, a monetary policy shock, a portfolio outflow shock, demand and supply shocks, a foreign-exchange sales shock and three unrestricted residual shocks. The restrictions never constrain the response of the exchange rate to monetary policy.
+
+Four results stand out.
+
+\textit{First, about half of the rupiah's unexpected movements are global.} Global shocks account for \GlobalShareOne\ percent of the forecast-error variance of USD/IDR one quarter ahead and \GlobalShareTwenty\ percent at five years (68 percent posterior band \GlobalShareTwentyLo--\GlobalShareTwentyHi\ percent). The broad dollar is the largest single source, at \UsdShareOne\ percent at short horizons. A one-standard-deviation rise in the dollar index (\UsdShockSize\ percent) weakens the rupiah by \IdrUsdOne\ percent after a quarter, an effect that persists for years. A global risk-off shock weakens it by \IdrRiskImpact--\IdrRiskOne\ percent and triggers bond outflows, but its effect fades within about a year.
+
+\textit{Second, it matters why US yields rise.} In a recursive ordering, an innovation in the US two-year yield \emph{strengthens} the rupiah and raises Indonesian output: it behaves like news about US growth, not like Fed tightening. When I separate the two with sign restrictions on the VIX and the dollar, in the spirit of \citet{jarocinski2020deconstructing} and \citet{hoek2022bad}, a Fed tightening weakens the rupiah by \FedIdrOne\ percent after a quarter (68 percent band \FedIdrOneLo--\FedIdrOneHi), with bond outflows and a higher CDS spread, while growth news leaves the rupiah broadly unchanged.
+
+\textit{Third, portfolio outflows are the main domestic channel, and BI meets them with reserves.} An outflow of 1 percent of quarterly GDP weakens the rupiah by about \OutIdrOne\ percent after a quarter and coincides with a fall in reserves of about \OutResOneAbs\ percent; the policy rate shows no systematic response.
+
+\textit{Fourth, the data do not show that rate hikes strengthen the rupiah.} Under the baseline identification a monetary tightening has an implausibly large effect on output (about \GdpPerHundredBase\ percent per 100 basis points), a known symptom of sign restrictions that let other contractionary shocks contaminate the policy shock \citep{wolf2020svar}. Adding the standard timing assumption that policy affects output and prices with a lag of one quarter yields plausible magnitudes. Under neither identification does the exchange rate respond reliably: per 25 basis-point hike, the 68 percent bands are several percentage points wide and include both an appreciation and a depreciation.
+
+The paper relates to three strands of work. The first documents a global financial cycle and a global dollar cycle in emerging-market asset prices and capital flows \citep{rey2013dilemma, miranda2020us, avdjiev2019dollar, obstfeld2022global, gabaix2015international}. I quantify how much of Indonesia's exchange-rate variation these forces account for, within a model in which their total contribution is pinned down even though the domestic shocks are only set-identified. The second studies spillovers from US monetary policy and the distinction between policy and information effects \citep{iacoviello2019foreign, kalemli2019us, hoek2022bad, jarocinski2020deconstructing}. I show that this distinction reverses the sign of the rupiah's response. The third concerns emerging-market policy responses: interest-rate defence \citep{hnatkovska2016exchange}, foreign-exchange intervention \citep{blanchard2015fxi, fratzscher2019fxi, adler2021fxi} and the integrated policy mix that BI describes \citep{warjiyo2019central}. Methodologically, the paper follows the small-open-economy VAR tradition of \citet{cushman1997identifying} and \citet{kim2000exchange} and identifies shocks with the algorithm of \citet{arias2018inference}, taking seriously the point of \citet{baumeister2015sign} that prior beliefs over rotations shape set-identified results.
+
+Two revisions to the identification were made after first results failed economic plausibility checks. Both are reported alongside the unchanged baseline, and Appendix~\ref{app:search} documents the sequence of choices. Section~\ref{sec:background} describes Indonesia's policy framework, Section~\ref{sec:data} the data and Section~\ref{sec:model} the model and identification. Section~\ref{sec:results} presents what moves the rupiah, Section~\ref{sec:policy} what policy can do and Section~\ref{sec:robust} robustness. Section~\ref{sec:conclusion} concludes.
+
+\section{Indonesia's exchange-rate policy framework}\label{sec:background}
+
+Indonesia has operated a managed float with inflation targeting since 2005. The operational policy rate changed in August 2016 from the BI Rate to the seven-day reverse repo rate; at the switch the former stood at 6.50 percent and the latter at 5.25 percent, so the change in instrument produced a 125 basis-point drop in the published policy rate that was not an easing. Alongside the policy rate, BI intervenes in the foreign-exchange market with what it calls ``triple intervention'': spot foreign-exchange sales and purchases, domestic non-deliverable forwards (introduced on 1~November 2018) and purchases of government bonds in the secondary market. It complements these with macroprudential and capital-flow measures \citep{warjiyo2019central}.
+
+The country's exposure to portfolio flows has changed over the sample. Non-residents held 38.6 percent of local-currency government bonds at the end of September 2019 \citep{adb2019indonesia}, but only 14.5 percent at the end of 2024 \citep{adb2025indonesia}, after the pandemic, BI's bond purchases and a shift towards domestic holders. Reserves rose from about US\$40 billion in 2006 to US\$140--150 billion in 2025 (Figure~\ref{fig:data}).
+
+Two features of this framework shape the empirical design. First, BI leans against depreciation with both rates and intervention, so the exchange rate and policy instruments move together partly because policy responds to the currency. Identification must separate policy shocks from these systematic responses. Second, reserves move with intervention but also with valuation changes, government foreign-currency borrowing and debt service, so they are an imperfect measure of intervention.
+
+\section{Data}\label{sec:data}
+
+Table~\ref{tab:data} lists the twelve variables. Monthly and daily series are averaged over complete quarters. Real GDP, prices, the exchange rate, reserves, the dollar index, the VIX, the commodity terms of trade and the CDS spread enter as 100 times their logarithm, so responses are in percent. Interest rates enter in percent. Portfolio inflows, the net incurrence of liabilities in debt securities and in equity and investment-fund shares from the balance of payments, enter as a percent of quarterly nominal GDP converted to dollars at the quarterly average exchange rate. Consumer prices are seasonally adjusted by removing the average growth rate of each calendar quarter. The policy rate is spliced at the 2016 instrument change by subtracting 1.25 \pp s from months before August 2016, so the series is continuous through the switch.
+
+The sovereign CDS spread joins two sources with no overlap. From January 2014 I use Bank Indonesia's monthly five-year CDS series. Before 2014 I use a quarterly series from an internal Bank Indonesia model, which is not publicly available. The two pieces meet smoothly: the first month of the Bank Indonesia series is within 2 percent of the last pre-2014 quarterly average. The Bank Indonesia series ends in May 2026, so 2026Q2 averages two months.
+
+The sample runs from 2006Q1, when the broad dollar index begins, to 2026Q2: \TObs\ quarters, of which \TEff\ are used for estimation with two lags. It starts after Indonesia's adoption of inflation targeting and excludes the 1997--98 crisis. Figure~\ref{fig:data} plots the main series.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Variables, sources and transformations}\label{tab:data}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Variable & Source & Series & Transformation \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Global block}} \\
+US 2-year Treasury yield & FRED & GS2 & Percent \\
+VIX & FRED (Cboe) & VIXCLS & 100 log \\
+Broad dollar index (nominal) & FRED (Federal Reserve) & TWEXBGSMTH & 100 log \\
+Commodity terms of trade & IMF \citep{gruss2019commodity} & CTOT, net-export weights & 100 log \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Domestic block}} \\
+Real GDP & FRED (IMF IFS) & NGDPRSAXDCIDQ & 100 log \\
+Consumer prices & BIS & WS\_LONG\_CPI & 100 log, seasonally adjusted \\
+Policy rate & BIS & WS\_CBPOL & Percent, spliced in 2016 \\
+Portfolio debt inflows & IMF BOP & Liabilities, debt securities & \% of quarterly GDP \\
+Portfolio equity inflows & IMF BOP & Liabilities, equity and fund shares & \% of quarterly GDP \\
+Sovereign CDS, 5 years & Bank Indonesia & Internal model to 2013 & 100 log \\
+Rupiah per US dollar & BIS & WS\_XRU & 100 log \\
+FX reserves excluding gold & FRED (IMF IFS) & TRESEGIDM052N & 100 log \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Quarterly averages of complete quarters, 2006Q1--2026Q2. Portfolio inflows are converted to a percent of nominal GDP (FRED series NGDPSAXDCIDQ) in dollars at the quarterly average exchange rate. A positive change in the exchange rate is a depreciation of the rupiah.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_data.pdf}
+\caption{The data. Quarterly averages, 2006Q1--2026Q2. Shaded areas mark the global financial crisis (2008Q3--2009Q1), the taper tantrum (2013Q2--Q4) and the first half of 2020. Panel (e) is spliced at the 2016 change in instrument.}\label{fig:data}
+\end{figure}
+
+\section{Model and identification}\label{sec:model}
+
+\subsection{Reduced form and prior}
+
+Let $y_t$ collect the twelve variables, with the global block $y^{*}_t$ (US yield, VIX, dollar, commodity terms of trade) ordered first. The reduced form is
+\begin{equation}
+y_t = c + A_1 y_{t-1} + A_2 y_{t-2} + u_t, \qquad u_t \sim \mathcal{N}(0, \Sigma).
+\end{equation}
+I use two lags; information criteria select between one (BIC, HQ) and four (AIC), and Section~\ref{sec:robust} reports one and three. Estimation uses a Minnesota prior \citep{litterman1986forecasting, doan1984forecasting}. The prior mean on each variable's own first lag is one for the trending variables and zero for the VIX, the two flow variables and the CDS spread, which are mean-reverting. The overall tightness is $\lambda_1 = 0.26$, cross-variable tightness $\lambda_2 = 0.5$, lag decay $\lambda_3 = 1$ and the constant is left essentially unrestricted. I add sum-of-coefficients and dummy-initial-observation priors \citep{doan1984forecasting, sims1993nine, sims1998bayesian}. The value of $\lambda_1$ maximises the marginal likelihood \citep{giannone2015prior} of the same system without block exogeneity and without the CDS spread (0.262). It was chosen before any impulse response was computed, because the conventional value of 0.1 left residual autocorrelation in several equations. The marginal likelihood of the twelve-variable system peaks at 0.30, 1.2 log points above its value at 0.26.
+
+\subsection{Block exogeneity}
+
+Indonesia is small relative to global markets, so I impose that domestic variables do not affect the global block at any lag \citep{cushman1997identifying, zha1999block}. This is implemented as a prior with tightness $10^{-3}$ on the coefficients of domestic variables in the global equations. Because this prior differs across equations, the posterior is not of the conjugate Normal--inverse-Wishart form. I draw the coefficients equation by equation from their Gaussian conditional posteriors with $\Sigma$ held at its estimate. A consequence is that responses on impact to the global shocks, which depend only on $\Sigma$, carry no parameter uncertainty: their bands at horizon zero have zero width and understate uncertainty.
+
+\subsection{Structural shocks}
+
+Write $u_t = B \varepsilon_t$ with $\varepsilon_t \sim \mathcal{N}(0, I)$ and $B = P Q$, where $P$ is the lower-triangular Cholesky factor of $\Sigma$ and $Q$ is orthogonal. Impulse responses are $\Theta_h = \Psi_h B$, where $\Psi_h$ are the reduced-form moving-average coefficients. Table~\ref{tab:restrictions} summarises the restrictions.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Identifying restrictions}\label{tab:restrictions}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l cccc c cccccc@{}}
+\toprule
+& \multicolumn{4}{c}{Global shocks} && \multicolumn{6}{c}{Domestic shocks} \\
+\cmidrule{2-5}\cmidrule{7-12}
+Variable & \makecell{US\\yield} & \makecell{Risk-\\off} & Dollar & \makecell{Comm.\\ToT} && \makecell{BI\\tightening} & \makecell{Portfolio\\outflow} & Demand & Supply & \makecell{FX\\sales} & \makecell{Other\\(3)} \\
+\midrule
+US 2-year yield & $+$ & 0 & 0 & 0 && 0 & 0 & 0 & 0 & 0 & 0 \\
+VIX &  & $+$ & 0 & 0 && 0 & 0 & 0 & 0 & 0 & 0 \\
+Dollar index &  &  & $+$ & 0 && 0 & 0 & 0 & 0 & 0 & 0 \\
+Commodity ToT &  &  &  & $+$ && 0 & 0 & 0 & 0 & 0 & 0 \\
+Real GDP &  &  &  &  && $-$ &  & $+$ & $+$ &  &  \\
+Consumer prices &  &  &  &  && $-$ &  & $+$ & $-$ &  &  \\
+Policy rate &  &  &  &  && $+$ &  & $+$ &  &  &  \\
+Debt inflows &  &  &  &  &&  & $-$ &  &  &  &  \\
+Equity inflows &  &  &  &  &&  & $-$ &  &  &  &  \\
+CDS spread &  &  &  &  &&  &  &  &  &  &  \\
+USD/IDR &  &  &  &  &&  & $+$ &  &  & $-$ &  \\
+FX reserves &  &  &  &  &&  &  &  &  & $-$ &  \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} 0: zero response on impact. $+$/$-$: sign of the response on impact and one quarter later. Blank: unrestricted. The rupiah's response to BI tightening, and the CDS spread's response to every shock, are left free. Fix A adds zero impact responses of GDP and prices to BI tightening, so their signs bind only one quarter later. Fix B replaces the recursive global block by sign restrictions (Section~\ref{sec:fedvsnews}).
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+The zero restrictions make the global block recursive (US yield, VIX, dollar, commodity terms of trade) and prevent any domestic shock from moving a global variable on impact. Together with block exogeneity, they imply that domestic shocks have negligible effects on global variables at all horizons. They also pin down the global shocks exactly. Because $P$ is lower triangular and the global variables come first, a column $q_j$ of $Q$ gives zero impact on the global block only if its first four elements are zero; orthogonality then confines the four global columns to the first four coordinates, and the recursive zeros make that block the identity up to sign. For given reduced-form parameters, the global shocks and their responses are therefore unique, and the combined contribution of the eight domestic shocks to any variable's forecast-error variance is invariant to how the domestic block is rotated. The split of variance between global and domestic sources is point-identified given the parameters; only the split among domestic shocks is set-identified.
+
+The domestic shocks are separated by sign patterns. A BI tightening raises the policy rate and lowers output and prices. A demand shock raises all three, and a supply shock moves output and prices in opposite directions. A portfolio outflow reduces debt and equity inflows and weakens the rupiah. An FX sales shock lowers reserves and strengthens the rupiah. This last restriction imposes the direction of the intervention effect, so only its size is informative. Three residual domestic shocks carry no restrictions, so that every shock in the system is named and the global shocks cannot absorb domestic disturbances.
+
+\subsection{Inference}
+
+I sample rotations with the algorithm of \citet{arias2018inference}, which draws the columns of $Q$ in turn from the subspaces the zero restrictions allow and keeps draws that satisfy the signs. I do not apply the importance weights that \citet{arias2018inference} use to make the prior uniform over the structural parameters, so the bands summarise the distribution of these conditional draws. Reduced-form parameters come from 4{,}000 posterior draws, cycled across rotations. Of every 10{,}000 rotations about six satisfy all restrictions (acceptance rate \AcceptPct\ percent); I keep \NDraws\ accepted draws. Figures and tables report the pointwise median and the 16th and 84th percentiles across accepted draws, which I call the 68 percent band. Variance shares are computed draw by draw. The historical decomposition is shown at the single rotation whose responses are closest to the pointwise medians \citep{fry2011sign}, at the posterior mean of the parameters.
+
+Because the domestic shocks are set-identified, their shares of variance partly reflect the uniform prior over rotations rather than the data \citep{baumeister2015sign}. I therefore emphasise results that do not depend on the rotation of the domestic block, namely everything about the global shocks and the global--domestic split, and I report the full range across draws for domestic shocks.
+
+\section{What moves the rupiah}\label{sec:results}
+
+\subsection{Global shocks}
+
+Figure~\ref{fig:irf} and Table~\ref{tab:irf} show the response of USD/IDR to each shock. The broad dollar is the most powerful single force. A one-standard-deviation rise in the dollar index of \UsdShockSize\ percent weakens the rupiah by \IdrUsdImpact\ percent on impact and \IdrUsdOne\ percent after a quarter; the effect is still \IdrUsdTwenty\ percent after five years. The rupiah thus absorbs most of a broad dollar move, consistent with the central role of the dollar in emerging-market financial conditions \citep{avdjiev2019dollar, obstfeld2022global}. Reserves fall by \ResUsdOneAbs\ percent after a quarter. Part of this is valuation, since a stronger dollar lowers the dollar value of reserves held in other currencies, but it is also consistent with BI selling reserves against dollar strength. The CDS spread rises by about \CdsUsdImpact\ percent.
+
+A global risk-off shock, which raises the VIX by about \VixShockSize\ percent, weakens the rupiah by \IdrRiskImpact\ percent on impact and \IdrRiskOne\ percent after a quarter. Non-resident bond inflows fall by \BondRiskImpactAbs\ percent of quarterly GDP on impact, the CDS spread rises by about \CdsRiskImpact\ percent and reserves fall by \ResRiskImpactAbs--\ResRiskOneAbs\ percent over the first two quarters. Unlike the dollar effect, the risk-off effect on the rupiah fades: after four quarters the median is \IdrRiskFour\ percent and the band includes zero. Higher commodity export prices strengthen the rupiah by about \IdrCtotOneAbs\ percent after a quarter and raise reserves by about \ResCtotOne\ percent.
+
+The baseline US yield shock is the innovation in the two-year yield, ordered first. It raises the yield by \UstShockSize\ basis points but \emph{strengthens} the rupiah on impact (\IdrUstImpact\ percent), raises Indonesian GDP by \GdpUstImpact\ percent and lowers the CDS spread by \CdsUstImpactAbs\ percent. These are the signatures of good news about US growth, which raises US yields together with global demand and risk appetite. A recursive ordering cannot separate this from Fed tightening, so I label the baseline shock ``US 2-year yield'' and take up the distinction next.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_irf_idr.pdf}
+\caption{Response of USD/IDR to one-standard-deviation shocks, baseline. Percent; a positive value is a depreciation of the rupiah. Lines are pointwise medians; dark and light shading are the 68 and 90 percent bands across \NDraws\ accepted draws. The rupiah's direction is imposed for the portfolio outflow and FX sales shocks (impact and one quarter) and free for all others.}\label{fig:irf}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Response of USD/IDR to one-standard-deviation shocks (percent)}\label{tab:irf}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Shock & Impact & 1 quarter & 4 quarters & 8 quarters & 20 quarters \\
+\midrule
+\tabinput{tables/tab_irf_idr.tex}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Pointwise median and, below it, the 68 percent band across accepted draws. A positive value is a depreciation of the rupiah. Impact bands for the global shocks have zero width because $\Sigma$ is held at its estimate when parameters are drawn (Section~\ref{sec:model}).
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\subsection{Fed tightening versus US growth news}\label{sec:fedvsnews}
+
+To separate the two, I replace the recursive global block with sign restrictions on impact and one quarter later (fix B). A Fed tightening raises the US yield, the VIX and the dollar: tighter US policy tightens global financial conditions. US growth news raises the US yield and lowers the VIX. A global risk-off shock raises the VIX and the dollar and lowers the US yield, as investors move into Treasuries. A commodity shock raises the terms of trade. The VIX plays the role that stock prices play in \citet{jarocinski2020deconstructing}, and the pattern follows the distinction in \citet{hoek2022bad}. Sampling fix B directly is costly: with all restrictions imposed, only \FixBJointDraws\ of two million rotations are accepted. I therefore build its posterior from the baseline's accepted draws. For given reduced-form parameters, the domestic shocks still have no effect on global variables on impact, so the rotation of the global block is independent of the rotation of the domestic block, and fix B's domestic restrictions are those of the baseline. With parameter uncertainty, however, the joint sampler accepts a parameter draw with probability equal to the product of the global and domestic acceptance rates at that draw. Sampling the global block on its own would weight parameter draws by the global rate alone. The baseline's accepted draws already carry the domestic weight. For each of them I draw \FixBMatchedRot\ rotations of the global block and keep those that satisfy fix B's restrictions, which adds the global weight. This gives \FixBMatchedDraws\ draws from the joint posterior (acceptance rate \FixBMatchedAccept\ percent, an effective sample of \FixBMatchedEff\ baseline draws; Appendix~\ref{app:est}). Two approximations give similar answers. Sampling the global block alone (\FixBFastDraws\ draws) puts the rupiah's response to a Fed tightening after a quarter at \FastFedIdrOne\ percent (band \FastFedIdrOneLo--\FastFedIdrOneHi), and the direct joint run puts it at \JointFedIdrOne\ percent (band \JointFedIdrOneLo--\JointFedIdrOneHi), against \FedIdrOne\ percent below. In this model the domestic restrictions barely tilt the posterior of the reduced-form parameters.
+
+Figure~\ref{fig:fixb} shows the result. A Fed tightening raises the US two-year yield by \FedUst\ basis points, the VIX by \FedVix\ percent and the dollar by \FedUsd\ percent. It weakens the rupiah by \FedIdrImpact\ percent on impact and \FedIdrOne\ percent after a quarter (68 percent band \FedIdrOneLo--\FedIdrOneHi), with bond inflows falling by \FedBondAbs\ percent of quarterly GDP on impact, a CDS spread about \FedCds\ percent higher and a reserve loss; BI raises its rate by about \FedBi\ basis points after a quarter. A rise in US yields of similar size driven by growth news (\NewsUst\ basis points) lowers the VIX and the CDS spread (\NewsCds\ percent), raises Indonesian GDP by about \NewsGdp\ percent after a quarter and leaves the rupiah broadly unchanged (\NewsIdrOne\ percent after a quarter, band \NewsIdrOneLo\ to \NewsIdrOneHi). Why US yields rise thus matters as much as how much they rise.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_fixb.pdf}
+\caption{Fed tightening and US growth news (fix B). Responses to one-standard-deviation shocks; pointwise medians and 68 percent bands across \FixBMatchedDraws\ draws from the joint posterior, built from the baseline's accepted draws (Section~\ref{sec:fedvsnews}). A positive USD/IDR value is a depreciation of the rupiah.}\label{fig:fixb}
+\end{figure}
+
+\subsection{Domestic shocks}
+
+A portfolio outflow shock reduces debt and equity inflows and weakens the rupiah by \IdrOutImpact\ percent on impact and \IdrOutOne\ percent after a quarter; the effect does not fade. About \OutBondShare\ percent of the outflow on impact is in debt securities. The exchange-rate response is restricted to be positive for two quarters, so its persistence beyond that, and the sizes involved, are informative, while its initial sign is not. An FX sales shock strengthens the rupiah by \IdrFxsImpactAbs\ percent on impact, a direction that is likewise imposed. Monetary policy, demand and supply shocks have smaller median effects on the rupiah, and their bands include zero at every horizon.
+
+\subsection{Variance decomposition}
+
+Table~\ref{tab:fevd} decomposes the forecast-error variance of USD/IDR and of the CDS spread. Global shocks account for \GlobalShareOne\ percent of the rupiah's forecast-error variance one quarter ahead, \GlobalShareFour\ percent at one year and \GlobalShareTwenty\ percent at five years. Because this total does not depend on the rotation of the domestic block, its bands reflect only parameter uncertainty: they have zero width at one quarter, where only $\Sigma$ matters, and widen with the horizon. The dollar is the largest component, at \UsdShareOne\ percent one quarter ahead and \UsdShareTwenty\ percent at five years. Risk-off shocks matter mostly at short horizons (\RiskShareOne\ percent at one quarter, \RiskShareTwenty\ percent at five years). Global shocks also account for about half of the CDS spread's variance, mainly through risk-off episodes (\CdsRiskShareOne\ percent one quarter ahead).
+
+The split of the domestic half is not pinned down. The 68 percent bands for individual domestic shocks run from near zero to as much as \DomShareMaxHi\ percent, and the medians of the five named domestic shocks are similar, at 3 to 6 percent each. Portfolio outflows have the highest median among them (\OutShareFour\ percent at one year), but the data cannot rank the domestic shocks with confidence.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Forecast-error variance decomposition (percent)}\label{tab:fevd}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \multicolumn{4}{c}{Horizon (quarters)} \\
+\cmidrule{2-5}
+Shock & 1 & 4 & 8 & 20 \\
+\midrule
+\tabinput{tables/tab_fevd.tex}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Median and [16th, 84th] percentiles of the share of the $h$-step forecast-error variance, computed draw by draw. Totals for groups of shocks are computed within each draw, so they differ from the sum of the medians. The global total and each global share do not depend on the rotation of the domestic block; the domestic shares do, and largely reflect the prior over rotations.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\subsection{Historical decomposition}
+
+Figure~\ref{fig:hd} decomposes the path of USD/IDR, relative to the path implied by initial conditions and the constant, into the contributions of groups of shocks. The global groups are unique given the parameters. The split among the domestic groups is one admissible decomposition, not the only one.
+
+The 2008 depreciation (\EpGfcTotal\ log points from 2008Q2 to 2008Q4) was mostly global: the dollar contributed \EpGfcUsd\ points, risk-off \EpGfcRisk\ and commodity prices \EpGfcCtot. The 2014--15 slide (\EpSlideTotal\ points from 2014Q4 to 2015Q3) was mostly the dollar, which accounts for \EpSlideUsd\ of the \EpSlideExplained\ points explained by shocks. In the first half of 2020, risk-off (\EpCovidRisk) and portfolio outflows (\EpCovidOut) pushed the rupiah weaker, partly offset by other domestic shocks.
+
+The 2013 taper tantrum (\EpTaperTotal\ points from 2013Q1 to 2013Q4) is attributed mainly to domestic shocks: portfolio outflows (\EpTaperOut) and other domestic shocks (\EpTaperOth). This fits the view that countries with larger external imbalances suffered more in 2013 \citep{eichengreen2015tapering}, when Indonesia had a current-account deficit. It also reflects a limitation of the model. The taper raised long-term US yields far more than the two-year yield used here, so part of a global shock is likely recorded as domestic.
+
+The depreciation from mid-2025 to mid-2026 (\EpLateTotal\ points) is also domestic in this decomposition: portfolio outflows contribute \EpLateOut\ points and other domestic shocks \EpLateOth, while the dollar and US yields pushed the other way (\EpLateUsd\ and \EpLateUst\ points).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_hd.pdf}
+\caption{Historical decomposition of USD/IDR. Contributions of groups of shocks to the deviation of USD/IDR from the path implied by initial conditions and the constant, at the rotation closest to the pointwise median responses and the posterior mean of the parameters. The contributions add up to the line. ``BI policy'' combines the policy-rate and FX sales shocks; ``Other domestic'' combines demand, supply and the three residual shocks.}\label{fig:hd}
+\end{figure}
+
+\section{What can policy do?}\label{sec:policy}
+
+\subsection{The policy rate}
+
+Under the baseline identification, a one-standard-deviation BI tightening raises the policy rate by only \BiShockSize\ basis points at the median, yet lowers GDP by \GdpBiImpactAbs\ percent and prices by \CpiBiImpactAbs\ percent in the same quarter. Rescaling each draw to a 25 basis-point hike (Table~\ref{tab:bi}) gives a GDP trough of \GdpTroughBase\ percent (68 percent band \GdpTroughBaseLo\ to \GdpTroughBaseHi), or about \GdpPerHundredBase\ percent per 100 basis points. That is implausibly large. It is a known failure of sign restrictions on output and prices: they admit rotations in which other contractionary shocks load on the policy shock, and a small policy-rate response then implies a large effect per basis point \citep{wolf2020svar}. On the sample ending in 2019, the same-quarter GDP response is \PreCovidGdpBi\ percent rather than \GdpBiImpact, so the pandemic contributes to the problem.
+
+Fix A adds the conventional timing assumption that monetary policy affects output and prices with at least a one-quarter lag, imposing zero responses of GDP and prices on impact. The GDP trough per 25 basis points becomes \GdpTroughFixA\ percent (band \GdpTroughFixALo\ to \GdpTroughFixAHi) and prices are \CpiFourFixAAbs\ percent lower after a year, magnitudes in line with the monetary-transmission literature \citep{uhlig2005effects}. I take fix A's numbers as the better estimates of the effects of a rate hike.
+
+Neither identification shows a reliable exchange-rate effect (Figure~\ref{fig:bi} and Table~\ref{tab:bi}). Per 25 basis points, the baseline median after one quarter is \IdrHikeOneBase\ percent, with a band from \IdrHikeOneBaseLo\ to \IdrHikeOneBaseHi\ percent; fix A's median is \IdrHikeOneFixA\ percent, with a band from \IdrHikeOneFixALo\ to \IdrHikeOneFixAHi. This echoes evidence that rate increases in emerging markets often fail to strengthen the currency \citep{hnatkovska2016exchange}, and contrasts with the delayed appreciation found for advanced economies \citep{eichenbaum1995some, kim2000exchange}. But the bands are too wide to establish even a perverse effect. Part of the reason is the frequency of the data: within a quarter, BI raises rates in response to rupiah weakness, and quarterly averages cannot separate surprise hikes from such responses.
+
+A natural policy question is what happens if BI keeps its rate 25 basis points higher for a year. Delivering that path requires a sequence of policy shocks, and the first one is \ModestBase\ standard deviations at the median under the baseline (\ModestFixA\ under fix A), and more than \ModestBaseHi\ standard deviations in a sixth of the draws. These are not the ``modest'' interventions for which such scenarios are reliable \citep{leeper2003modest}: a policy that far outside its usual behaviour would likely change private expectations in ways the model does not capture. I therefore do not report these paths as forecasts.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Effects of a 25 basis-point BI rate hike}\label{tab:bi}
+\footnotesize
+\begin{tabular}{@{}lc@{}}
+\toprule
+& Median [16th, 84th percentiles] \\
+\midrule
+\tabinput{tables/tab_bi_hike.tex}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Each accepted draw is rescaled so that the policy rate rises by 25 basis points on impact; statistics are across draws. The GDP trough is the minimum response over 20 quarters in each draw. The last row is the size of the first BI shock, in standard deviations, needed to keep the policy rate 25 basis points above its no-shock path for four quarters.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_bi_hike.pdf}
+\caption{Responses to a 25 basis-point BI rate hike under the baseline identification and fix A. Each draw is rescaled so that the policy rate rises by 25 basis points on impact. Pointwise medians and 68 percent bands. Panels in each column share a scale.}\label{fig:bi}
+\end{figure}
+
+\subsection{Portfolio outflows and FX intervention}
+
+Figure~\ref{fig:outfx} rescales the outflow and FX sales shocks to policy-relevant sizes. When non-residents withdraw portfolio investment equal to 1 percent of quarterly GDP, the rupiah weakens by \OutIdrImpact\ percent on impact and \OutIdrOne\ percent after a quarter (band \OutIdrOneLo\ to \OutIdrOneHi). Reserves fall by \OutResOneAbs\ percent after a quarter and \OutResFourAbs\ percent after a year. The median policy-rate response is close to zero (\OutBiOne\ basis points after a quarter), with a band of \OutBiOneLo\ to \OutBiOneHi\ basis points. In these data, BI absorbs outflows with reserves, consistent with its stated use of intervention \citep{warjiyo2019central}, rather than with the policy rate.
+
+An FX sale equal to 1 percent of reserves is associated with a rupiah \FxIdrImpactAbs\ percent stronger on impact and \FxIdrOneAbs\ percent stronger after a quarter (band \FxIdrOneHiAbs\ to \FxIdrOneLoAbs\ percent). The magnitude is in the range reported in cross-country studies of intervention \citep{fratzscher2019fxi, blanchard2015fxi}, but two caveats apply. The direction is imposed by the identification, and reserves are an imperfect measure of intervention: they also move with valuation changes and government foreign-currency transactions, and BI's forward interventions since 2018 do not use reserves at all. The finding is therefore best read as evidence on the size of a reserve-financed intervention effect, conditional on its having the expected sign.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_outflow_fx.pdf}
+\caption{A portfolio outflow of 1 percent of quarterly GDP (top row) and FX sales of 1 percent of reserves (bottom row). Each draw is rescaled so that combined debt and equity inflows fall by 1 percent of GDP, or reserves fall by 1 percent, on impact. Pointwise medians and 68 percent bands. The rupiah's direction is imposed for both shocks on impact and one quarter later.}\label{fig:outfx}
+\end{figure}
+
+\section{Robustness}\label{sec:robust}
+
+Table~\ref{tab:robust} reports the rupiah's response to the main shocks, and the global share of its variance, across alternative specifications. The checks are:
+\begin{itemize}[nosep]
+\item dropping the CDS spread;
+\item a tighter prior ($\lambda_1 = 0.1$);
+\item ending the sample in 2019Q4;
+\item one or three lags;
+\item ordering the VIX before the US yield;
+\item separate debt and equity outflow shocks;
+\item drawing the domestic shocks in reverse order.
+\end{itemize}
+The two revisions to the identification (fixes A and B) are included for comparison.
+
+The results for global shocks, outflows and FX sales are stable. Across the robustness runs, a dollar shock weakens the rupiah by \RobUsdLo--\RobUsdHi\ percent after a quarter, a risk-off shock by \RobRiskLo--\RobRiskHi\ percent and a portfolio outflow by \RobOutLo--\RobOutHi\ percent; FX sales strengthen it by \RobFxsHiAbs\ to \RobFxsLoAbs\ percent. The response to monetary policy remains inconclusive in every run.
+
+Three results deserve comment. First, the three-lag model, which removes the residual autocorrelation in the US yield and policy-rate equations (Appendix~\ref{app:diag}), gives the lowest global share of the rupiah's variance at point parameters: \GlobalPtFourLagsThree\ percent at one year and \GlobalPtTwentyLagsThree\ percent at five years, against \GlobalPtFourBase\ and \GlobalPtTwentyBase\ in the baseline. The global half may therefore be somewhat overstated at long horizons. Second, ordering the VIX first weakens the growth-news pattern of the US yield shock: its impact effect on the rupiah becomes \VixFirstIdrUst\ percent and the CDS response \VixFirstCdsUst\ percent. That is expected, since the yield innovation is then purged of contemporaneous risk news. Third, with separate debt and equity outflow shocks, each weakens the rupiah by about \SplitBondIdrOne--\SplitEqIdrOne\ percent per standard deviation after a quarter. The equity shock is under a third the size of the debt shock in GDP terms (\SplitEqOwn\ versus \SplitBondOwn\ percent), so per dollar of outflow, equity sales move the rupiah more. Reversing the order in which domestic shocks are drawn changes no rupiah response by more than about 0.1 \pp, as it should for an order-invariant sampler.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Robustness: response of USD/IDR and global share of its variance}\label{tab:robust}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccccrr@{}}
+\toprule
+& & \multicolumn{6}{c}{USD/IDR response (\%), one-s.d. shock} & \multicolumn{2}{c}{Global share (\%)} \\
+\cmidrule(lr){3-8}\cmidrule(l){9-10}
+Specification & Draws & \makecell{Dollar\\1q} & \makecell{Risk-off\\1q} & \makecell{Comm.\\1q} & \makecell{Outflow\\1q} & \makecell{BI tight.\\4q} & \makecell{FX sales\\1q} & 4q & 20q \\
+\midrule
+\tabinput{tables/tab_robust.tex}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Pointwise medians. Robustness runs use 500 accepted draws. Global shares are at the posterior mean of the parameters and the rotation closest to the median responses; they can differ from the draw-by-draw shares in Table~\ref{tab:fevd}. In the split-flows run, the outflow column is the debt outflow shock. The fix B row uses \FixBMatchedDraws\ draws built from the baseline's accepted draws (Section~\ref{sec:fedvsnews}); its global shares at the posterior mean are not computed. $^{a}$Fix B has no separate dollar shock; the entry is the Fed tightening shock.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\section{Conclusion}\label{sec:conclusion}
+
+About half of the unexpected variation in the rupiah--dollar rate since 2006 comes from forces outside Indonesia's control, above all the broad dollar cycle and global risk appetite. The rest is domestic, and non-resident portfolio outflows are the clearest domestic channel. Three implications follow for policy.
+
+First, the largest swings in the rupiah reflect global forces that policy can smooth but not offset. Second, because outflows transmit those forces, buffers matter: reserves, and a lower share of foreign holders in the local-currency bond market than in the 2010s. Third, in these data the policy rate has no reliable short-run effect on the exchange rate, whereas reserve sales are clearly in use and are associated with a stronger rupiah. Rate decisions are better judged by their effects on inflation and output, which are plausible once the identification respects the usual lags.
+
+These conclusions come with caveats. Quarterly data blur reactions within the quarter, which is where much of the interaction between the rupiah, flows and policy takes place. Monthly or daily data, together with external measures of policy surprises and of intervention \citep{adler2021fxi}, could sharpen the estimates of the policy effects that this paper finds inconclusive. The identification imposes the direction of the intervention effect. Residuals have fat tails, concentrated in 2008Q4 and 2020Q2, so Gaussian bands may understate tail risk. Finally, the results are associations within one model and one sample, not forecasts of what a given policy would do today.
+
+\bibliographystyle{aer}
+\bibliography{references}
+
+\appendix
+\renewcommand{\thetable}{A\arabic{table}}
+\setcounter{table}{0}
+
+\section{Estimation details}\label{app:est}
+
+\textit{Prior.} The Minnesota prior shrinks the coefficient on lag $l$ of variable $j$ in equation $i$ towards its prior mean with standard deviation $\lambda_1/l^{\lambda_3}$ for own lags and $\lambda_1 \lambda_2 \sigma_i/(l^{\lambda_3}\sigma_j)$ for other variables, where $\sigma_i$ are residual standard deviations of univariate AR(2) regressions on an initial presample \citep{sims1998bayesian}. The constant has an essentially flat prior ($\lambda_4 = 100$). The sum-of-coefficients prior ($\mu = 1$) and the dummy-initial-observation prior ($\delta = 1$) are implemented with dummy observations. Block exogeneity sets the prior standard deviation of domestic-variable coefficients in the four global equations to $10^{-3}$ times the corresponding Minnesota value.
+
+\textit{Posterior and sampling.} Coefficients are drawn equation by equation from their Gaussian conditional posteriors with $\Sigma$ fixed at its estimate. Four thousand parameter draws are cycled across rotations. For each, a rotation $Q$ is drawn from the uniform distribution subject to the zero restrictions, and the draw is kept if all sign restrictions hold on impact and one quarter later. Up to two million rotations are tried. The baseline accepts \NDraws\ draws, an acceptance rate of \AcceptPct\ percent.
+
+\textit{Fix B.} Each accepted baseline draw comes from a parameter draw $\theta$ selected with probability proportional to $p(\theta \mid Y)\, a_D(\theta)$, where $a_D(\theta)$ is the probability that a domestic rotation satisfies the domestic restrictions. Its recursive global columns are $\Psi_h(\theta) P_{\cdot,1:4}$, and fix B's global block is $\Psi_h(\theta) P_{\cdot,1:4} Q_G$ with $Q_G$ uniform on the orthogonal group $O(4)$. Drawing \FixBMatchedRot\ rotations $Q_G$ per baseline draw and keeping those that satisfy fix B's global restrictions (with the same sign normalisation per column) selects $\theta$ with probability proportional to $p(\theta \mid Y)\, a_D(\theta)\, a_G(\theta)$, the target of the joint sampler. The construction is exact because the baseline's sign restrictions on the recursive global shocks one quarter after impact hold at all 4{,}000 parameter draws, so they do not reweight $\theta$.
+
+\textit{Variance decomposition.} The share of shock $j$ in the $h$-step forecast-error variance of variable $i$ is $\sum_{k=0}^{h-1}\theta_{ij,k}^2 \big/ \sum_{m}\sum_{k=0}^{h-1}\theta_{im,k}^2$, where $\theta_{ij,k}$ is the response of $i$ to $j$ after $k$ quarters \citep{lutkepohl2005new}. It is computed for every accepted draw.
+
+\section{Residual diagnostics}\label{app:diag}
+
+Table~\ref{tab:diag} reports $p$-values of residual tests for each equation of the baseline model. Residual autocorrelation remains in the US yield, commodity terms-of-trade and policy-rate equations. A tighter prior ($\lambda_1 = 0.1$) made it worse, which motivated the marginal-likelihood choice of $\lambda_1$. Three lags remove it in the US yield and policy-rate equations (Section~\ref{sec:robust}). Normality is rejected in most equations, driven by 2008Q4 and 2020Q2. The largest eigenvalue of the companion matrix is 1.00, as expected for a model in levels with a sum-of-coefficients prior.
+
+\begin{table}[h]
+\centering
+\begin{threeparttable}
+\caption{Residual diagnostics, baseline model ($p$-values)}\label{tab:diag}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccccccccccc@{}}
+\toprule
+\tabinput{tables/tab_diag.tex}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Bold: $p < 0.05$. Debt and Equity are portfolio inflows; Res.\ is FX reserves.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\section{Specification choices and their sequence}\label{app:search}
+
+Results from structural VARs depend on choices made by the researcher, and some of those choices were made after seeing results. This appendix records the sequence.
+\begin{enumerate}[nosep]
+\item The variables, sample, lag length, prior and identifying restrictions (Table~\ref{tab:restrictions}, without fixes A and B) were fixed before estimation, initially without the CDS spread because no free series was available before 2014.
+\item The eleven-variable model was estimated for residual diagnostics only. With $\lambda_1 = 0.1$, residual autocorrelation remained in four equations; raising the lag order to three or four did not remove it. The prior tightness was therefore changed to the marginal-likelihood optimum of 0.26. At the same stage the CDS spread was added, once a pre-2014 series became available, with no sign restriction in any shock and one additional unrestricted domestic shock. No impulse response had been computed at this point.
+\item Preliminary draws revealed two failures of economic plausibility: the implausibly large output effect of the BI shock and the growth-news pattern of the US yield shock. Fixes A and B were designed in response and are reported as alternatives. The baseline is unchanged and remains the main specification.
+\item The robustness checks in Section~\ref{sec:robust} were specified before the revisions, except the reversed ordering of domestic shocks, which checks the sampler.
+\end{enumerate}
+Because fixes A and B were chosen after seeing results, the posterior bands of those runs are conditional on this search and do not have their nominal coverage.
+
+\section{Replication}\label{app:repro}
+
+The code that downloads the data, estimates every specification and produces every number, table and figure in this paper is in the replication package: \texttt{fetch\_data.py}, \texttt{replicate.py}, \texttt{run\_sensitivities.py} and \texttt{paper/make\_figures.py}. All data are public except the CDS series before 2014, which comes from an internal Bank Indonesia model and is not redistributed. Estimation uses a seeded random-number generator, so reruns reproduce the draws.
+
+\end{document}
