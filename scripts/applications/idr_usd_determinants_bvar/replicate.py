@@ -139,17 +139,39 @@ def estimate(cfg: dict, data: pd.DataFrame):
 # ---------------------------------------------------------------------------
 
 def restrictions(cfg: dict) -> tuple[dict, dict]:
+    """Sign and zero restrictions from the config.
+
+    Domestic shocks: their signs, zero impact on the whole foreign block, plus
+    any ``extra_zero_impact`` variables. Foreign block, by ``foreign_scheme``:
+    ``recursive`` (default): own-sign normalisation and zeros on the foreign
+    variables ordered before each shock; ``signs``: the sign patterns in
+    ``foreign_shocks_signs``, no zeros inside the foreign block.
+    """
     ic = cfg["identification"]
     foreign = cfg["model"]["exogenous_block"]
+    extra = ic.get("extra_zero_impact") or {}
+    unknown = set(extra) - set(ic["domestic_shocks"])
+    if unknown:
+        raise ValueError(f"extra_zero_impact names unknown domestic shocks: {sorted(unknown)}")
     signs: dict[str, dict[str, int]] = {}
     zeros: dict[str, list[dict]] = {}
     for shock, s in ic["domestic_shocks"].items():
         signs[shock] = {k: int(v) for k, v in s.items()}
-        zeros[shock] = [{"variable": f, "horizon": 0} for f in foreign]
-    for i, (shock, s) in enumerate(ic["foreign_shocks"].items()):
-        signs[shock] = {k: int(v) for k, v in s.items()}
-        if i > 0:
-            zeros[shock] = [{"variable": f, "horizon": 0} for f in foreign[:i]]
+        zeros[shock] = [{"variable": f, "horizon": 0} for f in foreign + list(extra.get(shock, []))]
+    scheme = ic.get("foreign_scheme", "recursive")
+    if scheme == "recursive":
+        for i, (shock, s) in enumerate(ic["foreign_shocks"].items()):
+            signs[shock] = {k: int(v) for k, v in s.items()}
+            if i > 0:
+                zeros[shock] = [{"variable": f, "horizon": 0} for f in foreign[:i]]
+    elif scheme == "signs":
+        for shock, s in ic["foreign_shocks_signs"].items():
+            signs[shock] = {k: int(v) for k, v in s.items()}
+    else:
+        raise ValueError(f"unknown foreign_scheme {scheme!r}")
+    n_vars = len(cfg["data"]["variables"])
+    if len(signs) != n_vars:
+        raise ValueError(f"{len(signs)} shocks named for {n_vars} variables: name every shock")
     return signs, zeros
 
 
@@ -227,6 +249,8 @@ def main() -> int:
     if args.set and not args.tag:
         ap.error("--set needs --tag so a sensitivity run does not overwrite the baseline outputs")
     cfg = load_config(args.config, args.set)
+    script_sha = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    config_sha = hashlib.sha256((HERE / args.config).read_bytes()).hexdigest()
     seed = cfg["application"]["random_seed"]
     np.random.seed(seed)
     run_name = cfg["application"]["version"] + (f"_{args.tag}" if args.tag else "")
@@ -258,6 +282,10 @@ def main() -> int:
 
     # ---- save numerical outputs
     irf_bands.save_snapshot(str(OUT / "irf_bands.json"))
+    # accepted draws (float32) for per-draw normalisations, e.g. a 25 bp BI hike
+    np.savez_compressed(OUT / "irf_draws.npz", bands=band_draws.astype(np.float32),
+                        point=point_draws.astype(np.float32),
+                        variables=np.array(fit.variable_names), shocks=np.array(irf_bands.shock_names))
     irf_point.save_snapshot(str(OUT / "irf_point_params.json"))
     for h, df in dec["fevd"].items():
         df.to_csv(OUT / f"fevd_h{h}.csv")                # at the median-target rotation
@@ -278,9 +306,9 @@ def main() -> int:
     run_log = {
         "run_at": datetime.now(timezone.utc).isoformat(),
         "script": str(Path(__file__).relative_to(PROJECT_ROOT)),
-        "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "script_sha256": script_sha,
         "config": args.config, "overrides": args.set,
-        "config_sha256": hashlib.sha256((HERE / args.config).read_bytes()).hexdigest(),
+        "config_sha256": config_sha,
         "data_source": raw.attrs.get("source"),
         "sample": [f"{data.index[0]:%Y-%m}", f"{data.index[-1]:%Y-%m}"], "T": len(data),
         "lags": fit.p, "max_eig": max_eig,

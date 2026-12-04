@@ -65,11 +65,35 @@ identification:
     fx_sales:       {reserves: -1, idr: -1}                   # INDICATIVE: rupiah sign imposed
     other_domestic_1: {}
     other_domestic_2: {}
+  extra_zero_impact: {}    # sensitivity A: {bi_tightening: [gdp, cpi]} (no same-quarter effect)
+  foreign_scheme: recursive  # sensitivity B: "signs" uses foreign_shocks_signs instead
   foreign_shocks:          # recursive order
-    us_rate: {us2y: +1}
+    us_rate: {us2y: +1}    # an innovation in the US 2y yield: mixes Fed policy and US growth news
     global_risk: {vix: +1}
     usd: {usd: +1}
     commodity_tot: {ctot: +1}
+  foreign_shocks_signs:     # used only when foreign_scheme = signs (impact and one quarter)
+    us_tightening:  {us2y: +1, vix: +1, usd: +1}
+    us_growth_news: {us2y: +1, vix: -1}
+    global_risk:    {vix: +1, us2y: -1, usd: +1}
+    commodity_tot:  {ctot: +1}
+  shock_labels:            # names used in the report
+    bi_tightening: "BI rate tightening"
+    portfolio_outflow: "Portfolio outflow"
+    domestic_demand: "Domestic demand"
+    domestic_supply: "Domestic supply"
+    fx_sales: "BI FX sales (indicative)"
+    other_domestic_1: "Other domestic 1"
+    other_domestic_2: "Other domestic 2"
+    other_domestic_3: "Other domestic 3"
+    us_rate: "US 2-year yield shock (Fed policy and US growth news)"
+    global_risk: "Global risk-off"
+    usd: "Broad US dollar"
+    commodity_tot: "Commodity terms of trade"
+    us_tightening: "Fed tightening"
+    us_growth_news: "US growth news"
+    bond_outflow: "Bond outflow"
+    equity_outflow: "Equity outflow"
   target_accepted: 1000
   max_rotations: 2000000          # acceptance ~0.06-0.1%: 2M lets the 1,000-draw target be met
   n_param_draws: 4000
