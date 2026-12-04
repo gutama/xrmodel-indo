@@ -11,12 +11,21 @@ Mode C application (MaRCo@BIS). Thin orchestration over ``scripts/lib``:
      single coherent impact matrix for the variance and historical decompositions
   5. save numerical outputs to ``outputs/``
 
-All settings come from this folder's ``config.yaml``.
-Run from the repository root:  .venv/bin/python scripts/applications/idr_usd_determinants_bvar/replicate.py
+All settings come from a config file in this folder: ``config.yaml`` (v2,
+headline, with the sovereign CDS) by default, or another one via ``--config``
+(``config_v1_no_cds.yaml`` is the 11-variable comparison). ``--set`` overrides
+single settings for sensitivity runs and ``--tag`` names their output folder.
+Outputs go to ``outputs/<version>[_<tag>]/``.
+
+Run from the repository root:
+    .venv/bin/python scripts/applications/idr_usd_determinants_bvar/replicate.py
+    .venv/bin/python scripts/applications/idr_usd_determinants_bvar/replicate.py --config config_v1_no_cds.yaml
+    .venv/bin/python scripts/applications/idr_usd_determinants_bvar/replicate.py --set model.prior.lambda_1=0.1 --tag lambda1_0.1
 """
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import sys
@@ -29,17 +38,28 @@ import yaml
 
 HERE = Path(__file__).resolve().parent
 PROJECT_ROOT = HERE.parent.parent.parent
-OUT = HERE / "outputs"
+OUTPUTS = HERE / "outputs"
 sys.path.insert(0, str(HERE.parent.parent))
 
 import lib  # noqa: E402
 
 RAW_COLUMNS = ["us2y", "vix", "usd_broad", "ctot", "rgdp", "ngdp", "cpi", "bi_rate",
-               "bop_debt", "bop_equity", "idr_usd", "reserves"]
+               "bop_debt", "bop_equity", "idr_usd", "reserves", "cds_5y"]
 
 
-def load_config() -> dict:
-    return yaml.safe_load((HERE / "config.yaml").read_text(encoding="utf-8"))
+def load_config(name: str = "config.yaml", overrides: list[str] | None = None) -> dict:
+    """Read a config file from this folder and apply ``dotted.key=value`` overrides."""
+    cfg = yaml.safe_load((HERE / name).read_text(encoding="utf-8"))
+    for item in overrides or []:
+        key, _, value = item.partition("=")
+        node = cfg
+        *parents, leaf = key.split(".")
+        for k in parents:
+            node = node[k]
+        if leaf not in node:
+            raise KeyError(f"override {key!r}: no such setting")
+        node[leaf] = yaml.safe_load(value)
+    return cfg
 
 
 # ---------------------------------------------------------------------------
@@ -164,11 +184,21 @@ def decompositions(cfg: dict, fit, irf_point) -> dict:
 # ---------------------------------------------------------------------------
 
 def main() -> int:
-    cfg = load_config()
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
+    ap.add_argument("--config", default="config.yaml")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
+                    help="override a setting, e.g. model.prior.lambda_1=0.1")
+    ap.add_argument("--tag", default="", help="suffix for the output folder of a sensitivity run")
+    args = ap.parse_args()
+    if args.set and not args.tag:
+        ap.error("--set needs --tag so a sensitivity run does not overwrite the baseline outputs")
+    cfg = load_config(args.config, args.set)
     seed = cfg["application"]["random_seed"]
     np.random.seed(seed)
-    OUT.mkdir(exist_ok=True)
-    print(f"== {cfg['application']['title']} [{cfg['application']['version']}]")
+    run_name = cfg["application"]["version"] + (f"_{args.tag}" if args.tag else "")
+    OUT = OUTPUTS / run_name
+    OUT.mkdir(parents=True, exist_ok=True)
+    print(f"== {cfg['application']['title']} [{run_name}]")
 
     print("[1/4] data")
     data, raw = build_data(cfg)
@@ -206,7 +236,8 @@ def main() -> int:
         "run_at": datetime.now(timezone.utc).isoformat(),
         "script": str(Path(__file__).relative_to(PROJECT_ROOT)),
         "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-        "config_sha256": hashlib.sha256((HERE / "config.yaml").read_bytes()).hexdigest(),
+        "config": args.config, "overrides": args.set,
+        "config_sha256": hashlib.sha256((HERE / args.config).read_bytes()).hexdigest(),
         "data_source": raw.attrs.get("source"),
         "sample": [f"{data.index[0]:%Y-%m}", f"{data.index[-1]:%Y-%m}"], "T": len(data),
         "lags": fit.p, "max_eig": max_eig,

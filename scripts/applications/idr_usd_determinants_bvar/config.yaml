@@ -1,12 +1,14 @@
 # USD/IDR determinants and policy levers: small-open-economy BVAR (quarterly).
+# v2 (HEADLINE) = 12 variables including Indonesia's 5Y sovereign CDS spread.
+# v1 (config_v1_no_cds.yaml) is the 11-variable comparison. Run with:
+#   .venv/bin/python scripts/applications/idr_usd_determinants_bvar/replicate.py
 # Mode C research design; decisions and sources in outputs/session_research_log.json.
-# This file governs execution; the root config.yaml only seeded the proposals.
 
 application:
   id: "idr_usd_determinants_bvar"
   title: "What drives USD/IDR, and what can Bank Indonesia do about it?"
   subtitle: "Quarterly small-open-economy Bayesian VAR with portfolio flows, 2006Q1-2026Q2"
-  version: "v1"            # v1 = 11 variables, no CDS (user option B); v2 adds the 5Y sovereign CDS
+  version: "v2"            # v2 = 12 variables with the 5Y sovereign CDS; v1 = 11 variables, no CDS
   random_seed: 20261204
 
 data:
@@ -28,6 +30,10 @@ data:
     - {name: bi_rate,   label: "BI policy rate, spliced (%)",   block: domestic, build: "bi_rate_spliced",          rw_delta: 1}
     - {name: bond_flow, label: "Bond inflows (% of GDP)",       block: domestic, build: "flow_pct_gdp:bop_debt",    rw_delta: 0}
     - {name: eq_flow,   label: "Equity inflows (% of GDP)",     block: domestic, build: "flow_pct_gdp:bop_equity",  rw_delta: 0}
+    # CDS: user-supplied 2000Q1-2013Q4 spliced with Bank Indonesia's monthly series
+    # from 2014-01 (fetch_data.py); 2026Q2 averages Apr-May only. Logged and
+    # mean-reverting prior (rw_delta 0), the same treatment as the VIX.
+    - {name: cds,       label: "Sovereign CDS 5Y (100 log)",    block: domestic, build: "log100:cds_5y",            rw_delta: 0}
     - {name: idr,       label: "IDR per USD (100 log; up = weaker rupiah)", block: domestic, build: "log100:idr_usd", rw_delta: 1}
     - {name: reserves,  label: "FX reserves (100 log)",         block: domestic, build: "log100:reserves",          rw_delta: 1}
 
@@ -35,8 +41,11 @@ model:
   class: "bvar_minnesota"
   lags: 2
   max_lag_search: 4        # IC check only; OLS VAR(4) with 11 variables is near-saturated
-  prior:                   # root config.yaml defaults
-    lambda_1: 0.1
+  prior:
+    # 0.26 = GLP (2015) marginal-likelihood optimum (0.262), chosen before any
+    # IRF was computed because 0.1 (root default) left residual autocorrelation
+    # (user-approved 2026-12-04). 0.1 is reported as a sensitivity run.
+    lambda_1: 0.26
     lambda_2: 0.5          # ACTIVE here: block exogeneity uses the asymmetric (Litterman) path
     lambda_3: 1
     lambda_4: 100
@@ -48,10 +57,12 @@ model:
 identification:
   method: "zero_sign_restrictions"   # ARRW (2018) via lib.zero_sign_restricted_irf
   restriction_horizons: 2            # impact and one quarter after
-  # Every domestic shock has zero impact on the foreign block. All seven domestic
-  # shocks are named (two unrestricted "other" shocks) so the foreign shocks are
-  # confined to the foreign block; zeros inside the foreign block make it
-  # recursive in the order us2y -> vix -> usd -> ctot (own-sign normalisation).
+  # Every domestic shock has zero impact on the foreign block. All eight domestic
+  # shocks are named (three unrestricted "other" shocks); the CDS carries no sign
+  # restriction in any shock, so the data decide how it responds. Naming every
+  # domestic shock confines the foreign shocks to the foreign block; zeros inside
+  # the foreign block make it recursive in the order us2y -> vix -> usd -> ctot
+  # (own-sign normalisation).
   domestic_shocks:
     bi_tightening:  {bi_rate: +1, gdp: -1, cpi: -1}          # rupiah, flows, reserves free
     portfolio_outflow: {bond_flow: -1, eq_flow: -1, idr: +1}  # rate, reserves, gdp, cpi free
@@ -60,6 +71,7 @@ identification:
     fx_sales:       {reserves: -1, idr: -1}                   # INDICATIVE: rupiah sign imposed
     other_domestic_1: {}
     other_domestic_2: {}
+    other_domestic_3: {}            # one more domestic shock for the added variable
   foreign_shocks:          # recursive order
     us_rate: {us2y: +1}
     global_risk: {vix: +1}

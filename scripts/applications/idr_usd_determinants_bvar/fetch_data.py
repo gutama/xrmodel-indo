@@ -13,6 +13,14 @@ Sources (see skills/knowledge-base/context/data-sources.md):
     trade (CTOT), FX intervention proxy (WPFXI)
   * FRED public CSV endpoint: US 2y yield, broad USD index, VIX, Indonesian
     real and nominal GDP, FX reserves
+  * Sovereign CDS 5Y (bp), spliced from two pieces with no overlap:
+      - 2000Q1-2013Q4: quarterly series supplied by the user (pasted in the
+        session; source not stated), kept at data/staging/idr/user_cds_quarterly.csv.
+        Not distributed: copy it there before running.
+      - 2014-01 onward: Bank Indonesia "Domestic Indicators: Indonesia 5-Year
+        CDS" (monthly), read from the CSIS Fiscal Dashboard registry page, which
+        embeds the full series (its JSON API link points to a local server).
+        Values cross-checked against CEIC's description of the same BI series.
 
 Raw values only: no splice, seasonal adjustment or scaling happens here.
 Those are specification choices and live in replicate.py / config.yaml.
@@ -20,7 +28,8 @@ Those are specification choices and live in replicate.py / config.yaml.
 Run from the repository root:
     python scripts/applications/idr_usd_determinants_bvar/fetch_data.py
     (add --stage-only to download and build the panel without registering
-    it in the cache; that step needs the lib dependencies)
+    it in the cache; that step needs the lib dependencies; add --cds-only to
+    reuse the staged downloads and refresh only the CDS column)
 """
 
 from __future__ import annotations
@@ -44,6 +53,10 @@ START = "2004-01-01"
 BIS = "https://stats.bis.org/api/v2/data/dataflow/BIS/{flow}/1.0/{key}?startPeriod=2004-01&format=csv"
 IMF = "https://api.imf.org/external/sdmx/2.1/data/{flow}/{key}?startPeriod=2004"
 FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={code}"
+CSIS_CDS = ("https://index.csis.or.id/registry/"
+            "domestic-indicators-indonesia-5-year-credit-default-swap-monthly-monthly")
+USER_CDS = STAGING / "user_cds_quarterly.csv"
+CDS_SPLICE_QUARTER = "2014Q1"     # first quarter taken from the BI monthly series
 
 # alias -> (source, flow/code, key, native frequency, description)
 SPEC = {
@@ -136,17 +149,71 @@ def to_quarterly(s: pd.Series, freq: str) -> pd.Series:
     return out[out.index >= START]
 
 
+def fetch_cds_bi_monthly() -> pd.Series:
+    """Bank Indonesia 5Y CDS (bp, monthly) from the series embedded in the CSIS registry page."""
+    import re
+
+    raw = _get(CSIS_CDS)
+    (STAGING / "raw_cds_bi_csis.html").write_bytes(raw)
+    page = raw.decode("utf-8", errors="replace")
+    first = page.find('{date:"2014-01-01"')
+    end = page.find("],latest:", first)
+    if first < 0 or end < 0:
+        raise ValueError("CSIS page layout changed: CDS observation block not found")
+    obs = re.findall(r'\{date:"(\d{4}-\d{2}-\d{2})",value:([-\d.eE]+)\}', page[first:end])
+    s = pd.Series({pd.Timestamp(d): float(v) for d, v in obs}, name="cds_5y").sort_index()
+    months = s.index.to_period("M")
+    if months.has_duplicates or len(months) != len(pd.period_range(months.min(), months.max(), freq="M")):
+        raise ValueError("CDS monthly series has gaps or duplicates")
+    pd.DataFrame({"date": s.index.strftime("%Y-%m-%d"), "cds_5y_bp": s.values}).to_csv(
+        STAGING / "raw_cds_bi_monthly.csv", index=False)
+    return s
+
+
+def build_cds_quarterly() -> pd.Series:
+    """Splice the user's quarterly CDS (to 2013Q4) with quarterly averages of BI's monthly CDS.
+
+    BI quarters need all 3 months, except the LAST quarter, which is kept with
+    2 of 3 months (BI's series lags; the CDS is the only variable this affects).
+    """
+    if not USER_CDS.exists():
+        raise FileNotFoundError(f"{USER_CDS} missing: copy the user-supplied CDS file there")
+    u = pd.read_csv(USER_CDS)
+    user_q = pd.Series(u["cds_5y_bp"].values, index=pd.PeriodIndex(u["quarter"], freq="Q"), name="cds_5y")
+    bi = fetch_cds_bi_monthly()
+    g = bi.groupby(bi.index.to_period("Q"))
+    n = g.count()
+    keep = (n == 3) | ((n == 2) & (n.index == n.index.max()))
+    bi_q = g.mean()[keep]
+    splice = pd.Period(CDS_SPLICE_QUARTER, "Q")
+    if user_q.index.max() != splice - 1 or bi_q.index.min() != splice:
+        raise ValueError("CDS pieces do not meet at the splice quarter")
+    out = pd.concat([user_q[user_q.index < splice], bi_q[bi_q.index >= splice]])
+    partial = n.index.max() if n.iloc[-1] < 3 else None
+    out.index = out.index.to_timestamp(how="end").to_period("M").to_timestamp()
+    print(f"  cds_5y      user 2000Q1-{splice - 1} + BI monthly {bi.index.min():%Y-%m} -> {bi.index.max():%Y-%m}"
+          f"{f' (last quarter {partial} from 2 months)' if partial is not None else ''}")
+    return out[out.index >= START]
+
+
 def main() -> int:
     STAGING.mkdir(parents=True, exist_ok=True)
-    cols = {}
-    for alias, (src, code, key, freq, desc) in SPEC.items():
-        s = fetch_raw(alias)
-        cols[alias] = to_quarterly(s, freq)
-        print(f"  {alias:<11} {src:<4} {code:<22} {freq}  {s.index.min():%Y-%m} -> {s.index.max():%Y-%m}"
-              f"  | quarterly {cols[alias].index.min():%Y-%m} -> {cols[alias].index.max():%Y-%m}")
-    panel = pd.DataFrame(cols)
-    panel.index.name = "date"
     panel_path = STAGING / "quarterly_panel.csv"
+    if "--cds-only" in sys.argv:
+        # reuse the staged downloads; refresh only the CDS column
+        panel = pd.read_csv(panel_path, index_col=0, parse_dates=True)
+        panel = panel.drop(columns="cds_5y", errors="ignore")
+        panel["cds_5y"] = build_cds_quarterly()
+    else:
+        cols = {}
+        for alias, (src, code, key, freq, desc) in SPEC.items():
+            s = fetch_raw(alias)
+            cols[alias] = to_quarterly(s, freq)
+            print(f"  {alias:<11} {src:<4} {code:<22} {freq}  {s.index.min():%Y-%m} -> {s.index.max():%Y-%m}"
+                  f"  | quarterly {cols[alias].index.min():%Y-%m} -> {cols[alias].index.max():%Y-%m}")
+        cols["cds_5y"] = build_cds_quarterly()
+        panel = pd.DataFrame(cols)
+    panel.index.name = "date"
     panel.to_csv(panel_path)
     print(f"\nStaged quarterly panel: {panel_path.relative_to(PROJECT_ROOT)}")
     if "--stage-only" in sys.argv:
@@ -155,7 +222,7 @@ def main() -> int:
 
     df = lib.fetch_data(
         api="csv_file",
-        series={a: f"{panel_path}:{a}" for a in SPEC},
+        series={a: f"{panel_path}:{a}" for a in panel.columns},
         dataset_id=DATASET_ID,
         refresh="force",
         dropna=False,
