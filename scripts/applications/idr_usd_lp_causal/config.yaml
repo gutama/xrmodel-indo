@@ -23,6 +23,11 @@ data:
   corrections:
     bi_rate_monthly: {"2014-11": 7.75}
     bi_rate_daily_range: {start: "2014-11-25", end: "2014-11-28", value: 7.75}
+    # US CPI for 2025-10 was never published (no BLS collection during the
+    # federal government shutdown). A gap inside the sample would make the
+    # LP lag structure skip a month, so the single missing month is filled
+    # log-linearly from its neighbours (agent correction, Stage 6).
+    interpolate_monthly: {us_cpi: ["2025-10"]}
   # Policy-instrument switch: on 19 Aug 2016 the BI rate (6.50%) was replaced
   # by the 7-day reverse repo rate (5.25%). Not a policy move. As in the
   # companion BVAR study, months before 2016-08 are shifted by -1.25 pp, so
@@ -70,9 +75,9 @@ block_a:                                 # Fed shocks
 
 block_b:                                 # daily FOMC event study
   start: "2006-01-01"
-  window_idr: [0, 1]                     # Jakarta fixing on US date t -> next fixing
+  window_idr: [0, 1]                     # BIS daily rate on US date t -> next daily rate
   window_robust: [-1, 1]                 # two-day window
-  window_peers: [-1, 1]                  # peers: fixing times differ, two-day window
+  window_peers: [-1, 1]                  # peers: recording times may differ, two-day window
   se: HC1
   panel_cluster: event
 

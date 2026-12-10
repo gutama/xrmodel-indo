@@ -81,6 +81,12 @@ def monthly(cfg: dict, start: str | None = None) -> pd.DataFrame:
         df[c] = 100 * np.log(p[c])
     for c in ["us2y", "us1y", "ffr", "vix"]:
         df[c] = p[c]
+    for c, months in cfg["data"]["corrections"].get("interpolate_monthly", {}).items():
+        for m in months:
+            t = pd.Timestamp(m + "-01")
+            if not np.isnan(df.loc[t, c]):
+                raise ValueError(f"{c} {m} is no longer missing: remove the interpolation")
+            df.loc[t, c] = 0.5 * (df[c].shift(1).loc[t] + df[c].shift(-1).loc[t])
     df["cds"] = p["cds_5y"]
     fxi = p["fxi_proxy"] / 1000.0                     # USD bn per month
     df["fxi"] = fxi

@@ -2,12 +2,14 @@
 Block B: daily FOMC event study.
 
 For each FOMC announcement (US date d, Jarocinski-Karadi event-level MP and
-CBI shocks) the rupiah's change is measured from the Jakarta fixing on date d
-(about 22:00 ET on d-1, before any announcement on d) to the first fixing on
-or after d+1 (about 22:00 ET on d, after it). A two-day window (d-1 to d+1)
-is the robustness check and the default for peer currencies, whose fixing
-times differ. A placebo window (d-1 to d, both fixings before the
-announcement) checks the timing. Windows longer than ``max_gap_days`` calendar days (holiday
+CBI shocks) the rupiah's change is measured from the BIS daily rate on date d
+to the first daily rate on or after d+1. The BIS daily series ("average of
+observations through period", six decimals) looks like a cross rate from
+reference rates set during Asian or European hours, so the rate dated d is
+taken to precede a 2 p.m. ET announcement on d and the rate dated d+1 to
+follow it. A two-day window (d-1 to d+1) is the robustness check and the
+default for peer currencies, whose recording times may differ. A placebo
+window (d-1 to d, both rates before the announcement) checks the timing. Windows longer than ``max_gap_days`` calendar days (holiday
 closures) are dropped, a rule fixed before estimation.
 
 Writes outputs/b_event_idr.csv, outputs/b_event_peers.csv,
@@ -93,12 +95,26 @@ def run(cfg: dict) -> dict:
         for name, sub in [("pre_2018m11", t[t.event < "2018-11-01"]), ("post_2018m11", t[t.event >= "2018-11-01"])]:
             r = ols(sub["dfx"], sub[["mp_s", "cbi_s"]])
             rows += coef_rows(r, ["mp_s", "cbi_s"], f"idr_{label}", name, len(sub))
-    # timing placebo: d-1 -> d fixings, both before the announcement
+    # timing placebo: d-1 -> d daily rates, both before the announcement
     t = event_table(fx, ev, ["IDR"], (-1, 0))
     for k in ("mp", "cbi"):
         t[k + "_s"] = t[k] / sd[k]
     r = ols(t["dfx"], t[["mp_s", "cbi_s"]])
     rows += coef_rows(r, ["mp_s", "cbi_s"], "idr_placebo_pre_window", "2006-2026", len(t))
+    # US 2-year yield on the announcement day (US close d-1 -> d, bp): scales the
+    # overnight rupiah move to "per 25 bp of the US 2-year yield"
+    d2 = pd.read_csv(C.staging(cfg) / "raw_us2y_d.csv", na_values=["."])
+    us2y = pd.Series(d2.iloc[:, 1].values, index=pd.to_datetime(d2.iloc[:, 0])).astype(float).dropna()
+    ur = []
+    for ts, r in ev.iterrows():
+        d = pd.Timestamp(ts.date())
+        before, on = us2y[: d - pd.Timedelta(days=1)], us2y[d: d]
+        if len(before) and len(on) and (d - before.index[-1]).days <= 4:
+            ur.append({"dy_bp": 100 * (on.iloc[0] - before.iloc[-1]),
+                       "mp_s": r["jk_mp_median"] / sd["mp"], "cbi_s": r["jk_cbi_median"] / sd["cbi"]})
+    ur = pd.DataFrame(ur)
+    r = ols(ur["dy_bp"], ur[["mp_s", "cbi_s"]])
+    rows += coef_rows(r, ["mp_s", "cbi_s"], "us2y_event_bp", "2006-2026", len(ur))
     idr = pd.DataFrame(rows)
 
     # peers: two-day window, currency fixed effects, SEs clustered by event
