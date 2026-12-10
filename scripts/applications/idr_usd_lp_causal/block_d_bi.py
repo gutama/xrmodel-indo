@@ -11,10 +11,17 @@ residual is the BI policy shock.
 Step 2: lag-augmented LP of the same outcomes as block A on the shock, per
 +25 bp.
 
+The baseline rule also includes same-month changes in the US 2-year yield,
+VIX, broad dollar and terms of trade (Indonesia cannot move them) and a
+dummy for the months of large administered fuel-price increases. Both were
+added at Stage 5 after the first rule (variant rule_v1) showed a price
+puzzle and predicted US yields.
+
 Variants (rule information set):
   baseline     as above
-  lagged_only  without the pre-meeting window (t-1 information only)
-  full_month   with the full-month rupiah change in month t (over-controls:
+  rule_v1      first-run rule: no same-month global variables, no fuel dummy
+  lagged_only  baseline without the pre-meeting window
+  full_month   baseline with the full-month rupiah change in month t (over-controls:
                removes every within-month co-movement; a conservative bound)
 
 Writes outputs/d_bi_rule.csv (rule coefficients), outputs/d_bi_shocks.csv,
@@ -96,6 +103,13 @@ def rule_frame(cfg: dict) -> pd.DataFrame:
     f["d_ctot_l1"] = df["ctot"].diff().shift(1)
     f["d_reserves_l1"] = df["reserves"].diff().shift(1)
     f["d_imports_yoy_l1"] = df["imports"].diff(12).shift(1)
+    # same-month global variables (Indonesia cannot move them)
+    f["d_us2y"] = df["us2y"].diff()
+    f["d_vix"] = df["vix"].diff()
+    f["d_usd_broad"] = df["usd_broad"].diff()
+    f["d_ctot"] = df["ctot"].diff()
+    months = [pd.Timestamp(m + "-01") for m in cfg["block_d"]["fuel_price_hike_months"]]
+    f["fuel_hike"] = f.index.isin(months).astype(float)
     return f.loc[cfg["data"]["sample_start"]: cfg["data"]["sample_end"]]
 
 
@@ -111,9 +125,11 @@ def run(cfg: dict) -> dict:
     H, p, ci = lp["horizon"], lp["lags"], tuple(lp["credible_intervals"])
     scale = dcfg["normalisation_bp"] / 100.0
     f = rule_frame(cfg)
-    base_regs = list(dcfg["rule_regressors"])
+    v1_regs = list(dcfg["rule_regressors"])
+    base_regs = v1_regs + list(dcfg["rule_contemporaneous_global"]) + ["fuel_hike"]
     variants = {
         "baseline": base_regs,
+        "rule_v1": v1_regs,
         "lagged_only": [r for r in base_regs if r != "d_idr_premeeting"],
         "full_month": [r for r in base_regs if r != "d_idr_premeeting"] + ["d_idr_full_month"],
     }

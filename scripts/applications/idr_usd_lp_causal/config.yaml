@@ -118,15 +118,31 @@ block_d:                                 # BI rate shocks (policy-rule residual)
   # before the decision in months with a rate change (daily BI rate) and the
   # day before that year's median decision day in months without one.
   premeeting_window: decision_dates
+  # Stage 5 remedy (user-approved 2026-12-10) for the price puzzle and the
+  # failed US-yield placebo of the first rule (kept as variant "rule_v1"):
+  # same-month global variables, which Indonesia cannot move, and dummies
+  # for the months of the large administered fuel-price increases, which BI
+  # met with hikes it saw coming.
+  rule_contemporaneous_global:
+    - d_us2y                             # change in US 2y, month t
+    - d_vix                              # change in VIX, month t
+    - d_usd_broad                        # 100*dlog broad USD, month t
+    - d_ctot                             # 100*dlog terms of trade, month t
+  fuel_price_hike_months: ["2008-05", "2013-06", "2014-11", "2022-09"]
   normalisation_bp: 25
 
 block_e:                                 # DNDF synthetic control
   treated: IDR
   treatment_month: "2018-11"             # DNDF launched 1 Nov 2018
   pre: ["2010-01", "2018-10"]
-  post: ["2018-11", "2020-02"]
+  # Stage 5 remedy (user-approved): the post window ends in Jan 2020, before
+  # COVID turbulence reached the rupiah in Feb 2020 (first run: to 2020-02,
+  # kept as a comparison row).
+  post: ["2018-11", "2020-01"]
+  post_first_run: ["2018-11", "2020-02"]
   outcome: realised_vol                  # annualised %, weekday log changes
+  outcome_robust: log_realised_vol       # Stage 5 remedy: robustness outcome
   donors: [INR, PHP, THB, MYR, KRW, TWD, BRL, MXN, ZAR, CLP, COP, PEN, PLN, HUF, CZK, ILS]
   excluded: {CNY: managed, TRY: "Aug 2018 currency crisis at treatment", RUB: sanctions}
   placebo_in_time: "2016-11"
-  did_event_window: [-24, 15]            # months relative to treatment
+  did_event_window: [-24, 14]            # months relative to treatment (to 2020-01)

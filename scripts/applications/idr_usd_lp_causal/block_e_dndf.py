@@ -13,8 +13,11 @@ ratio) and a placebo in time (fake treatment 2016-11, same window lengths).
 Cross-check: difference-in-differences event study, rupiah vs the donor
 average, with currency and month fixed effects.
 
-Writes outputs/e_vol_monthly.csv, outputs/e_sc_path.csv,
-outputs/e_sc_placebos.csv, outputs/e_did.csv and outputs/e_dndf_diag.json.
+Robustness (Stage 5): log volatility as the outcome; the first-run post
+window to Feb 2020 as a comparison.
+
+Writes outputs/e_vol_monthly.csv, outputs/e_sc_path*.csv,
+outputs/e_sc_placebos*.csv, outputs/e_did.csv and outputs/e_dndf_diag.json.
 """
 
 from __future__ import annotations
@@ -93,13 +96,9 @@ def placebo_window(pre, post, fake: str) -> tuple[list[str], list[str]]:
     return [pre[0], str(f - 1)], [str(f), str(f + n_post - 1)]
 
 
-def run(cfg: dict) -> dict:
-    e = cfg["block_e"]
-    fx = C.fx_daily(cfg)
-    vol = realised_vol(fx)
+def analyse(panel: pd.DataFrame, e: dict, pre, post, did_window) -> tuple[dict, dict]:
+    """Synthetic control, placebos and DiD for one outcome panel and window."""
     units = [e["treated"]] + e["donors"]
-    panel = vol[units]
-    pre, post = e["pre"], e["post"]
     sub = panel.loc[pre[0]:post[1]]
     if sub.isna().any().any():
         raise ValueError(f"missing realised volatility in window: {sub.isna().sum()[lambda x: x > 0].to_dict()}")
@@ -127,7 +126,7 @@ def run(cfg: dict) -> dict:
 
     # DiD event study: rupiah vs donors, currency and month FE (window around treatment)
     T0 = pd.Period(e["treatment_month"], "M")
-    k0, k1 = e["did_event_window"]
+    k0, k1 = did_window
     win = panel.loc[str(T0 + k0): str(T0 + k1)].copy()
     long = win.stack().rename("vol").reset_index()
     long.columns = ["month", "ccy", "vol"]
@@ -158,14 +157,8 @@ def run(cfg: dict) -> dict:
     did_static = float(rs.params["post_treat"])
     perm_rank = int((perm["coef"] <= did_static).sum())
 
-    C.OUT.mkdir(parents=True, exist_ok=True)
-    vol.to_csv(C.OUT / "e_vol_monthly.csv")
-    main["path"].to_csv(C.OUT / "e_sc_path.csv")
-    pd.DataFrame(paths).to_csv(C.OUT / "e_sc_placebo_gaps.csv")
-    plac.to_csv(C.OUT / "e_sc_placebos.csv", index=False)
-    did.to_csv(C.OUT / "e_did.csv", index=False)
-    fake["path"].to_csv(C.OUT / "e_sc_path_placebo_time.csv")
     diag = {
+        "pre": list(pre), "post": list(post),
         "weights": {k: round(v, 4) for k, v in main["weights"].items() if v > 1e-4},
         "rmspe_pre": main["rmspe_pre"], "rmspe_post": main["rmspe_post"], "ratio": main["ratio"],
         "mean_gap_post": main["mean_gap_post"], "mean_gap_pre": main["mean_gap_pre"],
@@ -181,6 +174,37 @@ def run(cfg: dict) -> dict:
                        "perm_rank_asc": perm_rank, "perm_p_one_sided": perm_rank / len(perm),
                        "window": [str(T0 + k0), str(T0 + k1)]},
     }
+    arts = {"path": main["path"], "placebo_gaps": pd.DataFrame(paths), "placebos": plac,
+            "did": did, "path_placebo_time": fake["path"]}
+    return diag, arts
+
+
+def run(cfg: dict) -> dict:
+    e = cfg["block_e"]
+    fx = C.fx_daily(cfg)
+    vol = realised_vol(fx)
+    units = [e["treated"]] + e["donors"]
+    panel = vol[units]
+    T0 = pd.Period(e["treatment_month"], "M")
+
+    diag, arts = analyse(panel, e, e["pre"], e["post"], e["did_event_window"])
+    # robustness: log volatility, same windows
+    diag_log, arts_log = analyse(np.log(panel), e, e["pre"], e["post"], e["did_event_window"])
+    # comparison: first-run post window (to 2020-02)
+    k1_first = (pd.Period(e["post_first_run"][1], "M") - T0).n
+    diag_first, _ = analyse(panel, e, e["pre"], e["post_first_run"],
+                            [e["did_event_window"][0], k1_first])
+    diag["robustness"] = {"log_vol": diag_log, "post_to_2020m02": diag_first}
+
+    C.OUT.mkdir(parents=True, exist_ok=True)
+    vol.to_csv(C.OUT / "e_vol_monthly.csv")
+    arts["path"].to_csv(C.OUT / "e_sc_path.csv")
+    arts_log["path"].to_csv(C.OUT / "e_sc_path_log.csv")
+    arts["placebo_gaps"].to_csv(C.OUT / "e_sc_placebo_gaps.csv")
+    arts["placebos"].to_csv(C.OUT / "e_sc_placebos.csv", index=False)
+    arts_log["placebos"].to_csv(C.OUT / "e_sc_placebos_log.csv", index=False)
+    arts["did"].to_csv(C.OUT / "e_did.csv", index=False)
+    arts["path_placebo_time"].to_csv(C.OUT / "e_sc_path_placebo_time.csv")
     C.write_json(C.OUT / "e_dndf_diag.json", diag)
     return diag
 
