@@ -1,0 +1,20 @@
+{
+ "run_id": "idr_usd_lp_causal",
+ "script_dir": "scripts/applications/idr_usd_lp_causal/",
+ "mode": "C",
+ "companion_run": "scripts/applications/idr_usd_determinants_bvar/",
+ "current_stage": 7,
+ "stages_completed": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "status": "closed",
+ "next_action": "none (closed); to resume (e.g. block F, McKay-Wolf counterfactual), start a new run from session_log/",
+ "updated_at": "2026-12-11T09:00:00Z",
+ "disposition": "save_as_application"
+}
