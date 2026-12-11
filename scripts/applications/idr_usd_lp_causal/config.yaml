@@ -1,0 +1,153 @@
+# USD/IDR: local projections and causal inference (monthly + daily).
+# Mode C research design; companion to scripts/applications/idr_usd_determinants_bvar/.
+# Every choice below was confirmed by the user at Stage 2 (2026-12-10) unless
+# marked "agent refinement", which the research log records separately.
+
+run:
+  id: idr_usd_lp_causal
+  title: "What moves the rupiah? Local-projection and causal evidence"
+  random_seed: 20261210
+
+data:
+  staging: data/staging/idr/lp          # gitignored; built by fetch_data.py
+  monthly_panel: monthly_panel.csv
+  fx_daily: fx_daily.csv
+  fomc_events: fomc_events.csv
+  bi_rate_daily: raw_bi_rate_daily.csv
+  sample_start: "2006-01"               # first month whose lags are used
+  sample_end: "2026-09"                 # last JK shock month
+  # Data corrections (agent refinement, knowledge-based):
+  # BIS daily BI rate drops to 7.50% on 25-28 Nov 2014 and returns to 7.75%
+  # on 1 Dec; BI raised the rate to 7.75% on 18 Nov 2014 and did not cut
+  # in between. The month-end value for 2014-11 is therefore set to 7.75.
+  corrections:
+    bi_rate_monthly: {"2014-11": 7.75}
+    bi_rate_daily_range: {start: "2014-11-25", end: "2014-11-28", value: 7.75}
+    # US CPI for 2025-10 was never published (no BLS collection during the
+    # federal government shutdown). A gap inside the sample would make the
+    # LP lag structure skip a month, so the single missing month is filled
+    # log-linearly from its neighbours (agent correction, Stage 6).
+    interpolate_monthly: {us_cpi: ["2025-10"]}
+  # Policy-instrument switch: on 19 Aug 2016 the BI rate (6.50%) was replaced
+  # by the 7-day reverse repo rate (5.25%). Not a policy move. As in the
+  # companion BVAR study, months before 2016-08 are shifted by -1.25 pp, so
+  # the spliced series has no step at the switch (KB policy-regime.md).
+  bi_rate_splice: {switch_month: "2016-08", shift_pp: -1.25}
+  # CPI is not seasonally adjusted: remove deterministic monthly seasonality
+  # from 100*dlog CPI with month dummies and re-cumulate (agent refinement,
+  # same treatment as the companion study, at monthly frequency). Moving
+  # holidays (Eid) are only partly captured.
+  cpi_seasonal: month_dummies_on_dlog
+
+transforms:                              # 100*log for levels, rates in %
+  log100: [idr, reserves, cpi, us_ip, us_cpi, brent, usd_broad]
+  level: [us2y, bi_rate, vix, cds, ffr]
+  # FX intervention proxy (IMF, USD mn/month, to 2024-12) enters as the
+  # cumulative sum in USD bn, so the LP response at h is the cumulated
+  # intervention from t to t+h.
+  fxi_cumulative_bn: true
+
+lp:
+  horizon: 24
+  lags: 6                                # robustness: 12
+  lags_robust: 12
+  lag_augmented: true                    # Montiel Olea & Plagborg-Moller (2021), EHW SEs
+  credible_intervals: [0.68, 0.90]
+  # Lagged controls: every variable below, 6 lags (+1 under lag augmentation).
+  controls: [us2y, vix, us_ip, us_cpi, idr, bi_rate, cpi, reserves]
+  # Outcomes estimated on the common sample; add-one outcomes are appended
+  # to the control set and estimated on their own available sample.
+  outcomes: [idr, bi_rate, reserves, cpi, vix, us2y]
+  add_one_outcomes: [cds, fxi_cum]
+
+block_a:                                 # Fed shocks
+  shock: jk_mp_median                    # JK (2020) median-rotation MP shock
+  info_shock: jk_cbi_median              # enters the same regression as a control
+  normalisation: one_sd                  # per one-standard-deviation shock
+  lp_iv:
+    policy_var: us2y
+    scale_bp: 25                         # per +25 bp in the US 2-year yield
+    hac_lag_rule: horizon_plus_one
+    ar_levels: [0.68, 0.90]              # Anderson-Rubin sets, app code
+  robustness:
+    bauer_swanson: bs_mps_orth           # to 2023-12
+    blp_shrinkage: 1.0                   # Bayesian LP (experimental in lib)
+
+block_b:                                 # daily FOMC event study
+  start: "2006-01-01"
+  window_idr: [0, 1]                     # BIS daily rate on US date t -> next daily rate
+  window_robust: [-1, 1]                 # two-day window
+  window_peers: [-1, 1]                  # peers: recording times may differ, two-day window
+  se: HC1
+  panel_cluster: event
+
+block_c:                                 # state dependence
+  shock: jk_mp_median
+  info_shock: jk_cbi_median
+  lags: 6
+  outcomes: [idr, bi_rate, reserves]
+  states:
+    foreign_era:                         # high foreign ownership of SBN (KB)
+      type: dummy
+      high_start: "2010-01"
+      high_end: "2020-02"
+      names: [other, high_foreign]
+    reserve_cover:                       # reserves / monthly imports (months)
+      type: logistic                     # Auerbach-Gorodnichenko (2012)
+      gamma: 1.5
+      smoothing_months: 12               # trailing 12-month mean, lagged one month
+      centre: median                     # 2006-2026 median (about 7.3 months)
+      names: [ample_cover, thin_cover]   # state = 1 when cover is thin
+
+block_d:                                 # BI rate shocks (policy-rule residual)
+  dependent: d_bi_rate                   # month-end change, 2016-08 set to 0
+  rule_regressors:
+    - infl_yoy_l1                        # CPI inflation y/y, t-1
+    - d3_infl_yoy_l1                     # 3-month change in y/y inflation, t-1
+    - bi_rate_l1                         # level, t-1 (partial adjustment)
+    - d_bi_rate_l1
+    - d_bi_rate_l2
+    - d_bi_rate_l3
+    - d_idr_l1                           # 100*dlog IDR, t-1
+    - d_idr_premeeting                   # month-end t-1 -> day before BI meeting in t
+    - d_ffr_l1
+    - d_us2y_l1
+    - vix_l1
+    - d_vix_l1
+    - d_ctot_l1                          # 100*dlog commodity terms of trade, t-1
+    - d_reserves_l1                      # 100*dlog reserves, t-1
+    - d_imports_yoy_l1                   # activity proxy: imports growth y/y, t-1
+  # Agent refinement of the approved "month-end to the 15th" window: BI met in
+  # the first week of the month until 2012 and mid-month from 2013, so a fixed
+  # 15th would include post-meeting moves before 2013. The window ends the day
+  # before the decision in months with a rate change (daily BI rate) and the
+  # day before that year's median decision day in months without one.
+  premeeting_window: decision_dates
+  # Stage 5 remedy (user-approved 2026-12-10) for the price puzzle and the
+  # failed US-yield placebo of the first rule (kept as variant "rule_v1"):
+  # same-month global variables, which Indonesia cannot move, and dummies
+  # for the months of the large administered fuel-price increases, which BI
+  # met with hikes it saw coming.
+  rule_contemporaneous_global:
+    - d_us2y                             # change in US 2y, month t
+    - d_vix                              # change in VIX, month t
+    - d_usd_broad                        # 100*dlog broad USD, month t
+    - d_ctot                             # 100*dlog terms of trade, month t
+  fuel_price_hike_months: ["2008-05", "2013-06", "2014-11", "2022-09"]
+  normalisation_bp: 25
+
+block_e:                                 # DNDF synthetic control
+  treated: IDR
+  treatment_month: "2018-11"             # DNDF launched 1 Nov 2018
+  pre: ["2010-01", "2018-10"]
+  # Stage 5 remedy (user-approved): the post window ends in Jan 2020, before
+  # COVID turbulence reached the rupiah in Feb 2020 (first run: to 2020-02,
+  # kept as a comparison row).
+  post: ["2018-11", "2020-01"]
+  post_first_run: ["2018-11", "2020-02"]
+  outcome: realised_vol                  # annualised %, weekday log changes
+  outcome_robust: log_realised_vol       # Stage 5 remedy: robustness outcome
+  donors: [INR, PHP, THB, MYR, KRW, TWD, BRL, MXN, ZAR, CLP, COP, PEN, PLN, HUF, CZK, ILS]
+  excluded: {CNY: managed, TRY: "Aug 2018 currency crisis at treatment", RUB: sanctions}
+  placebo_in_time: "2016-11"
+  did_event_window: [-24, 14]            # months relative to treatment (to 2020-01)
