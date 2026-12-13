@@ -15,7 +15,8 @@ Sources (see skills/knowledge-base/context/data-sources.md):
     real and nominal GDP, FX reserves
   * Sovereign CDS 5Y (bp), spliced from two pieces with no overlap:
       - 2000Q1-2013Q4: quarterly series supplied by the user (pasted in the
-        session; source not stated), kept at data/staging/idr/user_cds_quarterly.csv.
+        session; from an internal Bank Indonesia model, not public), kept at
+        data/staging/idr/user_cds_quarterly.csv.
         Not distributed: copy it there before running.
       - 2014-01 onward: Bank Indonesia "Domestic Indicators: Indonesia 5-Year
         CDS" (monthly), read from the CSIS Fiscal Dashboard registry page, which

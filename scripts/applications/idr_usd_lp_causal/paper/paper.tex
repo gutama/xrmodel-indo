@@ -1,0 +1,459 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,threeparttable,multirow,makecell}
+\usepackage{graphicx}
+\usepackage[labelfont=bf,font=small]{caption}
+\usepackage[authoryear,round]{natbib}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor={blue!60!black},citecolor={blue!60!black},urlcolor={blue!60!black}]{hyperref}
+\usepackage{url}
+
+\input{numbers.tex}
+% Primitive \input inside tabulars: LaTeX's \input adds hook code after the
+% file, which would start a new row before \bottomrule.
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+\newcommand{\pp}{percentage point}
+\setstretch{1.25}
+\setlength{\parskip}{0.35em}
+
+\title{\textbf{Fed Policy Surprises and the Rupiah}\\[0.3em]
+\large Announcement-Day Evidence and Monthly Responses}
+\author{Ginanjar Utama\thanks{Institut Teknologi Bandung. Email: \href{mailto:ginanjar.utama@gmail.com}{\texttt{ginanjar.utama@gmail.com}}. The views expressed are the author's own. Code to reproduce every number, table and figure is in the replication package described in Appendix~\ref{app:repro}.}\\[0.3em]\normalsize Institut Teknologi Bandung}
+\date{December 2026 (revised) \\[0.3em] \small Working paper. Comments welcome.}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+I measure how US monetary policy surprises move the rupiah, how the rupiah compares with other emerging-market currencies, and how Indonesia's reserves and policy rate respond in the following months. The rupiah series used here is fixed daily in Frankfurt, so I time each of \NEvents\ FOMC announcements from 2006 to September 2026 against the last fixing before the release and the first fixing after it. A one-standard-deviation Fed policy surprise weakens the rupiah by \EvMp\ percent (standard error \EvMpSe), or about \EvPerTwentyFive\ percent for a surprise that raises the two-year Treasury yield by 25 basis points. The estimate is \EvJkCommon\ percent on the \EvNCommon\ announcements also covered by the Bauer--Swanson surprises, against \EvBs\ percent with those surprises. The information component of the surprise has an imprecise effect, and the rupiah's sensitivity is similar before and after November 2018. Among \NCcyPanel\ currencies whose rates are fixed at the same time, the rupiah's response is close to the average. In monthly local projections, reserves fall in the month after a policy surprise and the policy rate rises later, by about \BiMpEighteen\ \pp s after eighteen months. Comparing observed reserve cover at its 25th and 75th percentiles, the rupiah depreciates \ObsIdrZero\ \pp s more on impact when cover is thin, but the difference rests on the onset of COVID-19 and is small and insignificant once crisis months are excluded. Evidence on Bank Indonesia's rate surprises and on domestic non-deliverable forwards is inconclusive and is reported in appendices.
+
+\medskip
+\noindent\textbf{Keywords:} exchange rates, monetary policy spillovers, high-frequency identification, local projections, foreign-exchange reserves, Indonesia.\\
+\textbf{JEL codes:} F31, F42, E52, E58, C32.
+\end{abstract}
+
+\newpage
+\section{Introduction}\label{sec:intro}
+
+When the Federal Reserve tightens unexpectedly, emerging-market currencies tend to weaken. \citet{hoek2022bad} show for a panel of emerging markets that includes Indonesia that the source of a rise in US yields matters: rises driven by hawkish policy tighten financial conditions in these economies, while rises driven by stronger US growth do not. This paper does not revisit that general result. It asks narrower questions for one currency. How large is the rupiah's response to a Fed policy surprise, measured as precisely as the data allow? Does it differ from that of comparable currencies? And how do Indonesia's foreign-exchange reserves and policy rate respond over the following months?
+
+Precise timing is central to the first question. The daily rupiah rate in the BIS database, the longest consistent daily series available, is compiled from the European Central Bank's reference rates and is therefore a fixing taken in Frankfurt in the early afternoon \citep{bis2026xrusd, ecb2026framework}. An FOMC statement at 2 p.m.\ Eastern time comes after that day's fixing; an intermeeting statement released early in the morning or at the weekend does not. I build every event window from the release time and the fixing times, so each window starts at the last fixing before the release and ends at the first fixing after it. The same construction applies to twelve of the peer currencies, whose BIS rates are compiled the same way, so the peer comparison uses identical windows.
+
+The shocks are the policy and information components of the high-frequency surprise around each FOMC announcement, as decomposed by \citet{jarocinski2020deconstructing} and updated by the authors to September 2026. I check the policy-shock estimate against the \citet{bauer2023reassessment} surprises on the announcements both series cover. For the monthly responses I use local projections \citep{jorda2005estimation} with lag augmentation \citep{montielolea2021local}. Both shocks and their lags enter every regression, so the policy and information responses share one set of controls. A version that scales each response by the shock's effect on the US two-year yield uses the shock as an external instrument \citep{stock2018identification}. Its point estimates and weak-instrument-robust Anderson--Rubin sets \citep{anderson1949estimation, andrews2019weak} come from the same horizon-specific first stage.
+
+The main findings are as follows.
+
+\textit{First, Fed policy surprises weaken the rupiah between the fixings that bracket the announcement.} A one-standard-deviation policy shock, \EvMpSdBp\ basis points, weakens the rupiah by \EvMp\ percent (standard error \EvMpSe) across \NEvents\ announcements from 2006 to September 2026. The same shock raises the US two-year yield by \EvUsTwoBp\ basis points on the day, so a policy surprise that raises that yield by 25 basis points weakens the rupiah by about \EvPerTwentyFive\ percent. The estimate is \EvMpRestr\ percent in a restricted sample of \EvNRestr\ announcements released at least fifteen minutes after a fixing with no missing fixing in the window. The placebo, measured between the two fixings before the window, is \EvPlacebo\ ($t = \EvPlaceboT$). On the \EvNCommon\ announcements to \BsCommonLast\ that both shock series cover, the Jaroci\'nski--Karadi coefficient is \EvJkCommon\ (standard error \EvJkCommonSe) and the Bauer--Swanson coefficient \EvBs\ (\EvBsSe), each per standard deviation on those dates. The information shock has a coefficient of \EvCbi\ with a standard error of \EvCbiSe, which is too imprecise to say much. The rupiah's sensitivity to policy shocks after November 2018 differs from its sensitivity before by \EvPostMinusPre\ \pp s, with a 90 percent interval of \EvPostMinusPreLo\ to \EvPostMinusPreHi.
+
+\textit{Second, the rupiah is a typical currency in this respect.} Among \NCcyPanel\ emerging-market currencies fixed at the same time, a policy shock weakens the average currency by \PanelMp\ percent, and the rupiah's deviation from that average is \PanelIdrMp\ (standard error \PanelIdrMpSe). The individual coefficients range from \PeerMpMin\ to \PeerMpMax; the rupiah ranks \IdrRankMp th of \NCcyPanel.
+
+\textit{Third, Indonesian reserves fall early and the policy rate rises later.} In monthly local projections, reserves fall by \ResMpOneAbs\ percent in the month after a policy shock (90 percent band \ResMpOneLo\ to \ResMpOneHi). The BI rate rises gradually, by \BiMpEighteen\ \pp s after eighteen months (\BiMpEighteenLo\ to \BiMpEighteenHi). The foreign-exchange intervention proxy is too imprecise to show whether the early fall in reserves reflects sales of dollars. The rupiah's monthly path is noisier than its announcement-day move. A delayed depreciation of \IdrMpEighteen\ percent after eighteen months is significant but depends on the shock series, so I treat it as secondary.
+
+\textit{Fourth, the larger response when reserve cover is thin does not survive the exclusion of crisis months.} At the 25th percentile of reserve cover (\CoverPTwentyFive\ months of imports), a policy shock weakens the rupiah by \ObsIdrZero\ \pp s more on impact than at the 75th percentile (\CoverPSeventyFive\ months), with $t = \ObsIdrZeroT$. Reserves fall by \ObsResOneAbs\ \pp s more after a month. The impact difference rests on the onset of COVID-19: without the five months from February to June 2020 it falls to \ObsCovidIdrZero\ ($t = \ObsCovidIdrZeroT$). Without all four crisis episodes it is \ObsAllIdrZero.
+
+Appendices~\ref{app:bi} and~\ref{app:dndf} report two further exercises that were part of the original design: Bank Indonesia's rate surprises measured as policy-rule residuals, and a synthetic control for the November 2018 launch of domestic non-deliverable forwards (DNDF). Neither is conclusive. The rule residuals fail a placebo test. The DNDF comparison has a weak pre-treatment fit and a launch month that coincided with a rate increase.
+
+The paper relates to several literatures. The first measures the international spillovers of US monetary policy, from asset-price responses around FOMC announcements \citep{hausman2011global} to effects on capital flows, credit and activity in emerging markets \citep{rey2013dilemma, miranda2020us, iacoviello2019foreign, kalemli2019us, obstfeld2022global}. The second is the identification of monetary policy shocks from high-frequency data and the separation of policy from information effects \citep{gurkaynak2005actions, gertler2015monetary, nakamura2018high, jarocinski2020deconstructing, bauer2023reassessment}, which \citet{hoek2022bad} carry to emerging markets. The third concerns inference with local projections and external instruments \citep{stock2018identification, montielolea2021local, plagborg2021local}. The fourth studies emerging-market policy responses to global shocks: interest-rate defences \citep{hnatkovska2016exchange}, foreign-exchange intervention \citep{blanchard2015fxi, fratzscher2019fxi, adler2021fxi} and BI's integrated policy mix \citep{warjiyo2019central}. A companion paper \citep{utama2026rupiah} studies the rupiah with a quarterly Bayesian VAR identified by sign restrictions; the designs here rest on different assumptions.
+
+Section~\ref{sec:background} describes the policy setting, Section~\ref{sec:data} the data and Section~\ref{sec:method} the empirical designs. Section~\ref{sec:fed} presents the effects of Fed shocks and Section~\ref{sec:state} their dependence on reserve cover. Section~\ref{sec:robust} reports robustness checks and Section~\ref{sec:conclusion} concludes. Appendix~\ref{app:search} records the sequence of specification choices, including the revisions made in response to review.
+
+\section{Policy setting}\label{sec:background}
+
+Indonesia has operated a managed float with inflation targeting since 2005. In August 2016 the operational policy rate changed from the BI Rate to the seven-day reverse repo rate, which stood 1.25 \pp s lower. The change of instrument was not an easing, and I splice the two series so that it leaves no step. BI leans against depreciation with what it calls ``triple intervention'': spot foreign-exchange sales, domestic non-deliverable forwards and purchases of government bonds in the secondary market \citep{warjiyo2019central}.
+
+BI responds to the exchange rate, so the rupiah and BI's instruments move together partly because policy follows the currency. Indonesia's exposure to portfolio flows has also changed. Non-residents held 38.6 percent of local-currency government bonds at the end of September 2019 \citep{adb2019indonesia} and 14.5 percent at the end of 2024 \citep{adb2025indonesia}. Reserves rose from US\$33 billion at the start of 2006 to between US\$125 and US\$150 billion since 2022 (Figure~\ref{fig:data}).
+
+\section{Data}\label{sec:data}
+
+Table~\ref{tab:data} lists the series. The monthly sample runs from January 2006, when the broad dollar index begins, to September 2026. It has \NMonths\ months, of which \NMonthsEff\ remain as dependent-variable observations after the lags. Exchange rates, reserves, consumer prices and US industrial production and prices enter as 100 times their logarithm, so responses are in percent; interest rates and the VIX enter in levels. The monthly rupiah rate is the last daily rate of the month. Indonesian consumer prices are seasonally adjusted by removing month-of-year means from monthly log changes. The BI rate is spliced at the 2016 instrument change by subtracting 1.25 \pp s from earlier months, as in the companion paper.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Variables, sources and transformations}\label{tab:data}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Variable & Source & Series & Transformation \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{US monetary policy shocks}} \\
+Policy and information shocks & \citet{jarocinski2020deconstructing} & MP\_median, CBI\_median & Event; monthly sum \\
+Monetary policy surprise & \citet{bauer2023reassessment} & MPS\_ORTH, MPS, to 2023 & Event; monthly \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{US and global}} \\
+US 2-year Treasury yield & FRED & GS2; DGS2 (daily) & Percent \\
+VIX & FRED (Cboe) & VIXCLS & Monthly mean of daily \\
+US industrial production, CPI & FRED & INDPRO, CPIAUCSL & 100 log \\
+Federal funds rate & FRED & FEDFUNDS & Percent (rule only) \\
+Broad dollar index & FRED & TWEXBGSMTH & 100 log (rule only) \\
+Commodity terms of trade & IMF & CTOT, net-export weights & 100 log (rule only) \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Indonesia}} \\
+Rupiah per US dollar & BIS (ECB fixing) & WS\_XRU, daily & 100 log, month end \\
+BI policy rate & BIS & WS\_CBPOL, monthly, daily & Percent, spliced \\
+Consumer prices & BIS & WS\_LONG\_CPI & 100 log, adjusted \\
+FX reserves excluding gold & FRED (IMF IFS) & TRESEGIDM052N & 100 log \\
+Imports of goods & FRED (OECD) & XTIMVA01IDM667S & For reserve cover \\
+FX intervention proxy & IMF \citep{adler2021fxi} & Broad proxy, to 2024 & US\$ bn, cumulated \\
+Sovereign CDS, 5 years & Bank Indonesia & Monthly, from 2014 & Basis points \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Peers (event study, synthetic control)}} \\
+\multicolumn{2}{@{}l}{16 emerging-market currencies per dollar} & WS\_XRU, daily & 100 log changes \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Monthly sample January 2006 to September 2026. A positive change in an exchange rate is a depreciation against the dollar. Series marked ``rule only'' enter only the BI policy rule of Appendix~\ref{app:bi}. The peers are the Indian rupee, Philippine peso, Thai baht, Malaysian ringgit, Korean won, Brazilian real, Mexican peso, South African rand, Polish zloty, Hungarian forint, Czech koruna and Israeli shekel, whose BIS daily rates are ECB reference-rate crosses like the rupiah's, and the Taiwan dollar and the Chilean, Colombian and Peruvian currencies, whose rates come from other sources.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\textit{Daily exchange rates.} From January 1999 the BIS compiles the daily rupiah rate from the ECB's euro reference rates, as the ratio of the rupiah and dollar rates against the euro \citep{bis2026xrusd}. Both rates are set at the ECB's daily concertation in Frankfurt. The BIS documentation dates this at 13:15 GMT, and the ECB's framework at around 14:10 CET, with publication around 16:00 CET \citep{ecb2026framework}. The series follows the TARGET calendar: it has no observations at weekends, on 25--26 December, 1 January, Good Friday, Easter Monday or 1 May, and the ECB-sourced peers share the same calendar. Each daily observation is therefore a fixing at a known time, not a close at the end of the trading day in Jakarta.
+
+\textit{Fed shocks.} \citet{jarocinski2020deconstructing} decompose the high-frequency surprise around each FOMC announcement into a monetary policy shock, which raises interest rates and lowers equity prices, and a central bank information shock, which raises both. I use their median-rotation series in the authors' update through September 2026, with the announcement time of each event. At the event level the policy shock has a standard deviation of \EvMpSdBp\ basis points and the information shock \EvCbiSdBp. Monthly sums have standard deviations of \MpSdBp\ and \CbiSdBp\ basis points and a correlation of \CorrMpCbi. For comparison I use the surprises of \citet{bauer2023reassessment}, both unadjusted and orthogonalised with respect to economic and financial news; they end in December 2023 and do not separate information effects.
+
+\textit{Domestic series.} The sovereign CDS spread is Bank Indonesia's monthly five-year series, which starts in January 2014; no earlier observations are used. The foreign-exchange intervention series is the broad proxy of \citet{adler2021fxi}, which estimates net purchases of foreign currency from reserve changes net of valuation effects; it ends in December 2024. Positive values are purchases. One US series needed a repair: the US consumer price index for October 2025 was not published, so I fill that single month log-linearly from its neighbours rather than let the gap break the lag structure. The BIS daily BI-rate series also has an error at the end of November 2014, which I correct (Appendix~\ref{app:search}).
+
+Figure~\ref{fig:data} shows the rupiah, the BI rate, reserves and the two Fed shock series. The shaded periods mark the global financial crisis, the 2013 taper tantrum, the 2018 sell-off and the onset of COVID-19.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_data.pdf}
+\caption{The rupiah, Bank Indonesia's instruments and Fed shocks, 2006--2026. Panel (b) shows the published policy rate before splicing. Panel (d) shows monthly sums of the Jaroci\'nski--Karadi shocks in basis points. Shaded: July 2008--March 2009, May--December 2013, April--October 2018 and February--June 2020.}\label{fig:data}
+\end{figure}
+
+\section{Empirical designs}\label{sec:method}
+
+\subsection{Event study}\label{sec:method_event}
+
+For each FOMC announcement $d$ with release time $\tau_d$, let $\mathrm{pre}(d)$ be the last fixing at or before $\tau_d$ and $\mathrm{post}(d)$ the next fixing. I place each fixing at 14:15 Frankfurt local time, the later of the two documented times; every window is the same with 14:10. The regression is
+\begin{equation}\label{eq:event}
+\Delta e_d = a + b\,\frac{\mathrm{MP}_d}{\sigma_{\mathrm{MP}}} + c\,\frac{\mathrm{CBI}_d}{\sigma_{\mathrm{CBI}}} + \varepsilon_d , \qquad \Delta e_d = 100\left(\ln E_{\mathrm{post}(d)} - \ln E_{\mathrm{pre}(d)}\right),
+\end{equation}
+where $E$ is rupiah per dollar and the shocks are scaled by their event-level standard deviations. Standard errors are heteroskedasticity-robust. Most statements, released at 2 or 2:15 p.m.\ Eastern time, fall after that day's fixing, and their windows run from that fixing to the next day's. For \NPreEarlier\ announcements, released at the weekend or early in the morning, the last fixing before the release falls on an earlier date than the US announcement date. A window built from dates alone would misplace these releases. On Sunday 9 May 2010, for example, the window runs from the fixing on Friday 7 May to the fixing on Monday 10 May. The placebo window runs between the two fixings before $\mathrm{pre}(d)$, so it closes before the release and shares no return with the event window. A two-fixing window from the earlier of those fixings to $\mathrm{post}(d)$ checks that nothing is lost in the one-fixing window. A restricted sample keeps announcements released on the same Frankfurt date as $\mathrm{pre}(d)$, at 14:30 local time or later, whose pre- and post-release fixings fall on consecutive weekdays. It drops releases close to a fixing (\NWithinFix\ fall within fifteen minutes of one) and windows that span a holiday.
+
+I also estimate the post-November 2018 change in the coefficient on the policy shock directly, by interacting both shocks with a dummy for announcements from November 2018, and I compare the policy shock with the \citet{bauer2023reassessment} surprises on the announcements that both series cover. For the peers, the \NCcyPanel\ ECB-sourced currencies (the rupiah and twelve peers) get the same release-time windows. The panel regression has currency fixed effects and interactions of the shocks with a rupiah dummy, with standard errors clustered by announcement. A second panel adds the four peers whose rates come from other sources and uses a window of two calendar days around the US date, which brackets the release whatever the recording time.
+
+\subsection{Local projections}\label{sec:method_lp}
+
+The monthly responses come from local projections \citep{jorda2005estimation}
+\begin{equation}\label{eq:lp}
+y_{t+h} = \alpha_h + \beta_h\, \mathrm{MP}_t + \delta_h\, \mathrm{CBI}_t + \sum_{l=1}^{p+1} \big( \Gamma_{h,l}\, w_{t-l} + \phi_{h,l}\, \mathrm{MP}_{t-l} + \psi_{h,l}\, \mathrm{CBI}_{t-l} \big) + u_{t+h}, \qquad h = 0, \dots, \Horizon ,
+\end{equation}
+where $w_t$ collects the US two-year yield, the VIX, US industrial production and consumer prices, the rupiah, the BI rate, Indonesian consumer prices and reserves. The lags of both shocks are taken from the full shock series, which starts before the sample. The baseline uses $p = 6$ lags plus one additional lag that is included but not interpreted. This is the lag augmentation of \citet{montielolea2021local}, which makes heteroskedasticity-robust standard errors valid at all horizons without a correction for serial correlation, even for persistent data. The policy response $\beta_h$ and the information response $\delta_h$ come from the same regression and therefore share one control set. The CDS spread and cumulative intervention enter one at a time on their shorter samples. Responses are per one standard deviation of the monthly shock, and bands are 68 and 90 percent intervals.
+
+\subsection{Responses scaled by the US two-year yield}\label{sec:method_iv}
+
+To express responses per unit change in US yields, I instrument the US two-year yield $x_t$ with the policy shock:
+\begin{equation}\label{eq:lpiv}
+y_{t+h} = \alpha_h + \theta_h\, x_t + \delta_h\, \mathrm{CBI}_t + \sum_{l=1}^{p} \big( \Gamma_{h,l}\, w_{t-l} + \phi_{h,l}\, \mathrm{MP}_{t-l} + \psi_{h,l}\, \mathrm{CBI}_{t-l} \big) + u_{t+h}.
+\end{equation}
+The estimate is the scaled reduced form $\hat\theta_h = \hat\beta^{\mathrm{RF}}_h / \hat\gamma_h$, where $\hat\gamma_h$ is the first-stage coefficient of $x_t$ on $\mathrm{MP}_t$ with the same controls, estimated on the same months as the horizon-$h$ reduced form \citep{stock2018identification}. The point estimate is therefore the value at which the Anderson--Rubin statistic described below is zero, so it always lies inside that set. Standard errors are Newey--West with $h+1$ lags \citep{newey1987simple}, with the small-sample factor $n/(n-k)$. The design follows the standard specification without lag augmentation, so its reduced form corresponds to the ``Newey--West'' row of Table~\ref{tab:robust} rather than the baseline. Since $x_t$ is moved only through the policy shock, $\theta_h$ is the response to a Fed policy shock scaled by that shock's effect on the US two-year yield, not the effect of US yields in general. Responses are reported per 25 basis points.
+
+A one-standard-deviation policy shock raises the US two-year yield by \GammaBp\ basis points in the month. Across horizons the first-stage coefficient ranges from \GammaBpMin\ to \GammaBpMax\ basis points and the first-stage $F$-statistic from \FirstStageFMin\ to \FirstStageFMax, on samples that shrink from \NIvFirst\ to \NIvLast\ months (Table~\ref{tab:firststage}). These values are near conventional thresholds for weak instruments \citep{montielolea2013robust}, and delta-method intervals ignore first-stage uncertainty. I therefore report Anderson--Rubin sets \citep{anderson1949estimation}: the set of effects $b$ for which the coefficient on $\mathrm{MP}_t$ in a regression of $y_{t+h} - b\,x_t$ on the instrument and controls is not significantly different from zero, using the same Newey--West variance. The sets remain valid however weak the instrument. Appendix~\ref{app:ar} shows that they solve a quadratic inequality and can be a bounded interval, the union of two rays or the whole line.
+
+\subsection{State dependence}\label{sec:method_state}
+
+Following \citet{auerbach2012measuring} and \citet{ramey2018government}, I let all coefficients of the projection depend on a state $F_{t-1} \in [0,1]$:
+\begin{equation}\label{eq:state}
+y_{t+h} = F_{t-1}\big[\alpha^{R}_h + \beta^{R}_h\, \mathrm{MP}_t + \Gamma^{R}_h z_t\big] + (1-F_{t-1})\big[\alpha^{E}_h + \beta^{E}_h\, \mathrm{MP}_t + \Gamma^{E}_h z_t\big] + u_{t+h},
+\end{equation}
+where $z_t$ holds six lags of $w_t$, the current information shock and six lags of both shocks. The first state is reserve cover, reserves divided by monthly imports of goods. Its twelve-month average, lagged one month, has a median of \CoverMedian\ months and ranges from \CoverMin\ to \CoverMax. I standardise it around its median and set $F_{t-1} = \exp(-1.5 z)/[1+\exp(-1.5 z)]$, so that $F$ approaches one when cover is thin; \ThinMonths\ months have $F > 0.5$, concentrated in 2008--2014 and 2023--2026.
+
+The response at weight $F$ is $\beta^E_h + F(\beta^R_h - \beta^E_h)$, so $\beta^R_h - \beta^E_h$ compares the two ends of the logistic weight. I report instead the comparison at observed values of cover. At the 25th percentile of cover over the estimation sample, \CoverPTwentyFive\ months, the weight is \WeightPTwentyFive. At the 75th percentile, \CoverPSeventyFive\ months, it is \WeightPSeventyFive. The difference between the responses at these two values is $(\WeightGap)(\beta^R_h - \beta^E_h)$, with the same $t$-statistic, computed with Newey--West standard errors. As a sensitivity check, I drop shock months inside the crisis episodes shaded in Figure~\ref{fig:data}. The second state is a dummy for January 2010 to February 2020, the years in which non-residents held a large share of local-currency government bonds. Monthly data on that share were not available to me, so the dummy is a coarse proxy. The saturated design has \NStateRegressors\ regressors for \NStateObs\ months. Beyond six months its estimates become unstable, with implausibly large $t$-statistics, so I report horizons up to six months.
+
+\section{The Fed and the rupiah}\label{sec:fed}
+
+\subsection{Announcement days}
+
+Table~\ref{tab:event} and Figure~\ref{fig:event} report the event study. A one-standard-deviation policy shock weakens the rupiah by \EvMp\ percent between the fixings that bracket the announcement, with a $t$-statistic of \EvMpT. The shocks explain \EvRtwo\ percent of the variance of these changes, which have a standard deviation of \EvIdrSd\ percent. The effect is similar over two fixings (\EvMpTwo), for the first principal component of the surprises (\EvPcOne) and in the restricted sample (\EvMpRestr, $N = \EvNRestr$). The placebo coefficient, measured between the two fixings before the window, is \EvPlacebo\ ($t = \EvPlaceboT$). The same shock raises the US two-year yield on the day by \EvUsTwoBp\ basis points per standard deviation. Scaling by this yield response, a policy surprise that raises the two-year yield by 25 basis points weakens the rupiah by about \EvPerTwentyFive\ percent between fixings.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Exchange-rate responses on FOMC announcement days}\label{tab:event}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Policy shock} & \multicolumn{2}{c}{Information shock} & & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & Coef. & (s.e.) & Coef. & (s.e.) & $N$ & $R^2$ \\
+\midrule
+\tabinput{tables/tab_event.tex}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Percent change in currency per dollar (basis points for the US yield) per one event-level standard deviation of each Jaroci\'nski--Karadi shock, 2006--September 2026. Windows run from the last ECB fixing at or before the release to the first fixing after it (Section~\ref{sec:method_event}); ``two fixings'' starts one fixing earlier; the placebo uses the two fixings before the window. Restricted sample: release on the pre-release fixing date at or after 14:30 Frankfurt time, pre- and post-release fixings on consecutive weekdays. The ``difference'' row is the coefficient on the interaction of each shock with a dummy for announcements from November 2018. In the comparison with \citet{bauer2023reassessment}, each shock is scaled by its standard deviation on the common announcements (\JkCommonSdBp\ basis points for the policy shock, \BsCommonSdBp\ for the orthogonalised surprise). Heteroskedasticity-robust standard errors; the panels have currency fixed effects and standard errors clustered by announcement. ``Rupiah $\times$ shock'' is the rupiah's deviation from the panel coefficient.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_event.pdf}
+\caption{FOMC announcements and emerging-market currencies. Panel (a): change in the rupiah between the fixings that bracket each announcement against the Jaroci\'nski--Karadi policy shock, with the fitted line of a regression on the policy shock alone. Panel (b): coefficients on the policy shock for the ECB-sourced currencies, same release-time windows, per one standard deviation, with 90 percent intervals; the rupiah is highlighted.}\label{fig:event}
+\end{figure}
+
+On the \EvNCommon\ announcements to \BsCommonLast\ that both shock series cover, the Jaroci\'nski--Karadi policy shock gives \EvJkCommon\ percent per standard deviation (standard error \EvJkCommonSe). The orthogonalised Bauer--Swanson surprise gives \EvBs\ (\EvBsSe), and the unadjusted surprise \EvBsMps\ (\EvBsMpsSe). Both series point to a depreciation of the same order. The Bauer--Swanson surprises are not purged of information effects, and the orthogonalised series removes the part predictable from earlier news, so the series weight announcements differently; the smaller coefficient on the orthogonalised surprise is consistent with that. Its placebo coefficient is \EvBsPlacebo.
+
+The information shock has a coefficient of \EvCbi\ with a standard error of \EvCbiSe\ ($t = \EvCbiT$). It raises the US two-year yield by \EvUsTwoCbiBp\ basis points per standard deviation on the day, against \EvUsTwoBp\ for the policy shock. The point estimate is far smaller than the policy-shock coefficient, but the interval is too wide to bound the information effect tightly, and the difference from the policy shock does not by itself show that information shocks leave the rupiah unaffected.
+
+The rupiah's sensitivity is similar before and after the launch of DNDF in November 2018: \EvMpPre\ for the \EvNPre\ announcements before and \EvMpPost\ for the \EvNPost\ after. The interacted regression puts the difference at \EvPostMinusPre\ \pp s (standard error \EvPostMinusPreSe), with a 90 percent interval from \EvPostMinusPreLo\ to \EvPostMinusPreHi. The interval excludes neither a modest fall nor a modest rise.
+
+\subsection{Peers}
+
+The rupiah is a typical emerging-market currency in this respect. In the panel of \NCcyPanel\ ECB-sourced currencies, whose windows are identical to the rupiah's, a policy shock weakens the average currency by \PanelMp\ percent. The rupiah's deviation from the average is \PanelIdrMp\ (standard error \PanelIdrMpSe). Individual coefficients range from \PeerMpMin\ to \PeerMpMax\ around a median of \PeerMpMedian\ (Figure~\ref{fig:event}b), and the rupiah ranks \IdrRankMp th. It responds about as much as the Israeli shekel and the Mexican peso, more than the other Asian currencies in the sample except the Korean won, and less than the Central European currencies, the Brazilian real and the South African rand. The wider panel of \NCcyPanelTwo\ currencies with two-day windows gives an average of \PanelTwoMp\ and a rupiah deviation of \PanelTwoIdrMp\ (\PanelTwoIdrMpSe).
+
+\subsection{Monthly dynamics}
+
+Figure~\ref{fig:lp} shows the monthly local projections. A one-standard-deviation policy shock raises the US two-year yield by \UsMpImpact\ \pp s, an effect that fades within a year. The rupiah weakens by \IdrMpImpact\ percent in the month of the shock and \IdrMpOne\ percent a month later, with 90 percent bands that include zero. The announcement-day estimate, rescaled to a monthly shock, implies an impact of about \ImpliedMonthlyImpact\ percent, well inside the monthly band; monthly data are simply much noisier. After an intermediate dip the depreciation reappears: \IdrMpTwelve\ percent after a year (90 percent band \IdrMpTwelveLo\ to \IdrMpTwelveHi) and \IdrMpEighteen\ percent after eighteen months (\IdrMpEighteenLo\ to \IdrMpEighteenHi). Section~\ref{sec:robust} shows that this delayed depreciation depends on the shock series. I treat it as secondary to the announcement-day estimate.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_lp.pdf}
+\caption{Monthly responses to Fed policy and information shocks. Local projections on one-standard-deviation Jaroci\'nski--Karadi shocks; both shocks and seven lags of each enter every regression, with six lags plus lag augmentation of the other variables, 2006--2026. Shaded: 68 and 90 percent intervals.}\label{fig:lp}
+\end{figure}
+
+Indonesia's reserves fall early and its policy rate rises later. Reserves fall by \ResMpOneAbs\ percent in the first month after a policy shock (90 percent band \ResMpOneLo\ to \ResMpOneHi). They then recover and exceed their pre-shock level after six months (\ResMpSix\ percent). The BI rate rises only gradually: \BiMpTwelve\ \pp s after a year and \BiMpEighteen\ \pp s after eighteen months, with a 90 percent band at eighteen months from \BiMpEighteenLo\ to \BiMpEighteenHi. The early fall in reserves need not reflect dollar sales. Reserves are measured in dollars, and a Fed tightening that strengthens the dollar lowers the dollar value of reserves held in other currencies. The intervention proxy, which nets out valuation effects, has a one-month response of \FxiMpOne\ billion dollars with a band from \FxiMpOneLo\ to \FxiMpOneHi, too imprecise to tell.
+
+Two responses do not fit a pure policy tightening. Indonesian consumer prices rise by \CpiMpSix\ percent within six months, before the rupiah has depreciated much, and the VIX falls by \VixMpSixAbs\ points after six months. Both suggest that the monthly policy shock still carries some news about global demand or risk. The decomposition of \citet{jarocinski2020deconstructing} works at the announcement level and may not fully remove this news once surprises are summed over a month. These responses are another reason to put more weight on the announcement-day estimate than on the shape of the monthly path.
+
+The information shock behaves like good news. It raises the US two-year yield, by \UsCbiThree\ \pp s after three months, lowers the VIX by \VixCbiImpactAbs\ points on impact (90 percent band \VixCbiImpactLo\ to \VixCbiImpactHi) and raises Indonesian reserves by \ResCbiImpact\ percent. The intervention proxy shows purchases of foreign currency (\FxiCbiImpact\ billion dollars). The rupiah strengthens by \IdrCbiImpactAbs\ percent on impact and \IdrCbiThreeAbs\ percent after three months; the 90 percent band includes zero on impact and just excludes it at three months. BI raises its rate by \BiCbiSix\ \pp s within six months, consistent with stronger external demand.
+
+\subsection{Responses scaled by the US two-year yield}
+
+Table~\ref{tab:lpiv} and Figure~\ref{fig:lpiv} scale the responses to a Fed policy shock by that shock's effect on the US two-year yield. Per 25 basis points of the two-year yield, the rupiah weakens by \IvIdrOne\ percent after a month, with a 90 percent Anderson--Rubin set from \IvIdrOneArLo\ to \IvIdrOneArHi\ that contains the announcement-day estimate of \EvPerTwentyFive\ percent. After a year it has weakened by \IvIdrTwelve\ percent (set \IvIdrTwelveArLo\ to \IvIdrTwelveArHi). Reserves fall by \IvResOneAbs\ percent in the first month (set \IvResOneArLo\ to \IvResOneArHi). The BI rate rises by \IvBiTwelve\ \pp s after a year (set \IvBiTwelveArLo\ to \IvBiTwelveArHi) and \IvBiEighteen\ after eighteen months, so the point estimates exceed the initial rise in US yields, but the sets stretch far above and close to zero below. Consumer prices are \IvCpiEighteen\ percent higher after eighteen months. The CDS spread and the intervention proxy have sets so wide that they are uninformative.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Responses to a Fed policy shock scaled by its effect on the US two-year yield}\label{tab:lpiv}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{6}{c}{Months after the shock} \\
+\cmidrule(lr){2-7}
+ & 0 & 1 & 6 & 12 & 18 & 24 \\
+\midrule
+\tabinput{tables/tab_lpiv.tex}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Local projections with the US two-year yield instrumented by the Jaroci\'nski--Karadi policy shock, controlling for the current information shock and six lags of the other variables and of both shocks, 2006--2026 (CDS from 2014, intervention to 2024). Point estimates per 25 basis points of the two-year yield, with the first stage estimated on each horizon's sample; below, Anderson--Rubin 90 percent confidence sets from the same first stage, with Newey--West variance. First-stage $F$ from \FirstStageFMin\ to \FirstStageFMax\ across horizons (Table~\ref{tab:firststage}).
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_lpiv.pdf}
+\caption{Responses to a Fed policy shock scaled by its effect on the US two-year yield, per 25 basis points: point estimates and delta-method 90 percent intervals, and Anderson--Rubin 90 percent sets, all from the same horizon-specific first stage.}\label{fig:lpiv}
+\end{figure}
+
+\section{Reserve cover and the rupiah's exposure}\label{sec:state}
+
+Figure~\ref{fig:state} and Table~\ref{tab:state} report the state-dependent projections. At the 25th percentile of reserve cover, a policy shock weakens the rupiah by \ObsIdrZeroLow\ percent on impact (standard error \ObsIdrZeroLowSe). At the 75th percentile the impact response is \ObsIdrZeroHigh\ (\ObsIdrZeroHighSe). The difference, \ObsIdrZero\ \pp s on impact and \ObsIdrOne\ after a month, has $t$-statistics of \ObsIdrZeroT\ and \ObsIdrOneT. Reserves also fall more when cover is thin: by \ObsResZeroAbs\ \pp s more on impact and \ObsResOneAbs\ after a month ($t = \ObsResOneT$). Part of the larger percentage fall is mechanical, because the same dollar change is a larger share of a smaller stock.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_state.pdf}
+\caption{State-dependent responses to a one-standard-deviation Fed policy shock, up to six months. Top: responses at the 25th and 75th percentiles of reserve cover (lagged twelve-month average of reserves in months of imports), with 68 and 90 percent intervals from the Newey--West covariance. Bottom: January 2010--February 2020, when non-residents held a large share of government bonds, against other months.}\label{fig:state}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Differences between states in the response to a Fed policy shock}\label{tab:state}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{4}{c}{Months after the shock} \\
+\cmidrule(lr){2-5}
+ & 0 & 1 & 3 & 6 \\
+\midrule
+\tabinput{tables/tab_state.tex}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Difference between the responses to a one-standard-deviation Jaroci\'nski--Karadi policy shock in the two states, with Newey--West $t$-statistics in parentheses. Reserve cover: responses at the 25th minus the 75th percentile of the lagged twelve-month average of cover, weights \WeightPTwentyFive\ and \WeightPSeventyFive. The episodes are July 2008--March 2009 and February--June 2020 (GFC and COVID), plus May--December 2013 and April--October 2018 (all four). Bold: $|t| \geq 1.645$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+The difference in the rupiah's response does not survive the exclusion of crisis months. Dropping the shock months of the global financial crisis and the onset of COVID-19 lowers the impact difference to \ObsGfcIdrZero\ \pp s ($t = \ObsGfcIdrZeroT$) and turns the one-month difference negative (\ObsGfcIdrOne). Dropping all four shaded episodes lowers the impact difference to \ObsAllIdrZero. The two crisis episodes matter in different ways. Dropping the global financial crisis alone, when cover was thin, leaves the impact difference at \ObsGfcOnlyIdrZero\ ($t = \ObsGfcOnlyIdrZeroT$). Dropping the five COVID-19 months alone lowers it to \ObsCovidIdrZero\ ($t = \ObsCovidIdrZeroT$). In those months cover was ample, and in March 2020 a large easing surprise coincided with a sharp depreciation of the rupiah, which pulls down the estimated response at ample cover. Most thin-cover months fall outside the crisis episodes, so the exclusions do not simply remove the thin-cover state. The extra fall in reserves is less sensitive to any single episode (\ObsCovidResOne\ after a month without the COVID-19 months, $t = \ObsCovidResOneT$) but shrinks to \ObsGfcResOne\ ($t = \ObsGfcResOneT$) without both episodes and \ObsAllResOne\ without all four. Outside crises the clearest difference concerns the policy rate: without the GFC and COVID months, the BI rate rises by \ObsGfcBiOne\ \pp s more a month after the shock at the 25th than at the 75th percentile ($t = \ObsGfcBiOneT$), and by \ObsAllBiOne\ without all four episodes. These are small rate changes. I do not read the reserve-cover results as evidence that thin cover amplifies Fed spillovers to the rupiah.
+
+The period of high foreign ownership shows no amplification of the rupiah's response within six months. The impact difference is \DiffForeignIdrZero\ ($t = \DiffForeignIdrZeroT$). This is a weak test: the dummy marks a decade that also differs in many other respects, and thin cover and high foreign ownership overlap in 2010--2014. Neither state is randomly assigned. Reserve cover is low when imports are high relative to reserves, which happens in commodity booms and periods of current-account deficit. The results therefore describe when the rupiah has been more exposed, not what would happen if BI held more reserves.
+
+\section{Robustness}\label{sec:robust}
+
+The announcement-day result does not depend on window or sample choices. It holds over one and two fixings, in the restricted sample, for the first principal component of the surprises, with the Bauer--Swanson surprises on common dates and before and after November 2018, and the placebo windows show nothing (Table~\ref{tab:event}). Table~\ref{tab:robust} reports the monthly response of the rupiah and the BI rate to a Fed policy shock under alternative specifications.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Robustness of the monthly responses to a Fed policy shock}\label{tab:robust}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{4}{c}{Rupiah per dollar (\%)} & \multicolumn{4}{c}{BI rate (pp)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Months after the shock & 1 & 6 & 12 & 18 & 1 & 6 & 12 & 18 \\
+\midrule
+\tabinput{tables/tab_robust.tex}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Responses to a one-standard-deviation shock. Both shocks and their lags enter every specification. Bold: 90 percent interval excludes zero. The Bauer--Swanson row uses their orthogonalised surprise (standard deviation \BsSdBp\ basis points), with its own lags and without the information control. The Bayesian local projection averages each horizon's estimate with the response implied by a VAR with the same lags, with equal weights.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Twelve lags give a similar path with a larger depreciation after eighteen months (\LagsTwelveIdrEighteen\ percent). Dropping lag augmentation and using Newey--West standard errors keeps the later depreciation significant at twelve and eighteen months. Shrinking the projections towards a VAR in the manner of \citet{ferreira2025bayesian} reduces the response at twelve months to \BlpIdrTwelve\ percent, still significant. Ending the sample in 2023 leaves the Jaroci\'nski--Karadi response at eighteen months about the same. The \citet{bauer2023reassessment} surprises over the same sample, however, give a rupiah response that is significant at only two isolated horizons and turns negative after a year (\BsIdrTwentyFour\ percent at 24 months). The delayed depreciation is therefore specific to the Jaroci\'nski--Karadi shocks. The gradual rise in the BI rate appears in every specification except the Bauer--Swanson one, although on the sample ending in 2023 it is significant only between four and ten months. On announcement days the two shock series agree on the sign and roughly on the size of the rupiah's response (Section~\ref{sec:fed}), so their disagreement concerns the monthly dynamics.
+
+\section{Conclusion}\label{sec:conclusion}
+
+Fed policy surprises weaken the rupiah between the Frankfurt fixings that bracket the announcement, by \EvMp\ percent per standard deviation, or about \EvPerTwentyFive\ percent for a surprise that raises the US two-year yield by 25 basis points. The estimate survives a restricted sample, a two-fixing window and a placebo test, and it is \EvBs\ percent with the Bauer--Swanson surprises on the same announcements. The rupiah's response is close to the average of comparable currencies fixed at the same time, and its sensitivity after November 2018 is similar to its sensitivity before. The effect of Fed information shocks is imprecisely estimated. In the following months Indonesia's reserves fall early and its policy rate rises later. The intervention proxy cannot show whether the fall in reserves reflects dollar sales. The larger response when reserve cover is thin rests on the onset of COVID-19 and does not survive the exclusion of crisis months.
+
+Two exercises on Bank Indonesia's own tools, reported in the appendices, are inconclusive. Rate surprises identified from a policy rule fail a placebo test. The DNDF comparison cannot separate the instrument from the rate increase of the same month. A natural next step is to compute policy counterfactuals in the manner of \citet{mckay2023what}, which would require cleaner shocks to BI's instruments than the rule residuals of this paper.
+
+\bibliographystyle{aer}
+\begingroup\raggedright\bibliography{references}\endgroup
+
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\renewcommand{\thetable}{\Alph{section}.\arabic{table}}
+\renewcommand{\thefigure}{\Alph{section}.\arabic{figure}}
+\makeatletter\@addtoreset{table}{section}\@addtoreset{figure}{section}\makeatother
+
+\section{Specification choices and their sequence}\label{app:search}
+
+Some choices were made or revised after estimation had started, several after seeing results. This appendix records the sequence.
+\begin{enumerate}[nosep]
+\item The original design (five blocks of evidence), the sample, the shock series, the lag lengths, the states, the policy-rule regressors, the DNDF windows and the donor pool were fixed before any response was estimated. The decision to headline the reduced-form local projections, with the instrumental-variable version second, followed from a first-stage $F$-statistic below 10 at that stage. The script that computed the first stage also printed impact responses of the rupiah; they were not used for any choice.
+\item Three technical refinements were made before estimation. The lag-augmented projections use heteroskedasticity-robust standard errors, as \citet{montielolea2021local} prescribe, instead of the Newey--West errors first proposed; the Newey--West version is reported as a robustness row. The pre-meeting window of the BI rule was first proposed as the first fifteen days of the month; because BI decided on days 1--11 of the month until 2012, that window would have included post-decision moves, so it was tied to decision dates. The 2016 instrument change is handled by the splice of the companion paper rather than a step dummy.
+\item Two data errors were corrected. The BIS daily BI-rate series shows 7.50 percent on 25--28 November 2014, between BI's increase to 7.75 percent on 18 November and the following decision; these days and the November month end are set to 7.75. The missing US consumer price index for October 2025 was interpolated after the main estimates had been computed, when the gap was noticed while writing the first draft. The correction changed the estimates slightly and no conclusion.
+\item The first BI rule (without same-month global variables or the fuel-price dummy) produced a price puzzle and failed the US-yield placebo. The baseline rule was then extended as described in Appendix~\ref{app:bi}, with the first rule reported alongside. The extended rule still failed the placebo, so the BI responses are reported as descriptive, as decided before estimation.
+\item The DNDF post-treatment window first ran to February 2020. Because the rupiah's volatility in that month already reflects COVID-19, the window was shortened to January 2020 and log volatility added as an alternative outcome. Both results are reported in Table~\ref{tab:dndf}.
+\item Two parts of the original design could not be carried out as planned. Monthly data on non-resident holdings of government bonds were not available, so the foreign-ownership state is a period dummy. A policy counterfactual in the manner of \citet{mckay2023what} was deferred.
+\item The first draft was revised after review (December 2026). (a) The event windows were rebuilt from release and fixing times. The first draft measured the change from the daily rate for the US announcement date to the next daily rate, which places early-morning and weekend releases wrongly; for the Sunday release of 9 May 2010 the event and placebo windows contained the same Friday-to-Monday return. The restricted sample, the same-sample Bauer--Swanson comparison, the interacted test for a change after November 2018 and the panel of ECB-sourced currencies with identical windows were added. The policy-shock coefficient is unchanged at two decimals. (b) In the first draft the local projections with the US yield divided each horizon's reduced form by a single full-sample first stage, while the Anderson--Rubin sets used each horizon's own first stage. Both now use the horizon-specific first stage, reported in Table~\ref{tab:firststage}. With the first draft's controls the twelve-month rupiah response changes from 2.02 to 1.99 percent and the twelve-month BI-rate response from 0.41 to 0.40 \pp s. The first draft also reported a first-stage $F$ of \FirstStageFOldLib\ without the small-sample factor that the Anderson--Rubin sets use; with it, the $F$-statistic at horizon zero was \FirstStageFOldAr. (c) Equation \eqref{eq:lp} included lags of both shocks, but the regressions included only the lags of the shock being estimated, with the other shock entering contemporaneously; in the instrumental-variable and state-dependent projections neither shock's lags entered. All monthly regressions now include both shocks' lags, which raised the first-stage $F$-statistic and moved the one-month rupiah response from 0.33 to \IdrMpOne\ percent. (d) The reserve-cover comparison is now reported at the observed quartiles of cover rather than at the two ends of the logistic weight (the first draft's impact difference of 2.51 \pp s corresponds to about 1.1 at the observed quartiles), with the crisis-exclusion checks of Section~\ref{sec:state}. The horizons reported for the state-dependent projections were cut to six months. (e) The BI-rule and DNDF exercises moved to Appendices~\ref{app:bi} and~\ref{app:dndf}, and the DNDF results gained a version without the launch month.
+\end{enumerate}
+Because the revisions in items 4, 5 and 7 were made after seeing results, the intervals of those specifications do not have their nominal coverage.
+
+\section{Bank Indonesia rate surprises}\label{app:bi}
+
+BI has no high-frequency surprise series, so I follow \citet{romer2004new} and take the residual of a monthly policy rule as the shock. The change in the spliced policy rate between month ends is regressed on information available before the decision. These are lagged year-on-year inflation and its three-month change, the lagged level of the rate and three lagged changes, the lagged monthly change in the rupiah, and the change in the rupiah from the end of the previous month to the day before the decision. They also include lagged changes in the federal funds rate, the US two-year yield, the VIX and its level, the terms of trade, reserves and import growth. The pre-meeting change in the rupiah removes the main source of reverse causality within the month: BI hikes when the rupiah has been weakening. Its window ends on the day before the decision in months with a rate change and before the year's median decision day otherwise. The baseline rule also includes same-month changes in the US two-year yield, the VIX, the broad dollar and the terms of trade, which Indonesia cannot move. It also includes a dummy for the four months of large administered fuel-price increases (May 2008, June 2013, November 2014 and September 2022), which BI met with hikes it could anticipate. These additions were made after the first rule produced a price puzzle and failed the placebo test described below (Appendix~\ref{app:search}). The rule explains \RuleRtwo\ of the variance of rate changes (\RuleRtwoVOne\ for the first rule), and the rate changed in \ShareChangeMonths\ percent of months. The residual has a standard deviation of \BiShockSdBp\ basis points. I scale it so that the shock raises the BI rate by 25 basis points on impact and estimate its effects with a lag-augmented local projection on the residual, with the controls of \eqref{eq:lp} but without the Fed shocks. A valid BI shock should not predict US interest rates. Before estimation I chose the response of the US two-year yield as a placebo and decided that the BI shocks would be reported as descriptive only if they failed it.
+
+The estimated rule has the expected shape. The coefficient on the rupiah's depreciation before the meeting is \RulePremeet\ basis points per percent ($t = \RulePremeetT$), so BI responds within the month to a weakening currency; the fuel-price dummy adds \RuleFuel\ basis points ($t = \RuleFuelT$). Table~\ref{tab:bi} and Figure~\ref{fig:bi} report the responses to a 25 basis-point surprise. The rupiah appreciates by \BiIdrImpactAbs\ percent on impact, with a 90 percent band from \BiIdrImpactLo\ to \BiIdrImpactHi, and the response is not significant at any horizon. Without the pre-meeting move the impact response is essentially zero (\BiIdrImpactLagged), because part of the measured ``shock'' is then BI's response to a weakening rupiah. Hikes are accompanied by sales of foreign currency: cumulative intervention falls by \BiFxiImpactAbs\ billion dollars on impact and \BiFxiSixAbs\ billion after six months. Even the descriptive exchange-rate response therefore mixes the effects of rates and intervention.
+
+The shocks fail the placebo. Consumer prices rise by \BiCpiImpact\ percent on impact and \BiCpiOne\ percent after a month, a price puzzle that the extended rule reduces (the first rule gives \BiCpiOneVOne\ percent after a month) but does not remove. The US two-year yield falls by \BiUsSixAbs\ \pp s six months after a BI surprise and \BiUsTwelveAbs\ after a year, with 90 percent bands that exclude zero. Indonesian policy cannot move US yields by this much. The residual must still contain BI's response to global conditions that the rule does not capture, such as hikes made in anticipation of Fed tightening that later reversed. Following the criterion set before estimation, I report these responses as descriptive. They are consistent with the companion paper's finding that rate surprises have no reliable effect on the rupiah, but they cannot establish it.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Responses to a 25 basis-point BI rate surprise (descriptive)}\label{tab:bi}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{6}{c}{Months after the shock} \\
+\cmidrule(lr){2-7}
+ & 0 & 1 & 3 & 6 & 12 & 24 \\
+\midrule
+\tabinput{tables/tab_bi.tex}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Local projections on the residual of a monthly BI policy rule, scaled to 25 basis points on impact, six lags plus lag augmentation. Bold: 90 percent interval excludes zero. The US yield is a placebo: a valid BI shock should not predict it.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_bi.pdf}
+\caption{Responses to a 25 basis-point BI rate surprise, baseline rule with 68 and 90 percent intervals, and first rule (dashed). The US two-year yield is a placebo outcome.}\label{fig:bi}
+\end{figure}
+
+\section{Domestic non-deliverable forwards}\label{app:dndf}
+
+DNDF began on 1~November 2018. They are rupiah-settled forward contracts on the rupiah--dollar rate, traded onshore. They were introduced to give hedgers an onshore alternative to the offshore non-deliverable forward market and to reduce the spillover of offshore pressure to the spot rate. The launch came at the end of a year of rupiah weakness, in which BI raised its policy rate by 175 basis points between May and November. The last of these increases came in the launch month, which also brought a sharp rally of the rupiah.
+
+The outcome is monthly realised volatility, $\sqrt{252}$ times the root mean square of daily log changes on weekdays, in percent a year. The donor pool contains the 16 peers of Table~\ref{tab:data}; the Chinese renminbi, Turkish lira and Russian rouble are excluded because of capital controls or currency crises unrelated to the rupiah. The synthetic rupiah is the convex combination of donors that minimises the mean squared gap in volatility over the \ScPreMonths\ months from January 2010 to October 2018 \citep{abadie2010synthetic, abadie2021using}. The post-treatment window runs from November 2018 to January 2020, \ScPostMonths\ months that end before COVID-19 reached emerging-market currencies. Inference uses placebos in space, treating each donor in turn with the remaining donors as its pool. The $p$-values are the share of units whose ratio of post- to pre-treatment root mean squared prediction error (RMSPE) is at least as large as the rupiah's, and the share whose mean post-treatment gap is at least as negative. A placebo in time moves the start to November 2016. As a cross-check, a difference-in-differences regression compares the rupiah with all 16 peers from November 2016 to January 2020 with currency and month fixed effects. With a single treated unit, its $p$-value comes from permutations that treat each currency in turn \citep{conley2011inference}.
+
+The synthetic rupiah weights the \ScWeights. Its fit before November 2018 is weak: the pre-treatment RMSPE is \ScRmspePre\ \pp s against an average volatility of \ScVolPre\ percent a year, and the rupiah's large volatility spikes of 2013 and 2015 are only partly matched by its peers. In the fifteen months after the launch, the rupiah's volatility was \ScGap\ \pp s above its synthetic counterpart on average ($p = \ScPGap$ for a fall). The launch month accounts for most of the gap. In November 2018 the rupiah's realised volatility was \VolNovEighteen\ percent against \VolNovEighteenSynth\ for the synthetic rupiah, reflecting the rally that accompanied the rate increase. Without that month the gap falls to \ScGapExNov\ ($p = \ScPGapExNov$). Log volatility, the window to February 2020 and the difference-in-differences estimate (\DidCoef\ \pp s, permutation $p = \DidP$; \DidCoefExNov\ without November 2018) show no fall either. The placebo in time gives a gap of \ScTimeGap, which shows how much such gaps move without treatment. The positive difference-in-differences estimate partly reflects the rupiah's unusually calm 2017, which falls in its pre-period.
+
+The design cannot measure the effect of DNDF on spot volatility with useful precision. The pre-treatment fit is weak, there are fourteen or fifteen post-treatment months, and the launch coincided with a rate increase and the end of the 2018 sell-off. DNDF may also work through channels that realised spot volatility does not capture, such as onshore hedging costs or the link between offshore and onshore forward rates.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig7_dndf.pdf}
+\caption{DNDF and the rupiah's realised volatility. Panel (a): realised volatility of the rupiah and its synthetic counterpart, percent a year. Panel (b): gap between actual and synthetic volatility for the rupiah and for each donor treated as a placebo. Vertical line: November 2018.}\label{fig:dndf}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{DNDF and the rupiah's realised volatility}\label{tab:dndf}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & Pre & Mean post & Post/pre & \multicolumn{2}{c}{Placebo $p$-value} \\
+\cmidrule(lr){5-6}
+ & RMSPE & gap & RMSPE & Ratio & Gap $\leq$ \\
+\midrule
+\tabinput{tables/tab_dndf.tex}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Synthetic control for the rupiah's monthly realised volatility (percent a year; log volatility in the second row), donor pool of 16 emerging-market currencies, pre-treatment period January 2010--October 2018. ``Without Nov 2018'' keeps the weights and leaves the launch month out of every post-treatment statistic. ``Ratio'': share of the \ScNUnits\ units (rupiah and placebos) with a post/pre RMSPE ratio at least as large as the rupiah's. ``Gap $\leq$'': share with a mean post-treatment gap at least as negative as the rupiah's, a one-sided test for a fall in volatility. The difference-in-differences row reports the coefficient on the rupiah after October 2018 with currency and month fixed effects and a permutation $p$-value.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\section{Anderson--Rubin sets for local projections}\label{app:ar}
+
+Fix a horizon $h$ and let $\tilde y$, $\tilde x$ and $\tilde z$ be $y_{t+h}$, $x_t$ and the instrument $\mathrm{MP}_t$ after projecting out the controls of \eqref{eq:lpiv} on the $n$ months available at that horizon, with $k$ regressors in the full regression. For a candidate effect $b$, the coefficient on $\tilde z$ in a regression of $\tilde y - b\tilde x$ on $\tilde z$ is $\pi(b) = \pi_y - b\,\pi_x$, where $\pi_y$ and $\pi_x$ are the reduced-form and first-stage coefficients on the same $n$ months. Its residual is $e_t(b) = e_{y,t} - b\, e_{x,t}$, so the score $\tilde z_t e_t(b)$ is linear in $b$ and its Newey--West long-run variance with $h+1$ lags is a quadratic,
+\[
+S(b) = S_{yy} - 2b\,S_{xy} + b^2 S_{xx},
+\]
+where $S_{yy}$ and $S_{xx}$ are the long-run variances of $\tilde z_t e_{y,t}$ and $\tilde z_t e_{x,t}$. The long-run covariance $S_{xy}$ is obtained by polarisation, $S_{xy} = \tfrac12 (S_{x+y} - S_{xx} - S_{yy})$, where $S_{x+y}$ is the long-run variance of $\tilde z_t (e_{x,t} + e_{y,t})$. The variance of $\pi(b)$ is $V(b) = \tfrac{n}{n-k} S(b) / (\tilde z'\tilde z)^2$. The Anderson--Rubin statistic $\pi(b)^2 / V(b)$ is below the $\chi^2_1$ critical value $c$ when
+\[
+A b^2 + B b + C \leq 0, \qquad A = \pi_x^2 - c\,V_{xx},\quad B = -2(\pi_x \pi_y - c\,V_{xy}),\quad C = \pi_y^2 - c\,V_{yy},
+\]
+with $V_{\cdot\cdot}$ the corresponding components of $V(b)$. If $A > 0$, which holds exactly when the first-stage Wald statistic at that horizon exceeds $c$, the set is a bounded interval (or empty). If $A < 0$, it is the union of two rays or the whole line. Responses per 25 basis points multiply the endpoints by 0.25. The reported point estimate is $\hat\theta_h = \pi_y/\pi_x$ from the same regressions, which always lies in the set. Its delta-method variance is $V(\hat\theta_h)/\pi_x^2$, the variance $V(b)$ evaluated at $b = \hat\theta_h$ and divided by $\pi_x^2$. Table~\ref{tab:firststage} reports the first stage by horizon.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{First stage by horizon}\label{tab:firststage}
+\footnotesize
+\begin{tabular}{@{}rrccc@{}}
+\toprule
+Horizon $h$ & Months $n$ & $\hat\gamma_h$ (bp) & (s.e.) & $F$ \\
+\midrule
+\tabinput{tables/tab_firststage.tex}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Coefficient of the US two-year yield on a one-standard-deviation Jaroci\'nski--Karadi policy shock, in basis points, with the controls of \eqref{eq:lpiv}, estimated on the months used by the horizon-$h$ reduced form. Newey--West standard errors with $h+1$ lags and the factor $n/(n-k)$; $F$ is the squared $t$-statistic. On the CDS and intervention samples the horizon-zero $F$-statistics are \FirstStageFCds\ and \FirstStageFFxi.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\section{Replication}\label{app:repro}
+
+The code that downloads the data, estimates every specification and produces every number, table and figure in this paper is in the replication package. \texttt{fetch\_data.py} downloads the public series and builds the monthly panel, the daily exchange rates and the FOMC event file. \texttt{replicate.py} runs the five blocks, \texttt{block\_a\_fed.py} to \texttt{block\_e\_dndf.py}, with all settings in \texttt{config.yaml}. \texttt{paper/make\_figures.py} writes the figures, tables and the file of numbers that the text uses. All data are public. The Jaroci\'nski--Karadi shocks come from the authors' public update and the Bauer--Swanson surprises from the Federal Reserve Bank of San Francisco. Exchange rates, the BI rate and consumer prices come from the BIS, and US series and Indonesian reserves and imports from FRED. The terms of trade and the intervention proxy come from the IMF, and the CDS series from Bank Indonesia's publication as compiled by the CSIS Fiscal Dashboard. No estimation step uses random draws.
+
+\end{document}
