@@ -1,0 +1,130 @@
+# USD/IDR real-time forecasting: structural mechanisms against the random walk.
+# Mode C research design (third study; companions: idr_usd_determinants_bvar/,
+# idr_usd_lp_causal/). The user confirmed design A on 2026-12-13.
+#
+# PRE-REGISTRATION. Every constant below was fixed before any forecast was
+# evaluated. The SHA-256 of this file is logged in session_log/ before the
+# first evaluation run; a later change must be logged as a revision and both
+# versions reported. Nothing here is tuned on the evaluation sample.
+
+run:
+  id: idr_usd_forecast_realtime
+  title: "What predicts the rupiah? Real-time tests of structural mechanisms against the random walk"
+  random_seed: 20261213
+
+data:
+  staging: data/staging/idr/fc            # gitignored; built by fetch_data.py
+  daily_start: "2004-01-01"               # ECB-clock history (BIS daily = ECB reference rates)
+  monthly_start: "1990-01"                # monthly rupiah and CPIs for the PPP anchor
+  # Two clocks for the same price (positive change = rupiah depreciation):
+  #   ecb:    USD/IDR at the ECB concertation, 14:10-14:15 CET, published about
+  #           16:00 CET on TARGET days (BIS daily series = ECB cross rate)
+  #   jisdor: Bank Indonesia's JISDOR, weighted average of interbank spot trades,
+  #           window 10:00-16:00 WIB to 31 Mar 2026, 09:00-15:00 WIB from 1 Apr 2026
+  clocks:
+    ecb:    {tz: "Europe/Berlin", origin_time: "16:00"}
+    jisdor: {tz: "Asia/Jakarta", origin_time: "16:30", origin_time_from_2026_04_01: "15:30"}
+  # Availability of each input (an input is used at an origin only if it was
+  # observable by then). Market data become known at their close; releases at
+  # their publication time. Conservative where the exact time is unknown.
+  availability:
+    ecb_rates:   {tz: "Europe/Berlin", time: "16:00", lag_days: 0}
+    jisdor:      {tz: "Asia/Jakarta", time: "16:30", time_from_2026_04_01: "15:30", lag_days: 0}
+    us_close:    {tz: "America/New_York", time: "17:00", lag_days: 0}   # VIX, Treasury yields
+    effr:        {tz: "America/New_York", time: "09:00", lag_days: 1}   # published next business day
+    brent:       {tz: "Europe/London", time: "19:30", lag_days: 0}
+    bi_rate:     {tz: "Asia/Jakarta", time: "16:00", lag_days: 0}       # BIS effective date, after the announcement
+    fomc:        "announcement time from the Jarocinski-Karadi file (America/New_York)"
+    monthly_macro: "month m usable from the first day of month m+2"     # CPI, reserves
+  # BI policy-rate splice (Aug 2016 instrument switch, as in the companion studies)
+  bi_rate_splice: {switch_date: "2016-08-19", shift_pp: -1.25}
+  bi_rate_daily_fix: {start: "2014-11-25", end: "2014-11-28", value: 7.75}
+  # Peer indices built from ECB-time rates (BIS daily)
+  asia_fx: [KRW, INR, CNY, MYR, PHP, SGD, THB]       # equal-weighted mean of daily log changes
+  dxy_weights: {EUR: 0.576, JPY: 0.136, GBP: 0.119, CAD: 0.091, SEK: 0.042, CHF: 0.036}
+  jisdor_gap_flag_pct: 2.0                # |log JISDOR - log ECB same day| above this is listed for checking
+
+evaluation:
+  horizons: [1, 5, 20, 60, 120, 250]       # business days of the target's own calendar
+  first_origin: {ecb: "2008-01-02", jisdor: "2015-06-01"}
+  roll: 1000                               # max training pairs for estimated models
+  min_train: 500                           # below this an estimated model falls back to the random walk
+  primary_loss: absolute                   # absolute log error (MAE); squared error secondary
+  dm_nw_lag: "max(1, ceil(1.5 h)), capped at n/3"   # Newey-West lag for overlapping origins; HLN correction
+  headline_rule: "a challenger beats the random walk at a horizon only if its one-sided DM p-value, Holm-adjusted across challengers at that horizon, is below 0.05"
+  clark_west: true                         # nested comparisons against the random walk, one-sided
+  mcs: {alpha: 0.10, bootstrap: 1000, block: "max(5, h)", statistic: Tmax}
+  periods:                                  # by origin date
+    gfc: ["2008-01-01", "2009-12-31"]
+    post_gfc: ["2010-01-01", "2012-12-31"]
+    taper_commodity: ["2013-01-01", "2015-12-31"]
+    calm: ["2016-01-01", "2019-12-31"]
+    covid: ["2020-01-01", "2021-12-31"]
+    tightening: ["2022-01-01", "2023-12-31"]
+    recent: ["2024-01-01", "2026-12-31"]
+  regimes:
+    stress: "VIX at origin above its trailing 750-day 80th percentile"
+    trend: "|60-day log change at origin| above its trailing 750-day 80th percentile"
+
+models:
+  # Benchmarks
+  rw: {}
+  drift: {window: 250}
+  ar1: {window: 500, phi_bound: 0.95}           # iterated on daily changes
+  local_level: {window: 500, grid: 31, q_min: 0.01, q_max: 1000, reestimate_every: 20}
+  # Mechanisms, rule-based (no estimated coefficient)
+  uip: {}                                       # h/252 x (spliced BI rate - EFFR), in %/100
+  ppp_pull: {anchor_years: 10, half_life_years: 3}   # gap closes at a fixed half-life
+  momentum: {lookback: 20, decay_half_life: 20}
+  # Mechanisms, estimated (direct h-step regressions on rolling windows)
+  carry_reg: {}                                 # Fama regression on the rate differential
+  ppp_reg: {}                                   # on the real-exchange-rate gap
+  global_ridge: {alpha: 10.0, change_days: 5, features: [own, dxy, asia, vix, ust10, brent]}
+  policy_reg: {bi_change_days: 60, reserves_change_months: 3}
+  fed_reg: {shock_window_days: 20, window: expanding}   # sums of JK MP and CBI shocks
+  combination: {members: [uip, ppp_pull, momentum, carry_reg, ppp_reg, global_ridge, policy_reg, fed_reg]}
+
+density:
+  levels: [0.80, 0.95]
+  models: [rw, combination]
+  methods:
+    gauss_ewma: {lambda: 0.94}
+    emp_ewma: {lambda: 0.94, errors: 250, min_errors: 60}     # past standardised h-step errors
+    emp_long: {lambda: 0.94, min_errors: 250}                 # all past standardised errors
+    garch_t: {window: 1000, reestimate_every: 20, note: "Student-t quantiles at h = 1, normal for h > 1"}
+    drift_unc: {lambda: 0.94, drift_window: 250, drift_history: 1250}
+  pit_nonoverlap: true                      # PIT tests on every h-th origin
+
+clocks:                                     # block C, JISDOR vs ECB, 2013-2026
+  max_gap_days: 5
+  passthrough_horizons: [1, 2, 3, 4, 5]
+  # Data check before any estimation (2026-12-13): JISDOR and the ECB-time rate
+  # diverged by up to 4-5% in Aug-Oct 2013 (JISDOR lagged the market both ways),
+  # so the taper episode is reported separately and pass-through is shown with
+  # and without it.
+  subperiods:
+    taper_2013: ["2013-05-20", "2013-12-31"]
+    pre_dndf: ["2013-05-20", "2018-10-31"]
+    pre_dndf_ex2013: ["2014-01-01", "2018-10-31"]
+    dndf: ["2018-11-01", "2026-03-31"]
+    new_window: ["2026-04-01", "2026-12-31"]
+  nowcast: {time: "08:30", tz: "Asia/Jakarta", window: 500, min_train: 250}
+  fomc: {jisdor_fixing_time: "16:00", jisdor_fixing_time_from_2026_04_01: "15:00",
+         ecb_fixing_time: "14:15", catch_up_fixings: [1, 2, 3]}
+
+monthly_bvar:                               # block D
+  # dxy: monthly mean of the ECB-time DXY proxy (broad-dollar series start only
+  # in 2006); the BI rate starts in July 2005, so estimation starts there.
+  variables: [idr, bi_rate, cpi, reserves, us2y, vix, dxy]
+  market_variables: [idr, bi_rate, us2y, vix, dxy]   # known at the end of the month
+  sample_start: "2005-07"
+  lags: 6
+  prior: {type: minnesota, lambda: 0.2, random_walk_mean: 1.0}
+  horizons_months: [1, 3, 6, 12, 24]
+  first_origin: "2010-01"
+  window: expanding
+
+register:                                   # block E
+  horizons: [1, 5, 20, 60, 120, 250]
+  band_rule: "lowest mean CRPS over the evaluation sample at that horizon"
+  promotion: "a challenger replaces the random walk at a horizon only after at least 60 new origins, relative MAE <= 0.95, one-sided DM p < 0.10, |bias| no larger than the random walk's, and 95% coverage within [0.90, 0.98]"

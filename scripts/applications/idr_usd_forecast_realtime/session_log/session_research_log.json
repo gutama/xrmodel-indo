@@ -1,0 +1,126 @@
+{
+ "entries": [
+  {
+   "stage": "triage",
+   "iteration": 1,
+   "inputs": "User request 2026-12-13: fetch latest main, study an uploaded technical model note pair (rupiah simulator diagnosis and rethink) with its reproducibility package, prepare a third paper",
+   "outputs": "Mode C (research design); dictionary has no exchange-rate forecast-evaluation entry",
+   "decisions": [
+    {
+     "description": "Mode C: the notes are inspiration, not a paper to replicate",
+     "knowledge_source": "parametric",
+     "human_confirmed": true,
+     "rationale": "No named method with a dictionary entry; open research design",
+     "alternatives_considered": [
+      "Mode B on the notes"
+     ]
+    }
+   ],
+   "flags": [
+    "The user asked that the two notes not be cited; the paper cites only the underlying public sources"
+   ],
+   "timestamp": "2026-12-13T08:09:37Z"
+  },
+  {
+   "stage": "model_selection",
+   "iteration": 1,
+   "inputs": "Insights from the notes: closure (anchor + controller + endogenous carry) caused a systematic appreciation bias; information timing (ECB fixing after JISDOR) is the only robust gain; late-2026 depreciation not global; sqrt(h) bands undercover in trends. Agent check on the package data: ECB-JISDOR gap carries ~40% of daily variance, next-day pass-through 0.84 (se 0.06), no catch-up, no ECB reversal",
+   "outputs": "Design A confirmed by the user: real-time tests of structural mechanisms against the random walk on two clocks, with a two-clocks block on JISDOR 2013-2026",
+   "decisions": [
+    {
+     "description": "Design A with block C (two clocks) on JISDOR 2013-2026",
+     "knowledge_source": "user",
+     "human_confirmed": true,
+     "rationale": "Data in hand; continuous with papers 1-2; JISDOR history supplied by the user",
+     "alternatives_considered": [
+      "B: two clocks as main paper (folded in as block C)",
+      "C: test the simulator's defence-fatigue thesis (BI shocks failed placebo in paper 2)"
+     ]
+    }
+   ],
+   "timestamp": "2026-12-13T08:09:37Z"
+  },
+  {
+   "stage": "specification",
+   "iteration": 1,
+   "inputs": "config.yaml (pre-registered)",
+   "outputs": "Targets: log USD/IDR at the ECB fixing (2004-2026, origins from 2008-01-02) and JISDOR (2013-2026, origins from 2015-06-01); h = 1, 5, 20, 60, 120, 250 business days; 13 point models; 5 band methods; block C two clocks; block D monthly BVAR; block E registered forecasts",
+   "decisions": [
+    {
+     "description": "Information sets by availability time (UTC as-of merge): ECB rates at 16:00 CET, JISDOR at 16:30 WIB (15:30 from Apr 2026), US closes at 17:00 ET, EFFR next business day 09:00 ET, BI rate on its BIS effective date at 16:00 WIB (dates match announcement days 2024-26), monthly macro from the first day of m+2",
+     "knowledge_source": "parametric",
+     "human_confirmed": false,
+     "rationale": "Market data are observable at their close; releases at publication; conservative where unknown",
+     "alternatives_considered": [
+      "publication-lag rules of the FRED vintages"
+     ]
+    },
+    {
+     "description": "Mechanism challengers, one mechanism each: uip, ppp_pull (10-year anchor, 3-year half-life), momentum (20-day lookback, 20-day decay), carry_reg, ppp_reg, global_ridge (alpha 10), policy_reg, fed_reg (JK shocks, 20-day window, expanding), and their equal-weight combination; benchmarks rw, drift(250), AR(1)(500), local level(500)",
+     "knowledge_source": "parametric",
+     "human_confirmed": false,
+     "rationale": "Each encodes a mechanism of structural managed-float models; rule-based versions have no estimated coefficient; constants from the literature (PPP half-life 3-5 years) or the notes' benchmark settings",
+     "alternatives_considered": [
+      "Taylor-rule fundamentals",
+      "kitchen-sink regression"
+     ]
+    },
+    {
+     "description": "Headline rule: a challenger beats the random walk only if its one-sided DM p (NW lag max(1, ceil(1.5h)), HLN) is below 0.05 after Holm adjustment across challengers at that horizon; Clark-West, Giacomini-White (stress, trend) and the MCS (alpha 0.10, Tmax, block bootstrap) reported alongside",
+     "knowledge_source": "parametric",
+     "human_confirmed": false,
+     "rationale": "Many models, horizons and subsamples; overlapping origins",
+     "alternatives_considered": []
+    },
+    {
+     "description": "Report the Aug-Oct 2013 JISDOR-ECB divergence as its own subperiod in block C (taper_2013) and show pass-through with and without it; monthly BVAR uses an ECB-time DXY proxy, starts 2005-07 (first BI rate) with first origin 2010-01",
+     "knowledge_source": "data-driven",
+     "human_confirmed": false,
+     "rationale": "Found in data checks before any estimation: JISDOR lagged the ECB-time rate by up to 4-5% both ways; broad-dollar monthly series starts only in 2006",
+     "alternatives_considered": [
+      "drop 2013"
+     ]
+    }
+   ],
+   "timestamp": "2026-12-13T08:09:37Z"
+  },
+  {
+   "stage": "data",
+   "iteration": 1,
+   "inputs": "fetch_data.py: BIS daily (14 currencies), BIS monthly rupiah and CPI, BIS daily BI rate, FRED (VIX, 2y, 10y, EFFR, Brent, US CPI NSA, reserves, GS2), JK shocks; user files: BI JISDOR export 2013-05-20 to 2023-12-29 and the 2024-2026 reconstruction with its independent checks",
+   "outputs": "ecb_daily 2004-01-02..2026-12-08 (5875); JISDOR 2013-05-20..2026-11-27 (3276), 70/70 independent checks, no weekend dates; BIS daily rates equal ECB crosses to 1e-6 (2014-2026); 42 days with |JISDOR-ECB| > 2%, 37 of them Aug-Nov 2013, the rest 2014-12-15, 2015-10-07 and Mar-Apr 2020",
+   "decisions": [
+    {
+     "description": "Stage user files in data/staging/idr/fc (gitignored); public series downloaded",
+     "knowledge_source": "user",
+     "human_confirmed": true,
+     "rationale": "User approved design A including data staging",
+     "alternatives_considered": []
+    }
+   ],
+   "flags": [
+    "JK shocks end 2026-09-16: later FOMC meetings count as zero surprise in fed_reg (affects the last ~3 months)"
+   ],
+   "timestamp": "2026-12-13T08:09:37Z"
+  },
+  {
+   "stage": "pre_registration",
+   "iteration": 1,
+   "inputs": "SHA-256 before the first evaluation run: config.yaml: c06e33faedaf6e67beffabf3a9152692f037c2ccfb7e79bb732ede3d5baffc9e;common.py: 20f3999ac4df08ec71467beffc26256c6bbb5b7ce2d1b78d8d9c7702c44162cc;block_a_point.py: b668e6a52d8ff934b6216f02f2813b32cc94e51010e8024c92f2b0716114fccb;fetch_data.py: 57183990c85138ac1f94f6c09d2fac8d9e1705221a6b57bd9ba79c4a890017ae",
+   "outputs": "No forecast had been scored when these hashes were taken",
+   "decisions": [],
+   "flags": [],
+   "timestamp": "2026-12-13T08:09:37Z"
+  }
+ ],
+ "disposition_history": [],
+ "version_history": [
+  {
+   "version": "v1",
+   "created": "2026-12-13T08:09:37Z",
+   "status": "current",
+   "change": "pre-registered design"
+  }
+ ],
+ "branches": {}
+}
