@@ -2,11 +2,24 @@
  "run_id": "idr_usd_forecast_realtime",
  "script_dir": "scripts/applications/idr_usd_forecast_realtime/",
  "mode": "C",
- "companion_runs": ["scripts/applications/idr_usd_determinants_bvar/", "scripts/applications/idr_usd_lp_causal/"],
+ "companion_runs": [
+  "scripts/applications/idr_usd_determinants_bvar/",
+  "scripts/applications/idr_usd_lp_causal/"
+ ],
  "current_stage": 7,
- "stages_completed": [1, 2, 3, 4, 5, 6],
- "status": "open",
- "next_action": "Stage 7: user disposition (proposed: keep as an application; no dictionary entry) and tool review; score the register as new fixings arrive",
+ "stages_completed": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "status": "closed",
+ "next_action": "none (closed); to score the register, stage new fixings and run block_e_register.py --score register/register_2026-12-13.csv",
  "register": "register/register_2026-12-13.csv",
- "updated_at": "2026-12-13T09:00:00Z"
+ "updated_at": "2026-12-13T08:46:13Z",
+ "disposition": "save_as_application",
+ "version": "v1"
 }

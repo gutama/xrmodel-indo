@@ -103,3 +103,21 @@
 - Flag: The register's JISDOR one-year band (empirical, all errors) is not centred on the random-walk point: its median is 18,831 because past one-year errors were mostly depreciations; reported in the paper
 - Code: scripts/applications/idr_usd_forecast_realtime/paper/make_figures.py
 
+### disposition (iteration 1, 2026-12-13T08:46:13Z)
+
+- Inputs: Stage 7 proposal: keep as an application with no dictionary entry and re-score the register as new fixings arrive; user reply 'yes, and open a PR'
+- Outputs: Run closed; session records in session_log/; PR opened from claude/busy-galileo-kxkwwg to main
+- Decision: Disposition: save as application at scripts/applications/idr_usd_forecast_realtime/ with README, register/ and committed session records; no model-dictionary entry (source: user; confirmed by user). Rationale: Mode C forecast-evaluation design with no source paper to canonicalise; rerunnable in about 2.5 minutes; the register is meant to be scored as fixings arrive. Alternatives: ['archive only', 'continue iterating (refresh data and re-register)', 'discard', 'promote to canonical (no source paper)'].
+- Decision: Open a pull request from claude/busy-galileo-kxkwwg to main (source: user; confirmed by user). Rationale: User request.
+- Flag: Session records contain no personal data beyond the paper's author line and no values of the internal pre-2014 CDS series (not used in this study)
+- Flag: Open item for the user: confirm the Bank Indonesia regulation for the April 2026 JISDOR window change
+
+### tool_review (iteration 1, 2026-12-13T08:46:13Z)
+
+- Inputs: Helpers in common.py, block_a..e, fetch_data.py, replicate.py
+- Outputs: 4 new candidates flagged to skills/research-log/tools_to_promote.yaml (gitignored) and a third appearance added to the queued BIS fetch candidate; no lib change
+- Decision: Flag forecast_comparison_tests (Clark-West, Holm, Giacomini-White, model confidence set), quantile_density_scores (quantile-grid CRPS/PIT, Berkowitz), garch_t (GARCH(1,1)-t fit and h-step variance) and asof_release_merge (release-time stamping); add fetch_data.py as a third caller of fetch_raw (BIS SDMX); keep the rest ad hoc (model definitions, JISDOR staging, xlsx reader, register) (source: parametric; not separately confirmed). Rationale: Generic and absent from lib; promotion needs an explicit developer session; lib.fit_minnesota_bvar and lib.conditional_forecast covered block D without changes. Alternatives: ['promote now (not in a user session)'].
+
+## Disposition
+
+- save_as_application (2026-12-13T08:46:13Z): Mode C forecast-evaluation design; pre-registered; registered forecasts to be scored as fixings arrive
