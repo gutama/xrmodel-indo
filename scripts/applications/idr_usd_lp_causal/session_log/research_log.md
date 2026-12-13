@@ -4,7 +4,8 @@
 
 - **v1** (2026-12-10T09:15:00Z): superseded (design blocks A-E)
 - **v2** (2026-12-10T12:10:00Z): superseded (Stage 5 remedies: BI rule v2, DNDF window to 2020-01, log-vol robustness); parent v1
-- **v3** (2026-12-10T15:00:00Z): current; US CPI 2025-10 interpolated; all blocks re-run; paper written
+- **v3** (2026-12-10T15:00:00Z): superseded (first circulated draft, PR #2 before review); US CPI 2025-10 interpolated; all blocks re-run; paper written
+- **v4** (2026-12-13T07:38:28Z): current; revision after PR review (event windows from fixing times, horizon-matched LP-IV first stage, joint shock histories, observed-quartile reserve cover, appendices, new title)
 
 ## Decisions by stage
 
@@ -117,6 +118,41 @@
 - Outputs: 3 new candidates flagged to skills/research-log/tools_to_promote.yaml (gitignored) and a second appearance added to the queued BIS/IMF fetch candidate; rest kept ad hoc; no lib change
 - Decision: Flag anderson_rubin_sets (lib/lp.py), regime_difference (option on lib state_dependent_lp_irf) and the synthetic-control helpers sc_weights/synth/placebos (new lib/synthetic_control.py); record the BIS/IMF fetch branches as a second caller of the queued fetch_raw candidate (consolidation: promote in a developer session); keep the rest ad hoc (data loaders, event windows, BI rule, xlsx reader) (source: parametric; not separately confirmed). Rationale: Orchestrator tool-review signals: generic and absent from lib; promotion needs an explicit developer session. Flags touch only the gitignored queue and are reported to the user. Alternatives: ['promote now', 'keep all ad hoc'].
 
+### revision_v4_event_study (iteration 4, 2026-12-13T07:38:28Z)
+
+- Inputs: PR review on gutama/xrmodel-indo#2 (2026-12-11, point 1); BIS XRU documentation (ECB reference rates, 13:15 GMT); ECB framework for euro reference rates (23 June 2026); JK release times; Bauer-Swanson event sheet FOMC (update 2023)
+- Outputs: block_b_event.py rewritten; fixing-to-fixing MP 0.29 (0.04), n 179; restricted 0.29 (n 165); placebo 0.04 (t 1.2); common 143 dates: JK 0.29 (0.05), BS orth 0.20 (0.06), BS unadjusted 0.26 (0.04); post-minus-pre -0.03 (90% -0.21 to 0.14); ECB panel 13 ccys IDR x MP -0.05 (0.05), rank 9
+- Decision: Build event windows from release time (JK datetime, America/New_York) and the ECB fixing at 14:15 Europe/Berlin: pre = last fixing at or before the release, post = next fixing, placebo = the two fixings before pre; two-fixing window as robustness (source: user; confirmed by user). Rationale: The BIS daily rupiah is the ECB reference rate set in Frankfurt; date-based windows misplace weekend and early releases (e.g. Sunday 9 May 2010). Identical windows with a 14:10 fixing; 9 releases have pre on an earlier date; 4 fall within 15 minutes of a fixing. Alternatives: ['keep date-based d to d+1 windows'].
+- Decision: Restricted sample: release on the same Frankfurt date as pre, at or after 14:30, pre and post on consecutive business days; windows spanning more than 5 days dropped (source: user; confirmed by user). Rationale: Removes releases close to the fixing and windows spanning holidays. n = 165 against the reviewer's 162 (164 if the placebo window must also be consecutive); coefficient 0.29 in both.
+- Decision: Same-sample Bauer-Swanson comparison on the 143 announcements both series cover (to Dec 2023), each shock scaled by its sd on those dates (source: user; confirmed by user). Rationale: Like-for-like comparison. BS orth 0.20 vs reviewer 0.16: scaling differs (common-sample sd 4.55 bp; full-sample sd 5.37 gives 0.23). Alternatives: ['full-sample sd'].
+- Decision: Test the change after November 2018 by interacting both shocks with a post dummy; describe the information shock as imprecise (source: user; confirmed by user). Rationale: Direct test instead of comparing split-sample coefficients. Difference -0.03 (se 0.11) vs the reviewer's +0.01; both intervals span zero.
+- Decision: Peer panel restricted to the 13 ECB-sourced currencies with identical windows; 17-currency two-day panel kept as a second panel (source: parametric; not separately confirmed). Rationale: TWD, CLP, COP, PEN and (since 2022) RUB are not ECB-fixed, so fixing windows would not line up. Alternatives: ['one 17-currency panel with mixed windows'].
+- Flag: Reviewer numbers reproduced up to sample definition and scaling; differences reported in the PR reply
+- Code: scripts/applications/idr_usd_lp_causal/block_b_event.py
+
+### revision_v4_monthly (iteration 4, 2026-12-13T07:38:28Z)
+
+- Inputs: PR review points 2 and 3
+- Outputs: common.shock_history; block_a_fed.py: lags of both shocks in every equation; LP-IV point estimate, delta-method se and AR set from one horizon-specific first stage; tab_firststage.tex; one-month rupiah 0.26 (was 0.33); LP-IV IDR 12m 2.60 [0.44, 7.66], BI 12m 0.40 [0.07, 0.99]; first-stage F 9.2-12.9
+- Decision: Use one horizon-specific first stage (same sample as the reduced form) for the LP-IV point estimate, the delta-method band and the Anderson-Rubin set; report the first-stage coefficient, F and n by horizon (source: user; confirmed by user). Rationale: The first draft divided by a single full-sample first stage; with its controls the reviewer's numbers are reproduced exactly (12m rupiah 2.02 -> 1.99, BI 0.41 -> 0.40).
+- Decision: Correct the first-draft first-stage F: 10.1 reported without the small-sample factor; with it, F at horizon 0 was 8.0 (source: data-driven; not separately confirmed). Rationale: Found while aligning the first stages; documented in Appendix A item 7(b).
+- Decision: Include lags of both shocks (from the full shock series from 2004) in every monthly equation: lag augmentation p+1 in the baseline, p lags in the non-augmented, LP-IV and state designs (source: user; confirmed by user). Rationale: Equation (2) promised both shocks' lags while lib lp_irf only adds the estimated shock's own lags; one-month rupiah response 0.33 -> 0.26 as the reviewer found.
+- Decision: Phrase scaled results as responses to a Fed shock scaled by its two-year-yield response; keep the delayed depreciation secondary (source: user; confirmed by user). Rationale: Exclusion restriction for US yields is not credible.
+- Code: scripts/applications/idr_usd_lp_causal/block_a_fed.py; common.py
+
+### revision_v4_state_and_appendix (iteration 4, 2026-12-13T07:38:28Z)
+
+- Inputs: PR review points 4 and 5
+- Outputs: block_c_state.py: observed-quartile comparison (p25 6.83, p75 8.41 months; weights 0.63 and 0.19), crisis exclusions; block_e_dndf.py: version without Nov 2018 (gap 0.19, p 0.47); paper retitled and restructured (BI rule and DNDF in Appendices B and C)
+- Decision: Report the reserve-cover comparison at the observed 25th and 75th percentiles of the smoothed cover, with sensitivity to dropping shock months inside the GFC, COVID, both, and all four shaded episodes (source: user; confirmed by user). Rationale: The first draft's 2.51 pp compared the ends of the logistic weight; at the observed quartiles it is 1.28 (t 2.3) with joint shock histories (1.10 with the old controls).
+- Decision: State that the reserve-cover difference rests on the onset of COVID-19 (excl GFC+COVID 0.39, t 1.1; excl COVID alone 0.09; excl GFC alone 1.69), correcting an initial draft sentence that attributed it to the GFC (source: data-driven; not separately confirmed). Rationale: Single-episode exclusions: in March 2020 cover was ample and a large easing shock coincided with a sharp depreciation.
+- Decision: Report state-dependent responses only to 6 months (source: parametric; not separately confirmed). Rationale: 126 regressors on 243 months; estimates unstable beyond 6 months. Alternatives: ['report to 24 months'].
+- Decision: Describe the monthly sequence as reserves falling early and the rate rising later; do not attribute the reserve fall to dollar sales (source: user; confirmed by user). Rationale: Intervention proxy one-month response -0.19 bn (90% -0.70 to 0.32); reserves are in dollars and include valuation effects.
+- Decision: Move BI rule and DNDF exercises to appendices; add a DNDF version without November 2018; remove the claim that the design rules out a large immediate volatility reduction; retitle to 'Fed Policy Surprises and the Rupiah: Announcement-Day Evidence and Monthly Responses' and frame against Hoek, Kamin and Yoldas (2022) (source: user; confirmed by user). Rationale: Reviewer point 5.
+- Flag: Choices in review items revised after seeing results; Appendix A notes that their intervals lack nominal coverage
+- Code: scripts/applications/idr_usd_lp_causal/block_c_state.py; block_e_dndf.py; paper/
+
 ## Disposition
 
 - save_as_application (2026-12-11T09:00:00Z): Mode C research design; five identification strategies; sensibility checks with documented remedies; block D descriptive only
+- save_as_application (2026-12-13T07:38:28Z): Revision v4 after review; same destination, records updated in session_log/

@@ -140,11 +140,25 @@ NUM["Horizon"] = str(H)
 num("MpSdBp", DA["shock_sd_bp"]["shock"])
 num("CbiSdBp", DA["shock_sd_bp"]["info_shock"])
 num("CorrMpCbi", DA["corr_mp_cbi"], "{:.2f}")
-fs = DA["first_stage"]["idr,bi_rate,reserves,cpi,vix,us2y"]
-num("FirstStageF", fs["F"])
-num("FirstStageFCds", DA["first_stage"]["cds"]["F"])
-num("FirstStageFFxi", DA["first_stage"]["fxi_cum"]["F"])
-num("GammaBp", 100 * fs["gamma_hat"])
+# first stage: horizon-matched (the AR routine's), base dataset
+FS = AR[AR.variable == "idr"].sort_values("h")
+num("FirstStageF", DA["first_stage_by_horizon_F"]["h0"])
+num("FirstStageFMin", DA["first_stage_by_horizon_F"]["min"])
+num("FirstStageFMax", DA["first_stage_by_horizon_F"]["max"])
+num("FirstStageFLib", DA["first_stage"]["idr,bi_rate,reserves,cpi,vix,us2y"]["F"])
+num("FirstStageFOldLib", DA["first_stage_first_draft_controls"]["F_lib"])
+num("FirstStageFOldAr", DA["first_stage_first_draft_controls"]["F_ar_h0"])
+num("FirstStageFCds", AR[(AR.variable == "cds") & (AR.h == 0)].iloc[0].first_stage_t2)
+num("FirstStageFFxi", AR[(AR.variable == "fxi_cum") & (AR.h == 0)].iloc[0].first_stage_t2)
+num("GammaBp", 100 * FS.iloc[0].first_stage_coef)
+num("GammaBpMin", 100 * FS.first_stage_coef.min()); num("GammaBpMax", 100 * FS.first_stage_coef.max())
+NUM["NIvFirst"] = str(int(FS.iloc[0].n_obs)); NUM["NIvLast"] = str(int(FS.iloc[-1].n_obs))
+lines = []
+for h in [0, 1, 3, 6, 12, 18, 24]:
+    a = FS[FS.h == h].iloc[0]
+    lines.append(f"{h} & {int(a.n_obs)} & {100 * a.first_stage_coef:.2f} & ({100 * a.first_stage_se:.2f}) & "
+                 f"{a.first_stage_t2:.1f} \\\\")
+(TAB / "tab_firststage.tex").write_text("\n".join(lines) + "\n")
 num("BsSdBp", DA["bs_sd_bp"])
 NUM["NCdsObs"] = str(int(row(LA, "baseline", "mp", "cds", 0)["n_obs"]))
 
@@ -164,6 +178,23 @@ num("EvMpTwo", ev("idr_two_day", "mp_s").coef, "{:.2f}")
 num("EvPcOne", ev("idr_one_day_pc1", "pc1_s").coef, "{:.2f}")
 r = ev("idr_placebo_pre_window", "mp_s")
 num("EvPlacebo", r.coef, "{:.2f}"); num("EvPlaceboT", r.t)
+r = ev("idr_one_day", "mp_s", "restricted")
+num("EvMpRestr", r.coef, "{:.2f}"); num("EvMpRestrSe", r.se, "{:.2f}"); NUM["EvNRestr"] = str(int(r.n))
+num("EvPlaceboRestr", ev("idr_placebo_pre_window", "mp_s", "restricted").coef, "{:.2f}")
+r = ev("idr_post_minus_pre", "post_mp")
+num("EvPostMinusPre", r.coef, "{:.2f}"); num("EvPostMinusPreSe", r.se, "{:.2f}")
+num("EvPostMinusPreLo", r.coef - 1.645 * r.se, "{:.2f}"); num("EvPostMinusPreHi", r.coef + 1.645 * r.se, "{:.2f}")
+r = ev("idr_bs_common", "bs_mps_orth_c", "common_2006_2023")
+num("EvBs", r.coef, "{:.2f}"); num("EvBsSe", r.se, "{:.2f}"); NUM["EvNCommon"] = str(int(r.n))
+r = ev("idr_bs_mps_common", "bs_mps_c", "common_2006_2023")
+num("EvBsMps", r.coef, "{:.2f}"); num("EvBsMpsSe", r.se, "{:.2f}")
+r = ev("idr_jk_common", "mp_c", "common_2006_2023")
+num("EvJkCommon", r.coef, "{:.2f}"); num("EvJkCommonSe", r.se, "{:.2f}")
+num("EvBsPlacebo", ev("idr_bs_common_placebo", "bs_mps_orth_c", "common_2006_2023").coef, "{:.2f}")
+num("BsCommonSdBp", DB["bs_common_sd_bp"]["bs_mps_orth"]); num("JkCommonSdBp", DB["bs_common_sd_bp"]["mp"])
+NUM["BsCommonLast"] = pd.Timestamp(DB["bs_common_last"]).strftime("%B %Y")
+NUM["NWithinFix"] = str(DB["n_within_15min_of_fixing"])
+NUM["NPreEarlier"] = str(DB["n_pre_fixing_on_earlier_date"])
 num("EvMpPre", ev("idr_one_day", "mp_s", "pre_2018m11").coef, "{:.2f}")
 num("EvMpPost", ev("idr_one_day", "mp_s", "post_2018m11").coef, "{:.2f}")
 NUM["EvNPre"] = str(int(ev("idr_one_day", "mp_s", "pre_2018m11").n))
@@ -172,37 +203,57 @@ us = ev("us2y_event_bp", "mp_s")
 num("EvUsTwoBp", us.coef)
 num("EvUsTwoCbiBp", ev("us2y_event_bp", "cbi_s").coef)
 num("EvPerTwentyFive", ev("idr_one_day", "mp_s").coef * 25 / us.coef)
-pk = PB.set_index("term")
+pk = PB[PB.spec == "panel_fixing"].set_index("term")
+p2 = PB[PB.spec == "panel_two_day"].set_index("term")
 num("PanelMp", pk.loc["mp_s", "coef"], "{:.2f}")
 num("PanelIdrMp", pk.loc["idr_mp", "coef"], "{:.2f}"); num("PanelIdrMpSe", pk.loc["idr_mp", "se"], "{:.2f}")
 NUM["PanelN"] = f"{int(pk.loc['mp_s', 'n']):,}".replace(",", "{,}")
-by = BB[BB.term == "mp_s"].set_index("ccy")
+num("PanelTwoMp", p2.loc["mp_s", "coef"], "{:.2f}")
+num("PanelTwoIdrMp", p2.loc["idr_mp", "coef"], "{:.2f}"); num("PanelTwoIdrMpSe", p2.loc["idr_mp", "se"], "{:.2f}")
+NUM["PanelTwoN"] = f"{int(p2.loc['mp_s', 'n']):,}".replace(",", "{,}")
+by = BB[(BB.term == "mp_s") & (BB.window == "fixing")].set_index("ccy")
+by2 = BB[(BB.term == "mp_s") & (BB.window == "two_day")].set_index("ccy")
 rank = by.coef.rank(ascending=False)
 NUM["IdrRankMp"] = str(int(rank["IDR"]))
-NUM["NCcyPanel"] = str(len(by))
+NUM["NCcyPanel"] = str(len(by)); NUM["NCcyPanelTwo"] = str(len(by2))
+NUM["IdrRankMpTwo"] = str(int(by2.coef.rank(ascending=False)["IDR"]))
 num("PeerMpMin", by.coef.min(), "{:.2f}"); num("PeerMpMax", by.coef.max(), "{:.2f}")
+num("PeerMpMedian", by.coef.median(), "{:.2f}")
 
 # event table
 lines = []
 spec_rows = [
-    ("Rupiah, one-day window", "idr_one_day", "2006-2026", True),
-    ("Rupiah, two-day window", "idr_two_day", "2006-2026", True),
-    ("Rupiah, one-day, to Oct 2018", "idr_one_day", "pre_2018m11", True),
-    ("Rupiah, one-day, from Nov 2018", "idr_one_day", "post_2018m11", True),
-    ("Placebo: day before announcement", "idr_placebo_pre_window", "2006-2026", True),
-    ("US 2-year yield (bp), announcement day", "us2y_event_bp", "2006-2026", True),
+    ("Rupiah, fixing to fixing", "idr_one_day", "2006-2026", ("mp_s", "cbi_s")),
+    ("Rupiah, two fixings", "idr_two_day", "2006-2026", ("mp_s", "cbi_s")),
+    ("Rupiah, restricted sample", "idr_one_day", "restricted", ("mp_s", "cbi_s")),
+    ("Rupiah, to Oct 2018", "idr_one_day", "pre_2018m11", ("mp_s", "cbi_s")),
+    ("Rupiah, from Nov 2018", "idr_one_day", "post_2018m11", ("mp_s", "cbi_s")),
+    ("\\quad Difference, from Nov 2018 minus to Oct 2018", "idr_post_minus_pre", "2006-2026", ("post_mp", "post_cbi")),
+    ("Placebo: the two fixings before", "idr_placebo_pre_window", "2006-2026", ("mp_s", "cbi_s")),
+    ("US 2-year yield (bp), announcement day", "us2y_event_bp", "2006-2026", ("mp_s", "cbi_s")),
 ]
-for lab, spec, sample, has_cbi in spec_rows:
+for lab, spec, sample, (t1, t2) in spec_rows:
     a = EB[(EB.spec == spec) & (EB["sample"] == sample)].set_index("term")
-    mp_, cb_ = a.loc["mp_s"], a.loc["cbi_s"]
+    mp_, cb_ = a.loc[t1], a.loc[t2]
     lines.append(f"{lab} & {tex(mp_.coef, '{:+.2f}')} & ({mp_.se:.2f}) & {tex(cb_.coef, '{:+.2f}')} & "
                  f"({cb_.se:.2f}) & {int(mp_.n)} & {mp_.r2:.2f} \\\\")
 lines.append("\\midrule")
-lines.append(f"Panel, {len(by)} currencies, two-day window & {tex(pk.loc['mp_s','coef'], '{:+.2f}')} & "
-             f"({pk.loc['mp_s','se']:.2f}) & {tex(pk.loc['cbi_s','coef'], '{:+.2f}')} & ({pk.loc['cbi_s','se']:.2f}) & "
-             f"{NUM['PanelN']} & {pk.loc['mp_s','r2']:.2f} \\\\")
-lines.append(f"\\quad Rupiah $\\times$ shock & {tex(pk.loc['idr_mp','coef'], '{:+.2f}')} & ({pk.loc['idr_mp','se']:.2f}) & "
-             f"{tex(pk.loc['idr_cbi','coef'], '{:+.2f}')} & ({pk.loc['idr_cbi','se']:.2f}) & & \\\\")
+lines.append(f"\\multicolumn{{7}}{{l}}{{\\textit{{Same {NUM['EvNCommon']} announcements, 2006--2023; "
+             f"shocks per s.d.\\ on these dates}}}} \\\\")
+a = EB[EB.spec == "idr_jk_common"].set_index("term")
+lines.append(f"\\quad Jaroci\\'nski--Karadi & {tex(a.loc['mp_c'].coef, '{:+.2f}')} & ({a.loc['mp_c'].se:.2f}) & "
+             f"{tex(a.loc['cbi_c'].coef, '{:+.2f}')} & ({a.loc['cbi_c'].se:.2f}) & {int(a.loc['mp_c'].n)} & {a.loc['mp_c'].r2:.2f} \\\\")
+for lab, spec, term in [("Bauer--Swanson, orthogonalised", "idr_bs_common", "bs_mps_orth_c"),
+                        ("Bauer--Swanson, unadjusted", "idr_bs_mps_common", "bs_mps_c")]:
+    b_ = EB[EB.spec == spec].set_index("term").loc[term]
+    lines.append(f"\\quad {lab} & {tex(b_.coef, '{:+.2f}')} & ({b_.se:.2f}) & & & {int(b_.n)} & {b_.r2:.2f} \\\\")
+lines.append("\\midrule")
+for lab, P, n_ in [(f"Panel, {len(by)} ECB-sourced currencies, fixing to fixing", pk, NUM["PanelN"]),
+                   (f"Panel, {len(by2)} currencies, two calendar days", p2, NUM["PanelTwoN"])]:
+    lines.append(f"{lab} & {tex(P.loc['mp_s','coef'], '{:+.2f}')} & ({P.loc['mp_s','se']:.2f}) & "
+                 f"{tex(P.loc['cbi_s','coef'], '{:+.2f}')} & ({P.loc['cbi_s','se']:.2f}) & {n_} & {P.loc['mp_s','r2']:.2f} \\\\")
+    lines.append(f"\\quad Rupiah $\\times$ shock & {tex(P.loc['idr_mp','coef'], '{:+.2f}')} & ({P.loc['idr_mp','se']:.2f}) & "
+                 f"{tex(P.loc['idr_cbi','coef'], '{:+.2f}')} & ({P.loc['idr_cbi','se']:.2f}) & & \\\\")
 (TAB / "tab_event.tex").write_text("\n".join(lines) + "\n")
 
 # ---------------------------------------------------------------------------
@@ -234,13 +285,13 @@ num("ImpliedMonthlyImpact", ev("idr_one_day", "mp_s").coef * DA["shock_sd_bp"]["
 
 
 def arnum(prefix, var, h, fmt="{:.2f}"):
+    """Horizon-matched LP-IV point (same first stage as the AR set), AR and Wald 90%."""
     a = AR[(AR.variable == var) & (AR.h == h)].iloc[0]
-    r = row(LA, "lp_iv", "us2y_iv_jk_mp", var, h)
-    num(prefix, r["median"], fmt)
+    num(prefix, a.iv_point, fmt)
     num(prefix + "ArLo", a.ar90_lo, fmt)
     num(prefix + "ArHi", a.ar90_hi, fmt)
-    num(prefix + "DmLo", r["lo90"], fmt)
-    num(prefix + "DmHi", r["hi90"], fmt)
+    num(prefix + "DmLo", a.iv_point - 1.645 * a.iv_se, fmt)
+    num(prefix + "DmHi", a.iv_point + 1.645 * a.iv_se, fmt)
     if a.ar90_kind != "bounded":
         NUM[prefix + "ArKind"] = a.ar90_kind
 
@@ -273,7 +324,7 @@ VLAB = {"idr": "Rupiah per dollar (\\%)", "bi_rate": "BI rate (pp)", "reserves":
         "vix": "VIX (points)", "us2y": "US 2-year yield (pp)"}
 lines = []
 for v, d in [("idr", 2), ("bi_rate", 2), ("reserves", 2), ("cpi", 2), ("cds", 1), ("fxi_cum", 2)]:
-    pt = [tex(row(LA, "lp_iv", "us2y_iv_jk_mp", v, h)["median"], "{:+." + str(d) + "f}") for h in HS]
+    pt = [tex(AR[(AR.variable == v) & (AR.h == h)].iloc[0].iv_point, "{:+." + str(d) + "f}") for h in HS]
     ars = [fmt_ar(AR[(AR.variable == v) & (AR.h == h)].iloc[0], d) for h in HS]
     lines.append(f"{VLAB[v]} & " + " & ".join(pt) + " \\\\")
     lines.append(" & " + " & ".join(f"{{\\scriptsize {a}}}" for a in ars) + " \\\\[0.3em]")
@@ -306,9 +357,16 @@ num("LagsTwelveIdrEighteen", row(LA, "lags12", "mp", "idr", 18)["median"], "{:.2
 # ---------------------------------------------------------------------------
 # Block C: state dependence
 # ---------------------------------------------------------------------------
-num("CoverMedian", JC["reserve_cover_months"]["median"])
-num("CoverMin", JC["reserve_cover_months"]["min"])
-num("CoverMax", JC["reserve_cover_months"]["max"])
+RC = JC["reserve_cover_months"]
+num("CoverMedian", RC["median"])
+num("CoverMin", RC["min"])
+num("CoverMax", RC["max"])
+num("CoverPTwentyFive", RC["p25_regression_sample"], "{:.2f}")
+num("CoverPSeventyFive", RC["p75_regression_sample"], "{:.2f}")
+num("WeightPTwentyFive", RC["weight_at_p25"], "{:.2f}")
+num("WeightPSeventyFive", RC["weight_at_p75"], "{:.2f}")
+num("WeightGap", RC["weight_at_p25"] - RC["weight_at_p75"], "{:.2f}")
+num("WeightMin", RC["weight_min"], "{:.2f}"); num("WeightMax", RC["weight_max"], "{:.2f}")
 NUM["ThinMonths"] = str(JC["reserve_cover"]["months_state1_gt_half"])
 NUM["ForeignMonths"] = str(JC["foreign_era"]["months_state1_gt_half"])
 lpnum("ThinIdrZero", LC, "reserve_cover", "mp_thin_cover", "idr", 0)
@@ -326,6 +384,26 @@ def dnum(prefix, spec, var, h):
     num(prefix + "T", r["t"])
 
 
+def onum(prefix, spec, var, h):
+    """Reserve cover at observed p25 vs p75: difference, t, and the two level responses."""
+    r = DC[(DC.spec == spec) & (DC.variable == var) & (DC.h == h)].iloc[0]
+    num(prefix, r["diff_p25_p75"], "{:.2f}"); num(prefix + "Se", r["se_p25_p75"], "{:.2f}")
+    num(prefix + "T", r["t"])
+    num(prefix + "Low", r["resp_p25"], "{:.2f}"); num(prefix + "LowSe", r["se_p25"], "{:.2f}")
+    num(prefix + "High", r["resp_p75"], "{:.2f}"); num(prefix + "HighSe", r["se_p75"], "{:.2f}")
+
+
+for v, vn in [("idr", "Idr"), ("reserves", "Res"), ("bi_rate", "Bi")]:
+    for h, hn in [(0, "Zero"), (1, "One"), (3, "Three")]:
+        onum(f"Obs{vn}{hn}", "reserve_cover", v, h)
+        onum(f"ObsGfc{vn}{hn}", "reserve_cover_excl_gfc_covid", v, h)
+        onum(f"ObsAll{vn}{hn}", "reserve_cover_excl_all_episodes", v, h)
+        onum(f"ObsGfcOnly{vn}{hn}", "reserve_cover_excl_gfc", v, h)
+        onum(f"ObsCovid{vn}{hn}", "reserve_cover_excl_covid", v, h)
+NUM["NStateRegressors"] = str(3 + 2 * (len(cfg["lp"]["controls"]) * cfg["block_c"]["lags"] + 1 + 2 * cfg["block_c"]["lags"]) + 1)
+NUM["NStateObs"] = str(int(DC[(DC.spec == "reserve_cover") & (DC.h == 0)].iloc[0].n))
+
+
 dnum("DiffCoverIdrZero", "reserve_cover", "idr", 0)
 dnum("DiffCoverIdrOne", "reserve_cover", "idr", 1)
 dnum("DiffCoverResZero", "reserve_cover", "reserves", 0)
@@ -335,14 +413,17 @@ dnum("DiffForeignIdrZero", "foreign_era", "idr", 0)
 dnum("DiffForeignIdrSix", "foreign_era", "idr", 6)
 dnum("DiffForeignIdrTwentyFour", "foreign_era", "idr", 24)
 lines = []
-for spec, lab in [("reserve_cover", "Thin minus ample reserve cover"),
-                  ("foreign_era", "High foreign ownership minus other")]:
-    lines.append(f"\\multicolumn{{7}}{{l}}{{\\textit{{{lab}}}}} \\\\")
+for spec, lab, col in [
+        ("reserve_cover", f"Reserve cover at its 25th minus its 75th percentile ({NUM['CoverPTwentyFive']} vs {NUM['CoverPSeventyFive']} months)", "diff_p25_p75"),
+        ("reserve_cover_excl_gfc_covid", "\\quad same, without shock months in the GFC and COVID episodes", "diff_p25_p75"),
+        ("reserve_cover_excl_all_episodes", "\\quad same, without shock months in all four shaded episodes", "diff_p25_p75"),
+        ("foreign_era", "High foreign ownership minus other months", "diff")]:
+    lines.append(f"\\multicolumn{{5}}{{l}}{{\\textit{{{lab}}}}} \\\\")
     for v in ("idr", "bi_rate", "reserves"):
         cells = []
-        for h in (0, 1, 3, 6, 12, 24):
+        for h in (0, 1, 3, 6):
             r = DC[(DC.spec == spec) & (DC.variable == v) & (DC.h == h)].iloc[0]
-            c = f"{tex(r['diff'], '{:+.2f}')} ({tex(r['t'], '{:.1f}')})"
+            c = f"{tex(r[col], '{:+.2f}')} ({tex(r['t'], '{:.1f}')})"
             cells.append(f"\\textbf{{{c}}}" if abs(r["t"]) >= 1.645 else c)
         lines.append(f"\\quad {VLAB[v]} & " + " & ".join(cells) + " \\\\")
 (TAB / "tab_state.tex").write_text("\n".join(lines) + "\n")
@@ -414,12 +495,16 @@ num("DidP", JE["did_static"]["perm_p_one_sided"], "{:.2f}")
 lg = JE["robustness"]["log_vol"]
 num("LogGap", lg["mean_gap_post"], "{:.2f}"); num("LogPGap", lg["placebo_space"]["p_mean_gap_one_sided"], "{:.2f}")
 num("LogGapPct", 100 * (np.exp(lg["mean_gap_post"]) - 1), "{:.0f}")
+xn = JE["robustness"]["excl_launch_month"]
+num("ScGapExNov", xn["mean_gap_post"], "{:.2f}"); num("ScPGapExNov", xn["placebo_space"]["p_mean_gap_one_sided"], "{:.2f}")
+num("DidCoefExNov", xn["did_static"]["coef"], "{:.2f}"); num("DidPExNov", xn["did_static"]["perm_p_one_sided"], "{:.2f}")
 fr = JE["robustness"]["post_to_2020m02"]
 num("FirstGap", fr["mean_gap_post"], "{:.2f}"); num("FirstPGap", fr["placebo_space"]["p_mean_gap_one_sided"], "{:.2f}")
 num("VolNovEighteen", PE.loc["2018-11-01", "actual"]); num("VolNovEighteenSynth", PE.loc["2018-11-01", "synthetic"])
 lines = []
 for lab, d in [("Realised volatility, Nov 2018--Jan 2020 (baseline)", JE), ("Log realised volatility", lg),
-               ("Realised volatility, to Feb 2020 (first run)", fr)]:
+               ("Realised volatility, to Feb 2020 (first run)", fr),
+               ("Realised volatility, without Nov 2018", xn)]:
     lines.append(f"{lab} & {d['rmspe_pre']:.2f} & {tex(d['mean_gap_post'], '{:+.2f}')} & {d['ratio']:.2f} & "
                  f"{d['placebo_space']['p_ratio']:.2f} & {d['placebo_space']['p_mean_gap_one_sided']:.2f} \\\\")
 pt_ = JE["placebo_time"]
@@ -480,7 +565,7 @@ xx = np.linspace(x.min(), x.max(), 50)
 ax.plot(xx, np.polyval(b, xx), color=PAL[1], lw=1.4)
 ax.axhline(0, color=INK2, lw=0.6); ax.axvline(0, color=INK2, lw=0.6)
 ax.set_xlabel("JK policy shock at the FOMC announcement (bp)")
-ax.set_ylabel("Rupiah per dollar, overnight change (%)")
+ax.set_ylabel("Rupiah per dollar, fixing to fixing (%)")
 ax.set_title("(a) Rupiah, %s announcements 2006--2026" % DB["n_events"])
 ax = axs[1]
 o = by.sort_values("coef")
@@ -489,7 +574,7 @@ ax.barh(range(len(o)), o.coef, xerr=1.645 * o.se, color=cols, error_kw={"ecolor"
 ax.set_yticks(range(len(o))); ax.set_yticklabels(o.index)
 ax.axvline(0, color=INK2, lw=0.6)
 ax.set_xlabel("Change in currency per dollar (%) per 1 s.d. policy shock")
-ax.set_title("(b) Two-day window, 90% intervals")
+ax.set_title("(b) ECB-sourced currencies, 90% intervals")
 fig.tight_layout()
 save(fig, "fig2_event")
 
@@ -513,16 +598,16 @@ save(fig, "fig3_lp")
 # Figure 4: LP-IV with AR sets
 fig, axs = plt.subplots(1, 3, figsize=(6.8, 2.7))
 for ax, (v, vl) in zip(axs, [("idr", "Rupiah per dollar (%)"), ("bi_rate", "BI rate (pp)"), ("reserves", "Reserves (%)")]):
-    p = path(LA, "lp_iv", "us2y_iv_jk_mp", v)
     a = AR[AR.variable == v].sort_values("h")
-    hh = p.h.values
-    ax.fill_between(hh, p.lo90, p.hi90, color=PAL[0], alpha=0.15, lw=0, label="Delta-method 90%")
-    ax.plot(hh, p["median"], color=PAL[0], label="LP-IV")
+    hh = a.h.values
+    wlo, whi = a.iv_point - 1.645 * a.iv_se, a.iv_point + 1.645 * a.iv_se
+    ax.fill_between(hh, wlo, whi, color=PAL[0], alpha=0.15, lw=0, label="Delta-method 90%")
+    ax.plot(hh, a.iv_point, color=PAL[0], label="LP-IV")
     lo = np.where(a.ar90_kind == "bounded", a.ar90_lo, np.nan)
     hi = np.where(a.ar90_kind == "bounded", a.ar90_hi, np.nan)
     ax.plot(hh, lo, color=PAL[1], ls="--", lw=1.1, label="Anderson--Rubin 90%")
     ax.plot(hh, hi, color=PAL[1], ls="--", lw=1.1)
-    lim = np.nanmax(np.abs(np.r_[p.lo90, p.hi90, lo, hi])) * 1.08
+    lim = np.nanmax(np.abs(np.r_[wlo, whi, lo, hi])) * 1.08
     ax.set_ylim(-lim, lim)
     ax.axhline(0, color=INK2, lw=0.6); ax.set_xlim(0, H); ax.set_xticks([0, 6, 12, 18, 24])
     ax.set_title(vl); ax.set_xlabel("Months")
@@ -531,20 +616,41 @@ fig.legend(hdl, lab, frameon=False, loc="lower center", ncol=3, fontsize=7.5)
 fig.tight_layout(rect=(0, 0.08, 1, 1))
 save(fig, "fig4_lpiv")
 
-# Figure 5: state dependence
+# Figure 5: state dependence. Reserve cover: responses at the observed 25th and
+# 75th percentiles of cover (90% bands from the HAC covariance); foreign era: the
+# two regimes of the dummy.
+def obs_path(v, tag):
+    d = DC[(DC.spec == "reserve_cover") & (DC.variable == v)].sort_values("h")
+    m, s = d[f"resp_{tag}"], d[f"se_{tag}"]
+    return pd.DataFrame({"h": d.h, "median": m, "lo90": m - 1.645 * s, "hi90": m + 1.645 * s,
+                         "lo68": m - s, "hi68": m + s})
+
+
+STATE_H = 6
 fig, axs = plt.subplots(2, 2, figsize=(6.6, 4.2), sharex=True)
 for i, (spec, s0, s1, l0, l1) in enumerate([
-        ("reserve_cover", "mp_ample_cover", "mp_thin_cover", "Ample cover", "Thin cover"),
+        ("reserve_cover", "p75", "p25", f"Cover at p75 ({NUM['CoverPSeventyFive']} months)",
+         f"Cover at p25 ({NUM['CoverPTwentyFive']} months)"),
         ("foreign_era", "mp_other", "mp_high_foreign", "Other months", "High foreign ownership, 2010--Feb 2020")]):
     for j, (v, vl) in enumerate([("idr", "Rupiah per dollar (%)"), ("reserves", "Reserves (%)")]):
         ax = axs[i, j]
-        irf_panel(ax, path(LC, spec, s0, v), PAL[0], l0)
-        irf_panel(ax, path(LC, spec, s1, v), PAL[1], l1)
+        # horizons up to six months only: the saturated design is unstable beyond
+        hs = lambda d: d[d.h <= STATE_H]  # noqa: E731
+        if spec == "reserve_cover":
+            irf_panel(ax, hs(obs_path(v, s0)), PAL[0], l0)
+            irf_panel(ax, hs(obs_path(v, s1)), PAL[1], l1)
+        else:
+            irf_panel(ax, hs(path(LC, spec, s0, v)), PAL[0], l0)
+            irf_panel(ax, hs(path(LC, spec, s1, v)), PAL[1], l1)
+        ax.set_xlim(0, STATE_H); ax.set_xticks(range(STATE_H + 1))
         ax.set_title(f"({'abcd'[2 * i + j]}) {'Reserve cover' if i == 0 else 'Foreign ownership'}: {vl}")
         if i == 1:
             ax.set_xlabel("Months")
+        lo_, hi_ = ax.get_ylim()
+        ax.set_ylim(lo_, hi_ + 0.35 * (hi_ - lo_))      # headroom for the legend
         if j == 0:
-            ax.legend(frameon=False, loc="upper right", fontsize=7)
+            ax.legend(frameon=False, loc="upper left", ncol=2, fontsize=7, handlelength=1.5,
+                      columnspacing=1.0)
 fig.tight_layout()
 save(fig, "fig5_state")
 

@@ -16,6 +16,7 @@ data:
   bi_rate_daily: raw_bi_rate_daily.csv
   sample_start: "2006-01"               # first month whose lags are used
   sample_end: "2026-09"                 # last JK shock month
+  shock_history_start: "2004-01"        # shock lags are taken from the panel from here
   # Data corrections (agent refinement, knowledge-based):
   # BIS daily BI rate drops to 7.50% on 25-28 Nov 2014 and returns to 7.75%
   # on 1 Dec; BI raised the rate to 7.75% on 18 Nov 2014 and did not cut
@@ -75,9 +76,14 @@ block_a:                                 # Fed shocks
 
 block_b:                                 # daily FOMC event study
   start: "2006-01-01"
-  window_idr: [0, 1]                     # BIS daily rate on US date t -> next daily rate
-  window_robust: [-1, 1]                 # two-day window
-  window_peers: [-1, 1]                  # peers: recording times may differ, two-day window
+  # BIS daily USD rates for these currencies are ECB reference-rate crosses
+  # (TARGET calendar). Windows run from the last fixing at or before the
+  # release to the first fixing after it; placebo = the two fixings before.
+  fixing_time_frankfurt: "14:15"         # BIS docs: 13:15 GMT; ECB framework: ~14:10 CET
+  restricted_after_frankfurt: "14:30"    # restricted sample: release on the pre-fixing date, after 14:30
+  max_gap_days: 5                        # calendar days between consecutive fixings in a window
+  ecb_sourced: [IDR, INR, PHP, THB, MYR, KRW, BRL, MXN, ZAR, PLN, HUF, CZK, ILS]
+  window_peers: [-1, 1]                  # all donors (some national sources): two calendar days
   se: HC1
   panel_cluster: event
 
@@ -98,6 +104,11 @@ block_c:                                 # state dependence
       smoothing_months: 12               # trailing 12-month mean, lagged one month
       centre: median                     # 2006-2026 median (about 7.3 months)
       names: [ample_cover, thin_cover]   # state = 1 when cover is thin
+  crisis_exclusions:                     # sensitivity: drop shock months in these episodes
+    gfc_covid: [["2008-07", "2009-03"], ["2020-02", "2020-06"]]
+    all_episodes: [["2008-07", "2009-03"], ["2013-05", "2013-12"], ["2018-04", "2018-10"], ["2020-02", "2020-06"]]
+    gfc: [["2008-07", "2009-03"]]
+    covid: [["2020-02", "2020-06"]]
 
 block_d:                                 # BI rate shocks (policy-rule residual)
   dependent: d_bi_rate                   # month-end change, 2016-08 set to 0

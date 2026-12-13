@@ -138,6 +138,26 @@ def _nw_meat(scores: np.ndarray, L: int) -> np.ndarray:
     return S
 
 
+def shock_history(shocks: pd.DataFrame, index: pd.DatetimeIndex, current: list[str],
+                  lags: dict[str, int]) -> pd.DataFrame:
+    """Shock controls for an LP: current values of ``current`` and lags 1..L.
+
+    ``shocks`` is a monthly frame on a gap-free index that starts early
+    enough for every lag (the lags are taken from the full series, not from
+    the estimation sample). ``lags`` maps a column to its number of lags.
+    The result is aligned to ``index`` and is passed as ``extra_controls``,
+    which the lib uses at date t without further lagging.
+    """
+    cols = {c: shocks[c] for c in current}
+    for c, L in lags.items():
+        for j in range(1, L + 1):
+            cols[f"{c}_l{j}"] = shocks[c].shift(j)
+    out = pd.DataFrame(cols).reindex(index)
+    if out.isna().to_numpy().any():
+        raise ValueError("shock history has gaps on the estimation sample")
+    return out
+
+
 def anderson_rubin_sets(data: pd.DataFrame, instrument: np.ndarray, policy_var: str,
                         response_vars: list[str], horizon: int, lags: int,
                         levels=(0.68, 0.90), extra_controls: pd.DataFrame | None = None,
@@ -153,6 +173,13 @@ def anderson_rubin_sets(data: pd.DataFrame, instrument: np.ndarray, policy_var: 
     whole line. Effects are per unit of ``policy_var`` times ``scale``.
     Controls are those of lib.lp_iv_irf (lags of every column of data,
     plus extra_controls).
+
+    The first stage is re-estimated on each horizon's sample (the first
+    T - h usable months), so ``iv_point`` = scale * (reduced form) / (first
+    stage) is the point estimate that matches the set, with a delta-method
+    standard error ``iv_se``; ``first_stage_coef``, ``first_stage_se`` and
+    ``n_obs`` report that first stage by horizon. (lib.lp_iv_irf divides
+    every horizon's reduced form by one full-sample first stage instead.)
     """
     from scipy.stats import chi2
 
@@ -182,7 +209,12 @@ def anderson_rubin_sets(data: pd.DataFrame, instrument: np.ndarray, policy_var: 
             vxx = corr * (Q @ Sxx @ Q)[1, 1]
             vc = corr * (Q @ (Ssum - Syy - Sxx) @ Q)[1, 1]
             py, px = by[1], bx[1]
-            row = {"variable": v, "h": h, "iv_point": scale * py / px,
+            theta = py / px
+            # delta-method (Wald) variance of py/px; vc is twice Cov(py, px)
+            v_theta = (vyy - theta * vc + theta ** 2 * vxx) / px ** 2
+            row = {"variable": v, "h": h, "iv_point": scale * theta,
+                   "iv_se": abs(scale) * np.sqrt(max(v_theta, 0.0)),
+                   "first_stage_coef": px, "first_stage_se": np.sqrt(vxx),
                    "first_stage_t2": px ** 2 / vxx, "n_obs": n}
             for lev in levels:
                 c = chi2.ppf(lev, 1)

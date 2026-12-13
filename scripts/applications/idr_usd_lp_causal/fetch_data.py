@@ -286,6 +286,27 @@ def read_bauer_swanson_monthly() -> pd.DataFrame:
     return out
 
 
+def read_bauer_swanson_events() -> pd.DataFrame:
+    """Event-level Bauer-Swanson surprises (FOMC sheet), indexed by announcement date.
+
+    Columns: time_et (as printed, e.g. "2:00pm"), unscheduled, bs_mps, bs_mps_orth.
+    """
+    rows = read_xlsx_sheet(STAGING / "raw_bauer_swanson.xlsx", "FOMC (update 2023)")
+    head, body = rows[0], rows[1:]
+    need = ["Date", "Time", "Unscheduled", "MPS", "MPS_ORTH"]
+    if any(k not in head for k in need):
+        raise ValueError(f"Bauer-Swanson FOMC sheet layout changed: {head}")
+    df = pd.DataFrame([r + [""] * (len(head) - len(r)) for r in body], columns=head)
+    idx = pd.Timestamp("1899-12-30") + pd.to_timedelta(df["Date"].astype(float).astype(int), unit="D")
+    out = pd.DataFrame({
+        "time_et": df["Time"].values,
+        "unscheduled": df["Unscheduled"].astype(int).values,
+        "bs_mps": df["MPS"].replace({"": np.nan, "NA": np.nan, "NaN": np.nan}).astype(float).values,
+        "bs_mps_orth": df["MPS_ORTH"].replace({"": np.nan, "NA": np.nan, "NaN": np.nan}).astype(float).values,
+    }, index=pd.DatetimeIndex(idx, name="date"))
+    return out
+
+
 # --------------------------------------------------------------- build
 def build() -> None:
     cols = {a: read_monthly(a) for a in MONTHLY}

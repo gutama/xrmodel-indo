@@ -14,7 +14,9 @@
   7
  ],
  "status": "closed",
- "next_action": "none (closed); to resume (e.g. block F, McKay-Wolf counterfactual), start a new run from session_log/",
- "updated_at": "2026-12-11T09:00:00Z",
- "disposition": "save_as_application"
+ "next_action": "none (closed after revision v4); to resume, start a new run from session_log/",
+ "updated_at": "2026-12-13T07:38:28Z",
+ "disposition": "save_as_application",
+ "version": "v4",
+ "revision": "v4 after PR review (2026-12-11)"
 }
