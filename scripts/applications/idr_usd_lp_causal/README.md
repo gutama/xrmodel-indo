@@ -34,7 +34,8 @@ projection; log volatility and the first DNDF window (to 2020M2).
 
 - A one-s.d. Fed policy shock (4.9 bp at the event level) weakens the rupiah by
   0.29% between the fixings that bracket the announcement (s.e. 0.04, t = 6.7,
-  179 announcements), about 1.8% per 25 bp of the US 2-year yield. The same
+  179 announcements), or about 1.8% for a surprise that raises the US 2-year
+  yield by 25 bp. The same
   0.29 holds in the restricted sample (n = 165); the placebo is 0.04 (t = 1.2).
 - On the 143 announcements to December 2023 that both shock series cover:
   Jarocinski-Karadi 0.29 (0.05), Bauer-Swanson orthogonalised 0.20 (0.06),
