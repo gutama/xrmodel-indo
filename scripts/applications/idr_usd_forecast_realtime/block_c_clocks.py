@@ -46,6 +46,13 @@ def ols_nw(y, X, L):
     return b, np.sqrt(np.diag(V)), 1 - u.var() / y.var(), len(y)
 
 
+def subperiods():
+    # Preserve the registered pooled DNDF comparison alongside the split.
+    return {**C.cfg()["clocks"]["subperiods"],
+            "dndf_morning": ["2018-11-01", "2021-04-04"],
+            "dndf_extended": ["2021-04-05", "2026-03-31"]}
+
+
 def pairs() -> pd.DataFrame:
     """JISDOR dates with same-date ECB fixing and the following fixings."""
     cc = C.cfg()["clocks"]
@@ -77,7 +84,7 @@ def pairs() -> pd.DataFrame:
 def split_table(D: pd.DataFrame) -> pd.DataFrame:
     out = []
     groups = {"all": slice(None)}
-    groups.update({k: slice(*v) for k, v in C.cfg()["clocks"]["subperiods"].items()})
+    groups.update({k: slice(*v) for k, v in subperiods().items()})
     for y in range(D.index.year.min(), D.index.year.max() + 1):
         groups[str(y)] = slice(f"{y}-01-01", f"{y}-12-31")
     for g, sl in groups.items():
@@ -95,7 +102,7 @@ def split_table(D: pd.DataFrame) -> pd.DataFrame:
 def passthrough(D: pd.DataFrame) -> pd.DataFrame:
     out = []
     groups = {"all": slice(None)}
-    groups.update({k: slice(*v) for k, v in C.cfg()["clocks"]["subperiods"].items()})
+    groups.update({k: slice(*v) for k, v in subperiods().items()})
     for g, sl in groups.items():
         x = D.loc[sl].dropna(subset=["u", "jc5", "de"])
         if len(x) < 60:
@@ -164,7 +171,7 @@ def nowcast() -> tuple[pd.DataFrame, pd.DataFrame]:
     R = pd.DataFrame(rows).set_index("date")
     ev = []
     groups = {"all": slice(None)}
-    groups.update({k: slice(*v) for k, v in C.cfg()["clocks"]["subperiods"].items()})
+    groups.update({k: slice(*v) for k, v in subperiods().items()})
     groups.update({str(y): slice(f"{y}-01-01", f"{y}-12-31") for y in range(2015, 2027)})
     for g, sl in groups.items():
         x = R.loc[sl]
@@ -185,7 +192,7 @@ def fomc() -> tuple[pd.DataFrame, pd.DataFrame]:
     fc = C.cfg()["clocks"]["fomc"]
     j = np.log(C.load_jisdor())
     e = np.log(C.load_ecb()["IDR"])
-    jt = C.jisdor_times(j.index, fc["jisdor_fixing_time"], fc["jisdor_fixing_time_from_2026_04_01"])
+    jt = C.jisdor_fixings(j.index)
     et = C.at_local(e.index, fc["ecb_fixing_time"], "Europe/Berlin")
     ev = C.load_fomc()
     ev = ev[(ev["utc"] > jt[0]) & (ev["utc"] < jt[-1])]
@@ -197,7 +204,15 @@ def fomc() -> tuple[pd.DataFrame, pd.DataFrame]:
             continue
         row = dict(datetime_et=r["datetime_et"], mp=100 * r["jk_mp_median"], cbi=100 * r["jk_cbi_median"],
                    gap_j=(j.index[kj + 1] - j.index[kj]).days, gap_e=(e.index[ke + 1] - e.index[ke]).days)
-        for k in fc["catch_up_fixings"] + [0]:
+        # Require the same baseline trading date. At each horizon require
+        # every intervening pair to be same-date, in Jakarta-first order.
+        matched = j.index[kj] == e.index[ke]
+        row.update(prev_j=jt[kj], prev_e=et[ke])
+        for k in [0] + fc["catch_up_fixings"]:
+            ij, ie = kj + 1 + k, ke + 1 + k
+            matched = matched and j.index[ij] == e.index[ie] and jt[ij] < et[ie]
+            row[f"matched{k}"] = bool(matched)
+            row[f"jt{k}"], row[f"et{k}"] = jt[ij], et[ie]
             row[f"dj{k}"] = j.iat[kj + 1 + k] - j.iat[kj]
             row[f"de{k}"] = e.iat[ke + 1 + k] - e.iat[ke]
         rows.append(row)
@@ -207,11 +222,15 @@ def fomc() -> tuple[pd.DataFrame, pd.DataFrame]:
     E["mp_s"], E["cbi_s"] = E["mp"] / sd["mp"], E["cbi"] / sd["cbi"]
     out = []
     for k in [0] + fc["catch_up_fixings"]:
-        for name, y in (("jisdor", 100 * E[f"dj{k}"]), ("ecb", 100 * E[f"de{k}"]),
-                        ("jisdor_minus_ecb", 100 * (E[f"dj{k}"] - E[f"de{k}"]))):
-            b, se, r2, n = ols_nw(y, E[["mp_s", "cbi_s"]], 0)
-            out.append(dict(series=name, fixings_after=k, b_mp=b[1], se_mp=se[1], b_cbi=b[2], se_cbi=se[2],
-                            r2=r2, n=n))
+        for sample, g in (("all", E), ("matched", E[E[f"matched{k}"]])):
+            # Same full-event shock units for both samples, including paired contrast.
+            if len(g) <= 3 or np.linalg.matrix_rank(np.c_[np.ones(len(g)), g[["mp_s", "cbi_s"]]]) < 3:
+                raise ValueError(f"insufficient {sample} FOMC sample at k={k}")
+            for name, y in (("jisdor", 100 * g[f"dj{k}"]), ("ecb", 100 * g[f"de{k}"]),
+                            ("jisdor_minus_ecb", 100 * (g[f"dj{k}"] - g[f"de{k}"]))):
+                b, se, r2, n = ols_nw(y, g[["mp_s", "cbi_s"]], 0)
+                out.append(dict(sample=sample, series=name, fixings_after=k, b_mp=b[1], se_mp=se[1],
+                                b_cbi=b[2], se_cbi=se[2], r2=r2, n=n))
     res = pd.DataFrame(out)
     res.attrs["sd_bp"] = sd.to_dict()
     return E, res
@@ -228,7 +247,8 @@ def run() -> dict:
     R.to_csv(C.OUT / "c_nowcast_rows.csv")
     nev.to_csv(C.OUT / "c_nowcast_eval.csv", index=False)
     E.to_csv(C.OUT / "c_fomc_events.csv", index=False)
-    fres.to_csv(C.OUT / "c_fomc.csv", index=False)
+    fres[fres["sample"] == "all"].to_csv(C.OUT / "c_fomc.csv", index=False)
+    fres[fres["sample"] == "matched"].to_csv(C.OUT / "c_fomc_matched.csv", index=False)
     diag = {"n_pairs": int(len(D)), "pairs_first": str(D.index.min().date()), "pairs_last": str(D.index.max().date()),
             "n_nowcast": int(len(R)), "n_fomc": int(len(E)), "fomc_sd_bp": {k: round(v, 3) for k, v in fres.attrs["sd_bp"].items()},
             "fomc_first": str(E["datetime_et"].min()), "fomc_last": str(E["datetime_et"].max()),

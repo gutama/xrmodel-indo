@@ -4,8 +4,8 @@ Run the blocks of the real-time USD/IDR forecasting study.
     .venv/bin/python -I scripts/applications/idr_usd_forecast_realtime/replicate.py [--only A,B,...] [--register]
 
 Needs the staged data from fetch_data.py (data/staging/idr/fc/). Results go to
-outputs/ (gitignored): forecasts, tidy evaluation tables and JSON diagnostics per
-block, plus outputs/replicate_log.json with script hashes and timings.
+outputs/recursive/ (gitignored): forecasts, tidy evaluation tables and JSON diagnostics per
+block, plus replicate_log.json with script hashes and timings.
 
 Block E (registered forecasts) writes a new file to register/ and is run only
 with --register, so that a rerun never overwrites an earlier registration.
@@ -37,10 +37,15 @@ def main() -> int:
     only = None
     if "--only" in sys.argv:
         only = sys.argv[sys.argv.index("--only") + 1].upper().split(",")
-    C.OUT.mkdir(exist_ok=True)
+    C.OUT.mkdir(parents=True, exist_ok=True)
+    if not only or set(only).intersection({"A", "C"}):
+        (C.OUT / "robustness.tex").unlink(missing_ok=True)
     log = {"run_id": C.cfg()["run"]["id"], "started": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "config_sha256": hashlib.sha256((HERE / "config.yaml").read_bytes()).hexdigest(),
            "common_sha256": hashlib.sha256((HERE / "common.py").read_bytes()).hexdigest(), "blocks": {}}
+    log["source_hashes"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                            for p in (HERE / "fed_shocks.py", C.staging() / "raw_fomc_surprises_jk.csv")
+                            if p.exists()}
     todo = dict(BLOCKS)
     if "--register" in sys.argv:
         todo["E"] = ("block_e_register", "Registered forecasts")
@@ -55,6 +60,9 @@ def main() -> int:
                               "sha256": hashlib.sha256((HERE / f"{mod_name}.py").read_bytes()).hexdigest(),
                               "seconds": round(time.time() - t0, 1)}
         print(f"    done in {log['blocks'][key]['seconds']} s", flush=True)
+    if {"A", "C"} <= log["blocks"].keys():
+        import robustness
+        robustness.render()
     log["finished"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     (C.OUT / "replicate_log.json").write_text(json.dumps(log, indent=1))
     return 0

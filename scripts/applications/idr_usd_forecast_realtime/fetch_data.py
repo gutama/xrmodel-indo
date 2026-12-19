@@ -123,6 +123,7 @@ def download_all(refresh: bool) -> None:
         _save(name, BIS.format(flow=flow, key=key, start=start), refresh)
     for alias, code in {**FRED_DAILY, **FRED_MONTHLY}.items():
         _save(f"raw_fred_{alias}.csv", FRED.format(code=code), refresh)
+    _save("raw_fomc_surprises_jk.csv", JK.format(file="source_data/fomc_surprises_jk.csv"), refresh)
     _save("raw_shocks_fed_jk_t.csv", JK.format(file="shocks_fed_jk_t.csv"), refresh)
 
 
@@ -268,6 +269,7 @@ def build() -> None:
     mon.to_csv(STAGING / "monthly.csv")
     checks["monthly_last"] = {c: str(mon[c].dropna().index.max().date()) for c in mon}
 
+    # Prediction uses raw event inputs. Ex-post shock estimates are for Block C only.
     ev = pd.read_csv(STAGING / "raw_shocks_fed_jk_t.csv")
     ev["datetime_et"] = pd.to_datetime(ev["start"])
     ev = ev.drop(columns="start").set_index("datetime_et")

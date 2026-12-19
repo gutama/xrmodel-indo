@@ -1,13 +1,52 @@
 # What predicts the rupiah? Real-time tests against the random walk
 
-Real-time, pre-registered tests of whether the mechanisms in structural
+A pre-registered historical comparison and separate timing checks of whether the mechanisms in structural
 managed-float models (carry, a purchasing-power anchor, the policy reaction,
 global factors, Fed shocks) forecast USD/IDR better than a random walk, on two
 daily clocks: the ECB fixing (14:15 Frankfurt, BIS daily series) and Bank
 Indonesia's JISDOR. Mode C research design; third study after
 `../idr_usd_determinants_bvar/` and `../idr_usd_lp_causal/`.
 
-## Design
+## Timing corrections (19 December 2026)
+
+The main tables and 13 December registration preserve the original run at
+`1f7872d`. The Fed data in that run use a full-sample transformation. Treat the
+numbers below as historical estimates. The adjusted winner test, split DNDF
+results and chronology-matched estimates await the original staged data.
+Appendix C describes the corrections and reports a separate Fed input audit.
+
+The default run writes to `outputs/recursive/`. The original config and log
+are immutable records of the original design. These post hoc changes apply
+in code on top of that design.
+
+- A computes Fed predictors from the [raw event surprises](https://github.com/marekjarocinski/jkshocks_update_fed)
+  from 1990, using an expanding uncentred PC and median rotation. After 29
+  initial observations each new estimate is frozen. The availability proxy
+  waits 24 hours and 25 minutes, allowing for the upstream thin-trading extension.
+  The source series are single-vintage. A missing later meeting supplies no
+  measured innovation. The released shock series remains in the event study.
+  The check rebuilds the panel and filter at four truncated origins per clock.
+  `a_eval.csv` recomputes Holm adjustment. `a_no_fed.csv` substitutes the
+  seven-member combination for the eight-member model in a separate 12-model
+  challenger family. Fallback flags are now horizon-specific.
+- The forecast origin is 10:15 WIB before 5 April 2021, then 16:30 until
+  31 March 2026 and 15:30 thereafter. The assigned window ends are 09:45,
+  16:00 and 15:00. The middle period uses the later bound during pandemic
+  adjustments. See [BI's 2021 announcement](https://www.bi.go.id/id/publikasi/ruang-media/news-release/Pages/sp_233021.aspx)
+  and [PADG 7/2026](https://www.bi.go.id/id/fungsi-utama/moneter/informasi-kurs/Documents/FAQ_JISDOR_Bahasa.pdf).
+- C retains the pooled DNDF period and adds `dndf_morning` and `dndf_extended`
+  for variance shares, pass-through, reversal and nowcasts. The 08:30 exercise
+  uses lagged data only. `c_fomc_events.csv` records the actual alignment under
+  the assigned fixing times. `c_fomc_matched.csv` requires equal baseline dates
+  and Jakarta first on each same-date pair through the specified horizon.
+- Each new registration uses a unique UTC timestamp and exclusive file creation.
+  All 13 models get the RW-selected band method with their own point and residual
+  history. Scoring verifies the accompanying JSON digest. This catches accidental
+  file changes, while the committed version provides the historical reference.
+  Promotion evaluation keeps the earliest registered row per origin, excludes
+  missing legacy bands and reports eligibility without changing the official model.
+
+## Original design
 
 `config.yaml` fixes everything before scoring. The configuration file and the
 point-forecast code were hashed before the first evaluation run (hashes in
@@ -21,7 +60,7 @@ point-forecast code were hashed before the first evaluation run (hashes in
 | D | `block_d_bvar.py` | Monthly 7-variable Minnesota BVAR (lambda 0.2, 6 lags, from 2005M7), expanding, 203 origins from 2010M1, ragged edge filled by a conditional forecast on the month's market data; against the monthly random walk at 1-24 months |
 | E | `block_e_register.py` | Registered forecasts from the last fixing on each clock: random-walk point, lowest-CRPS bands, challengers as shadow forecasts, SHA-256, promotion rule; `--score` scores a register against newly staged data |
 
-## Key findings
+## Original findings (before timing corrections)
 
 - No challenger beats the random walk under the headline rule on either clock
   (ECB: 4,848 origins from 2008; JISDOR: 2,779 from 2015). Best one-year relative
@@ -38,7 +77,7 @@ point-forecast code were hashed before the first evaluation run (hashes in
   The 08:30 WIB nowcast cuts the next-fixing MAE by 25% (relative MAE 0.62-0.86
   in every year 2015-2026).
 - FOMC: a 1 s.d. policy shock moves the first JISDOR fixing 0.20% and the first
-  ECB fixing 0.34%; the clocks agree one fixing later.
+  ECB fixing 0.34%; the estimated difference shrinks one fixing later. Event order varies.
 - The monthly BVAR is 1.02-1.14 times the random walk's error (no rejection);
   ignoring the ragged edge raises the one-month ratio to 1.61. Post hoc: the
   end-of-month fixing beats the monthly average as a random-walk forecast
@@ -79,15 +118,40 @@ from user-supplied files: Bank Indonesia's JISDOR export (2013-2023) and the
 ```
 
 `replicate.py` runs blocks A-D (about 2.5 minutes; `--only C,D` runs a subset)
-and writes `outputs/` (gitignored) with `replicate_log.json` of file hashes.
+and writes `outputs/recursive/` (gitignored) with `replicate_log.json` of file hashes.
 Block E writes a new register file and runs only with `--register`.
+
+After an earlier checkout, rerun `fetch_data.py` without `--refresh` to add the
+raw Fed surprises while preserving existing inputs. With the original staged
+inputs, run the following from the application directory. The A+C command
+generates the supplemental tables and leaves the historical tables untouched.
+
+```bash
+python -I test_forecast.py
+python -I replicate.py --only A,C
+(cd paper && latexmk -pdf -g paper.tex)
+```
+
+The independent input check takes two files from the upstream Fed repository.
+
+```bash
+python -I fed_shocks.py source_data/fomc_surprises_jk.csv shocks_fed_jk_t.csv
+```
+
+For prospective use, refresh the staged inputs including the JISDOR source,
+run A and B together with E, then score as new outcomes arrive.
+
+```bash
+python -I replicate.py --only A,B,E --register
+python -I block_e_register.py --score register/register_2026-12-13.csv
+python -I block_e_register.py --promotion register/register_*.csv
+```
 
 ## Working paper
 
-`paper/` holds *What Predicts the Rupiah? Real-Time Tests of Structural
+`paper/` holds *What Predicts the Rupiah? Testing Structural
 Mechanisms against the Random Walk* (December 2026) (`paper/paper.pdf`).
-`paper/make_figures.py` reads `outputs/` and `register/` and writes every
-figure, table and in-text number (`paper/numbers.tex`).
+`paper/make_figures.py` reads the historical `outputs/` from commit `1f7872d` and the verified 13 December register. It regenerates the original figures, tables and numbers (`paper/numbers.tex`).
 
 ```bash
 .venv/bin/python -I scripts/applications/idr_usd_forecast_realtime/paper/make_figures.py

@@ -22,9 +22,11 @@ import numpy as np
 import pandas as pd
 import yaml
 
+import fed_shocks
+
 HERE = Path(__file__).resolve().parent
 PROJECT_ROOT = HERE.parent.parent.parent
-OUT = HERE / "outputs"
+OUT = HERE / "outputs" / "recursive"
 
 
 @lru_cache(maxsize=1)
@@ -76,11 +78,22 @@ def jisdor_times(dates, before: str, after: str, switch="2026-04-01") -> pd.Date
     return a.where(dates < pd.Timestamp(switch), b)
 
 
+def jisdor_fixings(dates):
+    """Window ends, using the later bound during temporary shortened hours."""
+    fc = cfg()["clocks"]["fomc"]
+    normal = jisdor_times(dates, fc["jisdor_fixing_time"], fc["jisdor_fixing_time_from_2026_04_01"])
+    return normal.where(pd.DatetimeIndex(dates) >= pd.Timestamp("2021-04-05"),
+                        at_local(dates, "09:45", "Asia/Jakarta"))
+
+
 def origin_times(clock: str, dates) -> pd.DatetimeIndex:
     c = cfg()["data"]["clocks"][clock]
     if clock == "ecb":
         return at_local(dates, c["origin_time"], c["tz"])
-    return jisdor_times(dates, c["origin_time"], c["origin_time_from_2026_04_01"])
+    afternoon = jisdor_times(dates, c["origin_time"], c["origin_time_from_2026_04_01"])
+    # Keep the registered 15-minute buffer after scheduled publication.
+    return afternoon.where(pd.DatetimeIndex(dates) >= pd.Timestamp("2021-04-05"),
+                           at_local(dates, "10:15", "Asia/Jakarta"))
 
 
 def asof(values: pd.Series, avail_utc: pd.DatetimeIndex, origins_utc: pd.DatetimeIndex) -> np.ndarray:
@@ -99,10 +112,12 @@ def target_series(clock: str) -> pd.Series:
     return np.log(load_jisdor()).rename("s")
 
 
-def build_panel(clock: str) -> pd.DataFrame:
+def build_panel(clock: str, through=None) -> pd.DataFrame:
     """One row per fixing on the clock; every column is known at that origin."""
     a = cfg()["data"]["availability"]
     s = target_series(clock)
+    if through is not None:
+        s = s.loc[:through]
     dates = s.index
     o = origin_times(clock, dates)
     P = pd.DataFrame(index=dates)
@@ -142,7 +157,8 @@ def build_panel(clock: str) -> pd.DataFrame:
     nb = cfg()["models"]["policy_reg"]["bi_change_days"]
     P["bi_chg"] = P["bi"] - P["bi"].shift(nb)
     # Fed shocks announced since the origin w days earlier (bp)
-    ev = load_fomc()
+    raw = fed_shocks.read_events(staging() / "raw_fomc_surprises_jk.csv")
+    ev = fed_shocks.recursive(raw, o[-1])
     w = cfg()["models"]["fed_reg"]["shock_window_days"]
     cum = {}
     for name, col in (("mp", "jk_mp_median"), ("cbi", "jk_cbi_median")):
@@ -302,7 +318,7 @@ def point_forecasts(D: Data, t: int, ll: LocalLevel) -> dict:
     for name in ("carry_reg", "ppp_reg", "global_ridge", "policy_reg", "fed_reg"):
         exp = name == "fed_reg"
         res = {h: direct(D, name, t, h, expanding=exp) for h in H}
-        fb[name] = any(v is None for v in res.values())
+        fb[name] = {h: v is None for h, v in res.items()}
         out[name] = {h: (0.0 if v is None else v) for h, v in res.items()}
     mem = m["combination"]["members"]
     out["combination"] = {h: float(np.mean([out[k][h] for k in mem])) for h in H}

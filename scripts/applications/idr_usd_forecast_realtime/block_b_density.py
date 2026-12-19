@@ -100,7 +100,7 @@ class Garch:
         return float(np.sum(vbar + per ** k * (s2next - vbar)))
 
 
-def quantile_rows(clock: str, F: pd.DataFrame, keep=()) -> pd.DataFrame:
+def quantile_rows(clock: str, F: pd.DataFrame, keep=(), *, register_only=False) -> pd.DataFrame:
     """Score every (model, h, origin, method); quantile vectors of origins in
     `keep` are returned in out.attrs['kept'] (used by block E)."""
     dcfg = C.cfg()["density"]
@@ -119,7 +119,10 @@ def quantile_rows(clock: str, F: pd.DataFrame, keep=()) -> pd.DataFrame:
     for t in range(t0, len(s)):
         garch_s2[t], garch_p[t] = g.update(100 * r, t)
     rows, kept = [], {}
-    for model in dcfg["models"]:
+    # For registration use each challenger's own past residuals under
+    # the winning RW method. Only the final quantiles need to be constructed.
+    models = F["model"].unique() if register_only else dcfg["models"]
+    for model in models:
         Fm = F[F["model"] == model]
         for h in C.H:
             Fh = Fm[Fm["h"] == h].sort_values("t")
@@ -128,7 +131,7 @@ def quantile_rows(clock: str, F: pd.DataFrame, keep=()) -> pd.DataFrame:
             z_real = (act - f) / scale                      # realised standardised errors
             realised_at = ts + h                            # origin index when known
             for i, t in enumerate(ts):
-                if not np.isfinite(scale[i]):
+                if (register_only and t not in keep) or not np.isfinite(scale[i]):
                     continue
                 known = np.flatnonzero(realised_at[:i] <= t)   # errors realised by origin t
                 zk = z_real[known]
@@ -196,9 +199,13 @@ def evaluate(S: pd.DataFrame, clock: str):
             b = np.linalg.lstsq(X1, x, rcond=None)[0]
             u = x - X1 @ b
             s2 = u.var()
-            ll1 = -0.5 * len(x) * (math.log(2 * math.pi * s2) + 1)
-            ll0 = -0.5 * np.sum(math.log(2 * math.pi) + x ** 2)
-            lr = 2 * (ll1 - ll0)
+            # A clipped PIT can be constant. In this case the unrestricted
+            # Gaussian likelihood has no finite maximum.
+            lr = np.nan
+            if s2 > 0 and np.ptp(xl) > 0 and len(x) > 2:
+                ll1 = -0.5 * len(x) * (math.log(2 * math.pi * s2) + 1)
+                ll0 = -0.5 * np.sum(math.log(2 * math.pi) + x ** 2)
+                lr = 2 * (ll1 - ll0)
             res.append(dict(clock=clock, model=model, h=h, method=mth, n=len(g),
                             cov80=g["in80"].mean(), cov95=g["in95"].mean(), width95=g["width95"].mean(),
                             crps=g["crps"].mean(), rel_crps=g["crps"].mean() / base.mean(),

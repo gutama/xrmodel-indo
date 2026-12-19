@@ -29,7 +29,9 @@ APP = HERE.parent
 sys.path.insert(0, str(APP))
 import common as C  # noqa: E402
 from block_c_clocks import pairs  # noqa: E402
+from block_e_register import read_verified  # noqa: E402
 
+# Reproduce the archived tables only. Corrected runs have a separate report.
 OUT = APP / "outputs"
 FIG = HERE / "figures"
 TAB = HERE / "tables"
@@ -116,8 +118,8 @@ DC = jload("c_diag.json")
 D = pd.read_csv(OUT / "d_eval.csv")
 DS = pd.read_csv(OUT / "d_eval_split.csv")
 DD = jload("d_diag.json")
-REGF = sorted((APP / "register").glob("register_*.csv"))[-1]
-R = pd.read_csv(REGF)
+REGF = APP / "register" / "register_2026-12-13.csv"
+R = read_verified(REGF)
 RJ = json.loads(REGF.with_suffix(".json").read_text())
 
 

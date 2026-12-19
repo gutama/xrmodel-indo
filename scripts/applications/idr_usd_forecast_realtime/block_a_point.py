@@ -39,7 +39,9 @@ def forecast_table(clock: str) -> pd.DataFrame:
         for h in C.H:
             act = D.s[t + h] - D.s[t] if t + h < D.n else np.nan
             for m in MODELS:
-                rows.append((t, D.dates[t], h, m, fc[m][h], act, bool(fb.get(m, False))))
+                flag = fb.get(m, False)
+                rows.append((t, D.dates[t], h, m, fc[m][h], act,
+                             flag[h] if isinstance(flag, dict) else flag))
     F = pd.DataFrame(rows, columns=["t", "date", "h", "model", "f", "actual", "fallback"])
     F["stress"] = P["stress"].to_numpy()[F["t"]]
     F["trend"] = P["trend"].to_numpy()[F["t"]]
@@ -52,9 +54,19 @@ def lookahead_check(clock: str, origins=(0.3, 0.5, 0.7, 0.9)) -> dict:
     out = {}
     for q in origins:
         t = int(q * len(P))
-        full = C.point_forecasts(C.Data(P), t, C.LocalLevel())[0]
-        cut = C.point_forecasts(C.Data(P.iloc[:t + 1]), t, C.LocalLevel())[0]
+        # Refit the Fed transformation from the raw prefix. Truncating an
+        # already-transformed panel cannot detect a full-sample rotation.
+        prefix = C.build_panel(clock, through=P.index[t])
+        pd.testing.assert_frame_equal(prefix, P.iloc[:t + 1], check_freq=False)
+        def at_origin(panel):
+            data, ll = C.Data(panel), C.LocalLevel()
+            for j in range(START_INDEX, t, ll.m["reestimate_every"]):
+                ll(data, j)
+            return C.point_forecasts(data, t, ll)[0]
+        full, cut = at_origin(P), at_origin(prefix)
         dmax = max(abs(full[m][h] - cut[m][h]) for m in MODELS for h in C.H)
+        if not np.isfinite(dmax) or dmax > 1e-12:
+            raise AssertionError(f"forecast changed at {P.index[t]}: {dmax}")
         out[str(P.index[t].date())] = dmax
     return out
 
@@ -115,15 +127,37 @@ def score(F: pd.DataFrame, clock: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.D
     return pd.DataFrame(res), pd.DataFrame(split), pd.DataFrame(mcs_rows)
 
 
+def no_fed_sensitivity(F, results, clock):
+    """Replace only the combination in a separate 12-challenger family."""
+    members = [m for m in C.cfg()["models"]["combination"]["members"] if m != "fed_reg"]
+    first = pd.Timestamp(C.cfg()["evaluation"]["first_origin"][clock])
+    sample = F.loc[(F.date >= first) & F.actual.notna()]
+    rows = []
+    for h, group in sample.groupby("h"):
+        forecasts = group.pivot(index="t", columns="model", values="f")
+        y = group[group.model == "rw"].set_index("t").actual.loc[forecasts.index]
+        errors = (y - forecasts[members].mean(axis=1, skipna=False)).abs()
+        if errors.isna().any():
+            raise ValueError("incomplete no-Fed comparison")
+        dm = C.dm_test(errors, y.abs(), h)
+        family = results[(results.h == h) & (results.model != "rw")].set_index("model").dm_p_one.to_dict()
+        family["combination"] = dm["p_one"]
+        rows.append(dict(clock=clock, h=h, model="combination_no_fed", n=len(y),
+                         rel_mae=errors.mean() / y.abs().mean(), dm_p_one=dm["p_one"],
+                         dm_p_one_holm=C.holm(family)["combination"]))
+    return pd.DataFrame(rows)
+
+
 def run(clocks=("ecb", "jisdor")) -> dict:
-    C.OUT.mkdir(exist_ok=True)
+    C.OUT.mkdir(parents=True, exist_ok=True)
     diag = {}
-    allres, allsplit, allmcs = [], [], []
+    allres, allsplit, allmcs, sensitivity = [], [], [], []
     for clock in clocks:
         t0 = time.time()
         F = forecast_table(clock)
         F.to_csv(C.OUT / f"a_forecasts_{clock}.csv.gz", index=False)
         r, s, m = score(F, clock)
+        sensitivity.append(no_fed_sensitivity(F, r, clock))
         allres.append(r); allsplit.append(s); allmcs.append(m)
         first = pd.Timestamp(C.cfg()["evaluation"]["first_origin"][clock])
         diag[clock] = {"n_origins_scored_h1": int(r.query("h == 1 and model == 'rw'")["n"].iloc[0]),
@@ -132,6 +166,7 @@ def run(clocks=("ecb", "jisdor")) -> dict:
                        "lookahead_max_abs_diff": lookahead_check(clock),
                        "seconds": round(time.time() - t0, 1)}
         print(f"  {clock}: {len(F):,d} forecast rows in {diag[clock]['seconds']} s")
+    pd.concat(sensitivity).to_csv(C.OUT / "a_no_fed.csv", index=False)
     pd.concat(allres).to_csv(C.OUT / "a_eval.csv", index=False)
     pd.concat(allsplit).to_csv(C.OUT / "a_eval_split.csv", index=False)
     pd.concat(allmcs).to_csv(C.OUT / "a_mcs.csv", index=False)
