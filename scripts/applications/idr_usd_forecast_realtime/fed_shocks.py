@@ -28,7 +28,7 @@ def read_events(path: Path) -> pd.DataFrame:
 def decompose(events: pd.DataFrame) -> np.ndarray:
     """Uncentred, standardized PC1 scaled to ED4, then the median rotation."""
     rates = events[RATES]
-    x = rates.fillna(0).to_numpy(float)
+    x = rates.fillna(0).to_numpy(float, copy=True)
     sd = x.std(axis=0, ddof=1)
     if not (sd > 0).all():
         raise ValueError("insufficient variation in interest-rate surprises")
