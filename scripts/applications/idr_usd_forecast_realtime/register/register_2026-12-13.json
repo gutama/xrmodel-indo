@@ -1,0 +1,124 @@
+{
+ "created_utc": "2026-12-13T08:20:45Z",
+ "file": "register_2026-12-13.csv",
+ "sha256": "a665a55f2980f39041393fdb8db83ba03183e46838a773fe70dcad7ca37b6f8d",
+ "information_set": {
+  "ecb": "2026-12-08",
+  "jisdor": "2026-11-27"
+ },
+ "targets": "h-th fixing after the origin on the clock's own calendar (ECB reference rate cross via BIS; JISDOR)",
+ "official_point": "random walk (no challenger passed the headline rule)",
+ "band_rule": "lowest mean CRPS over the evaluation sample at that horizon",
+ "band_choice": [
+  {
+   "clock": "ecb",
+   "h": 1,
+   "method": "emp_long",
+   "crps": 0.2459199047390829,
+   "cov80": 0.7891914191419142,
+   "cov95": 0.9502887788778878,
+   "n": 4848
+  },
+  {
+   "clock": "ecb",
+   "h": 5,
+   "method": "emp_long",
+   "crps": 0.5361203258765056,
+   "cov80": 0.8040875309661437,
+   "cov95": 0.954376548307184,
+   "n": 4844
+  },
+  {
+   "clock": "ecb",
+   "h": 20,
+   "method": "gauss_ewma",
+   "crps": 1.220456355390488,
+   "cov80": 0.7933319527852557,
+   "cov95": 0.9018430316835784,
+   "n": 4829
+  },
+  {
+   "clock": "ecb",
+   "h": 60,
+   "method": "drift_unc",
+   "crps": 2.2341253419001976,
+   "cov80": 0.8463144706619335,
+   "cov95": 0.9350595113802465,
+   "n": 4789
+  },
+  {
+   "clock": "ecb",
+   "h": 120,
+   "method": "drift_unc",
+   "crps": 3.364698093361181,
+   "cov80": 0.8585324592937196,
+   "cov95": 0.9291604990484246,
+   "n": 4729
+  },
+  {
+   "clock": "ecb",
+   "h": 250,
+   "method": "drift_unc",
+   "crps": 4.797029427891927,
+   "cov80": 0.8784518373559469,
+   "cov95": 0.9808654055229398,
+   "n": 4599
+  },
+  {
+   "clock": "jisdor",
+   "h": 1,
+   "method": "garch_t",
+   "crps": 0.1998606798739723,
+   "cov80": 0.7974091399784095,
+   "cov95": 0.94818279956819,
+   "n": 2779
+  },
+  {
+   "clock": "jisdor",
+   "h": 5,
+   "method": "gauss_ewma",
+   "crps": 0.4941704196643092,
+   "cov80": 0.7848648648648648,
+   "cov95": 0.9073873873873872,
+   "n": 2775
+  },
+  {
+   "clock": "jisdor",
+   "h": 20,
+   "method": "drift_unc",
+   "crps": 1.1157840031527375,
+   "cov80": 0.7663043478260869,
+   "cov95": 0.8902173913043478,
+   "n": 2760
+  },
+  {
+   "clock": "jisdor",
+   "h": 60,
+   "method": "drift_unc",
+   "crps": 1.879115633439468,
+   "cov80": 0.7948529411764705,
+   "cov95": 0.9058823529411764,
+   "n": 2720
+  },
+  {
+   "clock": "jisdor",
+   "h": 120,
+   "method": "drift_unc",
+   "crps": 2.3931894826566023,
+   "cov80": 0.8338345864661654,
+   "cov95": 0.938345864661654,
+   "n": 2660
+  },
+  {
+   "clock": "jisdor",
+   "h": 250,
+   "method": "emp_long",
+   "crps": 2.922501044891836,
+   "cov80": 0.8371541501976285,
+   "cov95": 0.96600790513834,
+   "n": 2530
+  }
+ ],
+ "promotion_rule": "a challenger replaces the random walk at a horizon only after at least 60 new origins, relative MAE <= 0.95, one-sided DM p < 0.10, |bias| no larger than the random walk's, and 95% coverage within [0.90, 0.98]",
+ "not_registered": "horizons whose indicative target date is on or before the registration date"
+}

@@ -1,0 +1,470 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,threeparttable,multirow,makecell}
+\usepackage{graphicx}
+\usepackage[labelfont=bf,font=small]{caption}
+\usepackage[authoryear,round]{natbib}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor={blue!60!black},citecolor={blue!60!black},urlcolor={blue!60!black}]{hyperref}
+\usepackage{url}
+
+\input{numbers.tex}
+% Primitive \input inside tabulars: LaTeX's \input adds hook code after the
+% file, which would start a new row before \bottomrule.
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+\setstretch{1.25}
+\setlength{\parskip}{0.35em}
+
+\title{\textbf{What Predicts the Rupiah?}\\[0.3em]
+\large Testing Structural Mechanisms against the Random Walk}
+\author{Ginanjar Utama\thanks{Institut Teknologi Bandung. Email: \href{mailto:ginanjar.utama@gmail.com}{\texttt{ginanjar.utama@gmail.com}}. The views expressed are the author's own. Replication requirements and data limitations appear in Appendix~\ref{app:repro}.}\\[0.3em]\normalsize Institut Teknologi Bandung}
+\date{December 2026 \\[0.3em] \small Working paper. Comments welcome.}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Structural models of a managed float tie the exchange rate to a small set of mechanisms: interest-rate carry, a purchasing-power anchor, the central bank's reaction, global risk and US monetary policy. I ask whether any of these mechanisms predicts the rupiah better than a random walk. Forecasts are made on two clocks, the European Central Bank's afternoon fixing from 2008 and Bank Indonesia's JISDOR fixing from 2015, at horizons from one day to one year. In the original backtest, none of twelve challengers beats the random walk after adjustment for multiple comparisons. The Fed predictor uses a retrospectively estimated series, and the original Jakarta forecast time spans a change in fixing methodology. The result therefore describes a historical comparison. Appendix~\ref{app:timing} specifies a separate test with recursive shocks and revised timestamps. Uncovered interest parity lowers the one-year error on the ECB clock by \UipEcbGainPct\ percent, but only in calm periods. A purchasing-power anchor raises it by about two-thirds in 2022--2026, when the rupiah trended weaker. Bands built from recent forecast errors cover only \CovEmpRecentEcbTwoFiftyPct\ percent of one-year outcomes at a nominal 95 percent, while bands that use all past errors or allow for an uncertain drift stay close to nominal. The robust source of predictability is timing. The Frankfurt fixing comes after the Jakarta fixing on the same day, the gap between them passes almost fully into the next JISDOR fixing, and a nowcast built on it lowers the error of that fixing by \NcFullAllGainPct\ percent, with a gain in every year from \NcFirstYear\ to \NcLastYear. A monthly Bayesian VAR does not beat the random walk. I register forecasts from the latest fixings, together with the rule under which a challenger may replace the random walk.
+
+\medskip
+\noindent\textbf{Keywords:} exchange rate forecasting, random walk, real-time data, density forecasts, fixings, pre-registration, Indonesia.\\
+\textbf{JEL codes:} F31, F37, C53, E58.
+\end{abstract}
+
+\newpage
+\section{Introduction}\label{sec:intro}
+
+Policy institutions that manage a floating exchange rate often keep a structural model of it. The model decides how the rate responds to interest-rate differentials, to deviations from an equilibrium real exchange rate, to the central bank's own actions and to shocks from abroad. Each of these is a mechanism with a clear economic story. Taken together they also imply forecasts. If the anchor is right, the rate should drift back toward it. If carry is priced, high-yield currencies should weaken by the rate differential. If the central bank leans against depreciation, a weak currency should recover. This paper asks a simple question of each mechanism: measured with only what was known at the time, does it predict the rupiah better than a random walk?
+
+The question is old. Since \citet{meese1983empirical}, the random walk has been hard to beat for major currencies at horizons up to a year, and the large surveys by \citet{cheung2005empirical} and \citet{rossi2013exchange} confirm that no fundamental helps consistently across currencies, horizons and samples. \citet{engel2005exchange} show why this need not mean fundamentals are irrelevant: when the discount factor is close to one, an asset price driven by fundamentals behaves almost like a random walk. Some predictability has been reported at long horizons, from deviations from purchasing power parity \citep{rogoff1996purchasing}, from uncovered interest parity \citep{chinn2004monetary}, from Taylor-rule fundamentals \citep{molodtsova2009out} and from factors common across currencies \citep{engel2015factor}. Much of that evidence uses revised data. \citet{faust2003exchange} show that results change once forecasts use only the data available at the time.
+
+I make four choices that are designed for a managed-float currency and for use inside a policy institution.
+
+First, every forecast is made on an explicit clock. The rupiah has two daily fixings that a forecaster can observe. The European Central Bank fixes the euro reference rates at 14:15 Central European Time and the cross rate with the dollar gives a rupiah rate taken in Frankfurt \citep{ecb2026framework, bis2026xrusd}. Bank Indonesia publishes the Jakarta Interbank Spot Dollar Rate (JISDOR), a fixing taken in Jakarta several hours earlier on the same day \citep{bi2026jisdor}. The main tables preserve the original information rules. These proxy publication times and use final-vintage monthly data. The original Fed series also embeds later information, as documented in Appendix~\ref{app:timing}.
+
+Second, the comparisons were fixed before any forecast was scored. The configuration file and the code for the point forecasts were hashed before the first evaluation run \citep[in the spirit of][]{nosek2018preregistration}. It fixes the horizons, the models and their constants, the loss function, the tests and the rule for calling a winner. A challenger beats the random walk only if its one-sided Diebold--Mariano test rejects at 5 percent after a \citet{holm1979simple} adjustment for the twelve challengers at that horizon. The Clark--West test, the Giacomini--White test conditional on stress and trend, and the model confidence set are reported alongside, so that a reader can see where the headline rule is conservative.
+
+Third, the evaluation covers bands as well as points. A forecaster who reports a random-walk point forecast still has to say how uncertain it is. I compare five ways of building bands around the same point forecast, from Gaussian bands with an exponentially weighted volatility \citep{jpmorgan1996riskmetrics} to bands built from past forecast errors, and score them by coverage and the continuous ranked probability score \citep{gneiting2007strictly}.
+
+Fourth, the paper ends with forecasts rather than a verdict. From the latest fixings I register point forecasts and bands at each horizon, with their hash, and state the rule under which a challenger may replace the random walk in the future.
+
+The main findings are as follows.
+
+\textit{No mechanism passes the pre-registered rule in the original backtest.} On the ECB clock, with \NOrigEcb\ daily origins from 2008 to December 2026, the lowest one-year error belongs to uncovered interest parity (UIP), at \UipEcbTwoFifty\ times the random walk's mean absolute error (MAE), with a one-sided Diebold--Mariano $p$-value of \UipEcbDm. On the JISDOR clock, with \NOrigJis\ origins from 2015, an equal-weight combination of the eight mechanisms reaches \CombJisTwoFifty\ at one year ($p = \CombJisDm$ before adjustment, \CombJisHolm\ after). Only \NSigRaw\ of \NCells\ comparisons reject before adjustment, and none after. The model confidence set at 10 percent keeps at least \MinMcsEcb\ of 13 models at every horizon on the ECB clock and at least \MinMcsJis\ on JISDOR.
+
+\textit{The mechanisms that come close do so for reasons other than their story.} UIP's one-year gain comes from calm periods (relative MAE \UipEcbCalm) and reverses when global stress is high (\UipEcbStress) or the rupiah is trending (\UipEcbTrend). Because the BI rate has been above the US rate throughout, UIP forecasts a steady depreciation, and it helps when the rupiah drifts weaker at about that pace. A purchasing-power anchor does the opposite. It forecasts appreciation whenever the real rate is weak relative to its ten-year average, and it was \PppEcbTight\ and \PppEcbRecent\ times the random walk's one-year error in 2022--23 and 2024--26. An anchor that the rupiah does not return to pulls every forecast the wrong way.
+
+\textit{Bands need to allow for trends.} Bands built from the 250 most recent forecast errors, a common practice, cover \CovEmpRecentEcbTwoFifty\ of one-year outcomes at a nominal 0.95 on the ECB clock and \CovEmpRecentJisTwoFifty\ on JISDOR. The recent errors under-represent the episodes in which the rupiah moved far in one direction. Bands built from all past errors, GARCH bands \citep{bollerslev1986generalized} and Gaussian bands that add uncertainty about the drift all stay between 0.89 and 1.00 at every horizon.
+
+\textit{Timing is the robust source of predictability.} Outside the 2013 taper episode, the change in the rupiah between the Jakarta fixing and the Frankfurt fixing on the same day carries about half of the variance of the daily change in JISDOR. It passes into the next JISDOR fixing with a coefficient of \PtPreOne\ (standard error \PtPreOneSe) in 2014--2018 and \PtDndfOne\ (\PtDndfOneSe) since November 2018, and fully within three to five fixings. The Frankfurt rate itself does not reverse. A nowcast of JISDOR made at 08:30 Jakarta time, before publication, from the overnight gap and global prices lowers the MAE by \NcFullAllGainPct\ percent over 2015--2026, with a relative MAE between \NcFullYrMin\ and \NcFullYrMax\ in every year. A hawkish FOMC surprise moves the first Frankfurt fixing after the announcement by more than the first Jakarta fixing, and the estimated difference is smaller one fixing later. In the second half of 2013, by contrast, JISDOR differed from the Frankfurt rate by up to \GapMaxTaper\ percent and passed only \PtTaperOne\ of the gap into the next fixing.
+
+\textit{A monthly Bayesian VAR does not help.} A seven-variable Minnesota BVAR with the latest market data filling the ragged edge is \BvarOne\ to \BvarTwentyFour\ times the monthly random walk's error at horizons from one to 24 months. The ragged edge matters more than the model. Ignoring the latest month of market data raises the one-month error to \UncondOne\ times the random walk's. In a post hoc check, using the last fixing of the month instead of the monthly average as the random-walk forecast lowers the one-month error by \EomOneGainPct\ percent, as time averaging implies \citep{working1960note}.
+
+These results are consistent with the two companion papers. \citet{utama2026rupiah} finds in a structural BVAR that global shocks explain most of the rupiah's variance, and \citet{utama2026fed} measures the rupiah's announcement-day response to Fed policy surprises on the ECB clock. The original comparison finds no corresponding gain after multiplicity adjustment. The Fed result requires a separate test with recursive estimates.
+
+Section~\ref{sec:data} describes the data and the two clocks. Section~\ref{sec:design} sets out the design. Sections~\ref{sec:point} to~\ref{sec:bvar} report the point forecasts, the bands, the two-clock evidence and the monthly BVAR. Section~\ref{sec:register} reports the registered forecasts and Section~\ref{sec:conclusion} concludes.
+
+\section{Data and timing}\label{sec:data}
+
+\subsection{Two clocks}
+
+\textit{ECB clock.} The daily rupiah series in the BIS database is compiled from the European Central Bank's euro reference rates: the rupiah per dollar is the ratio of the euro reference rates for the rupiah and the dollar \citep{bis2026xrusd}. The ECB fixes these rates at 14:15 Central European Time and publishes them at around 16:00 \citep{ecb2026framework}. I take the BIS series for the rupiah and thirteen other currencies (seven Asian currencies and the six currencies of the US dollar index) from \EcbFirst\ to \EcbLast, \NEcb\ fixings \citep{bis2026data}. For all fourteen currencies the BIS series equals the ECB crosses to within $10^{-6}$ from 2014 onward. An ECB-clock forecast is made at 16:00 Frankfurt time on each fixing date.
+
+\textit{JISDOR clock.} Bank Indonesia publishes JISDOR on each Indonesian business day \citep{bi2026jisdor}. I use \NJisdor\ fixings from \JisFirst, the first day of the series, to \JisLast. Through December 2023 they come from Bank Indonesia's JISDOR export. From January 2024 they are the mid-points of Bank Indonesia's transaction rates for the following business day. These equal the previous business day's JISDOR in every case I could check: 70 fixings from March 2025 to November 2026 read from Bank Indonesia's JISDOR page (42), a data aggregator (15) and news reports (13) all match. The original JISDOR backtest makes forecasts at 16:30 Jakarta time (WIB) on each fixing date, or 15:30 from 1 April 2026, when Bank Indonesia moved the calculation window one hour earlier under PADG No.~7 of 2026 \citep{bi2026window}. These are forecast times. Before 5 April 2021, transactions from 08:00 to 09:45 formed a morning fixing released at 10:00. The subsequent extension to 16:00 included temporary pandemic hours ending at 15:00 \citep{bi2021window}. The original 16:30 origin therefore permits afternoon information after the earlier morning fixing.
+
+Both clocks measure the same price, and Figure~\ref{fig:data}(a) shows that the two series are almost indistinguishable at a daily frequency. They are not identical. The Frankfurt fixing comes several hours after the Jakarta fixing on the same day, so the difference between them is the rupiah's move over those hours plus any difference in how the two fixings are computed. Panel (b) shows the difference. Since 2014 its standard deviation is \GapSdEx\ percent. In the first months of JISDOR, during the 2013 taper episode, it was much larger: on \NBigGapTaper\ of the \NBigGap\ days on which it exceeded 2 percent, JISDOR was set in August to November 2013, and the largest gap was \GapMaxTaper\ percent.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_data.pdf}
+\caption{The rupiah on two clocks. Panel (a): rupiah per US dollar at the ECB fixing (14:15 Frankfurt time) and at JISDOR (Jakarta). Panel (b): log difference between the ECB-time rate and JISDOR on the same date, in percent; positive values mean the rupiah was weaker in Frankfurt than in Jakarta. Dotted lines mark the start of domestic non-deliverable forwards (November 2018) and the earlier JISDOR window (April 2026).}
+\label{fig:data}
+\end{figure}
+
+\subsection{Other inputs and when they became known}
+
+Table~\ref{tab:timing} lists the inputs and the time from which each one may enter a forecast. The original run merges assigned timestamps in UTC. This cannot by itself establish that a historical estimate was observable. Market prices from US sources enter at their close; the effective federal funds rate, published the next business day, enters at 09:00 New York time on that day. The BI policy rate is the BIS series for Indonesia \citep{bis2026data}, whose change dates equal the announcement dates for every change from 2024 to 2026 that I checked. It is spliced in August 2016 to the seven-day reverse repo rate by subtracting 1.25 percentage points from earlier values, as in the companion papers. Monthly series (Indonesian and US consumer prices, reserves, the monthly average exchange rate) enter from the first day of the second month after the reference month. FOMC policy and information shocks are the \citet{jarocinski2020deconstructing} decomposition, updated by the authors to September 2026, and were assigned to the announcement minute in the original run. The underlying surprises require post-announcement trades. Later FOMC meetings count as no surprise.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Assigned input times in the original backtest}
+\label{tab:timing}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lll}
+\toprule
+Input & Source & Enters at \\
+\midrule
+Rupiah, Asian and dollar-index currencies & BIS (ECB reference rates) & 16:00 Frankfurt, same day \\
+JISDOR & Bank Indonesia & 16:30 WIB (15:30 from April 2026) \\
+VIX, US 2-year and 10-year yields & FRED & 17:00 New York, same day \\
+Effective federal funds rate & FRED & 09:00 New York, next business day \\
+Brent crude & FRED & 19:30 London, same day \\
+BI policy rate (spliced) & BIS & 16:00 WIB on the effective date \\
+CPI (Indonesia, US), reserves, monthly rupiah & BIS, FRED & first day of month $m+2$ \\
+FOMC policy and information shocks & Jaroci\'nski--Karadi & announcement time \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item Notes: An input enters a forecast only if its time is at or before the forecast origin (16:00 Frankfurt on the ECB clock, 16:30 WIB on the JISDOR clock). FRED series: VIXCLS, DGS2, DGS10, DFF, DCOILBRENTEU, CPIAUCNS, TRESEGIDM052N \citep{fred2026}. The dollar index is a geometric index of six ECB-time crosses with the weights of the US dollar index; the Asian index is the equal-weighted mean of the log changes of seven Asian currencies.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\section{Design}\label{sec:design}
+
+\subsection{Targets and origins}
+
+The target is the log change of the rupiah per dollar from the forecast origin to the $h$-th fixing after it on the same clock, for $h = 1, 5, 20, 60, 120$ and 250 fixings: a day, a week, a month, a quarter, half a year and a year. Origins run from 2 January 2008 on the ECB clock and from 1 June 2015 on the JISDOR clock, so that the estimated models have at least two years of data at the first origin. The last origins are \EcbLast\ and \JisLast; forecasts are scored when their target has been observed. Consecutive origins overlap at every horizon above one, which the tests below allow for.
+
+\subsection{Models}
+
+Every model forecasts the log change $s_{t+h} - s_t$. There are four benchmarks and eight mechanisms.
+
+\textit{Benchmarks.} The random walk forecasts no change. The drift model extrapolates the mean daily change of the last 250 fixings. The AR(1) model is fitted to daily changes over the last 500 fixings and iterated forward, with the coefficient bounded by 0.95 in absolute value. The local-level model treats the log rate as a random walk observed with noise; its signal-to-noise ratio is estimated by maximum likelihood on the last 500 fixings and re-estimated every 20 origins.
+
+\textit{Rule-based mechanisms}, with no estimated coefficient:
+\begin{itemize}[nosep]
+\item \textit{UIP}: the rupiah depreciates by the interest differential, $(h/252)(i^{BI}_t - i^{US}_t)$, with the spliced BI rate and the effective federal funds rate.
+\item \textit{PPP pull}: the real exchange rate $q_t = s_t - p_t + p^*_t$ closes its gap to an anchor, the average real rate of the previous ten years, with a half-life of three years: the forecast is $-(1 - 0.5^{h/756})(q_t - \bar q_t)$. The half-life is at the low end of the three-to-five years in \citet{rogoff1996purchasing}.
+\item \textit{Momentum}: the mean daily change of the last 20 fixings, decaying with a 20-day half-life.
+\end{itemize}
+
+\textit{Estimated mechanisms}, direct $h$-step regressions of $s_{t+h} - s_t$ on predictors assigned to $t$, fitted by least squares on the last 1,000 origins whose target was observed by $t$:
+\begin{itemize}[nosep]
+\item \textit{Carry regression}: on the interest differential \citep{fama1984forward}.
+\item \textit{PPP regression}: on the gap $q_t - \bar q_t$.
+\item \textit{Global factors}: on the five-day changes of the rupiah, the dollar index, the Asian index, the VIX, the US 10-year yield and Brent, by ridge regression with penalty 10 on standardised predictors.
+\item \textit{BI policy}: on the 60-fixing change in the BI rate and the three-month change in log reserves.
+\item \textit{Fed shocks}: on the sums of the Jaroci\'nski--Karadi policy and information shocks over the last 20 origins, on an expanding window because the shocks are sparse.
+\end{itemize}
+An estimated model needs at least 500 training origins; below that it falls back to the random walk. This affects \FallbackJisMin\ to \FallbackJisMax\ percent of the one-year JISDOR forecasts of the estimated models, all at the start of the sample, and at most \FallbackEcbMax\ percent on the ECB clock. The combination is the equal-weight mean of the eight mechanisms.
+
+\subsection{Evaluation}
+
+The primary loss is the absolute error of the log change; I report the ratio of each model's MAE to the random walk's. The \citet{diebold1995comparing} test compares the absolute errors of a challenger and the random walk, with a \citet{newey1987simple} variance with $\max(1, \lceil 1.5h \rceil)$ lags (at most a third of the sample), the \citet{harvey1997testing} small-sample correction and Student-$t$ critical values. The headline rule calls a challenger better than the random walk at a horizon only if its one-sided $p$-value, adjusted by \citet{holm1979simple} across the twelve challengers at that horizon, is below 0.05. For estimated nested alternatives I also consider the \citet{clark2007approximately} test, which corrects for estimation noise under the null. For fixed rules its statistics are descriptive. The \citet{giacomini2006tests} test asks whether the loss difference is predictable from a constant and two regime indicators known at the origin: stress (the VIX above the 80th percentile of its previous 750 days) and trend (the absolute 60-fixing change in the rupiah above the 80th percentile of its previous 750 days). The model confidence set of \citet{hansen2011model} at 10 percent uses the $T_{\max}$ statistic and a moving-block bootstrap with 1,000 draws and blocks of $\max(5, h)$ origins.
+
+Results by period (seven periods from the global financial crisis to 2024--26) and by regime are descriptive. They were specified in advance, but no adjustment is made for the number of splits.
+
+\section{Point forecasts}\label{sec:point}
+
+Table~\ref{tab:point} reports the MAE of every model relative to the random walk, and Figure~\ref{fig:point} plots it for seven of them. The random walk's error grows from \RwMaeEcbOne\ percent at one fixing to \RwMaeEcbTwoFifty\ percent at a year on the ECB clock. It is biased: over a year the rupiah ended on average \RwBiasEcbTwoFiftyAbs\ percent weaker than the random walk forecast. A model that captured this trend without adding noise would beat the random walk.
+
+\begin{table}[p]
+\centering
+\begin{threeparttable}
+\caption{Point forecasts: MAE relative to the random walk}
+\label{tab:point}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{6}{c}{Horizon (fixings)} \\
+\cmidrule(lr){2-7}
+& 1 & 5 & 20 & 60 & 120 & 250 \\
+\midrule
+\tabinput{tables/tab_point.tex}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item Notes: Ratio of each model's mean absolute error to the random walk's, for the log change from the origin to the $h$-th fixing after it. Bold: below one. $^{*}$: one-sided Diebold--Mariano $p < 0.05$ before adjustment (HLN correction, Newey--West lags $\max(1, \lceil 1.5h \rceil)$). No comparison has a Holm-adjusted $p$ below 0.05. $^{\dagger}$: one-sided Clark--West $p < 0.05$. Bias: mean of forecast minus outcome, in percent; negative values mean the rupiah ended weaker than forecast. MCS: number of the 13 models in the 10 percent model confidence set.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_point.pdf}
+\caption{MAE relative to the random walk, by horizon. Values below one favour the model. The horizontal line is the random walk.}
+\label{fig:point}
+\end{figure}
+
+No model achieves this. Below one month, every model is within a few percent of the random walk, and the methods that use the most recent changes, momentum and the global-factor regression, are worse: momentum's error is \MomEcbSixty\ times the random walk's at 60 fixings. At one year on the ECB clock, three models are below one: UIP at \UipEcbTwoFifty, the Fed-shock regression at \FedEcbTwoFifty\ and the combination at \CombEcbTwoFifty. None of these gains is significant even before adjustment; UIP's one-sided Diebold--Mariano $p$-value is \UipEcbDm\ and its Clark--West $p$-value \UipEcbCw. The drift model, which estimates the trend from the last year, is \DriftEcbTwoFifty\ times the random walk's error at one year, and the PPP regression \PppRegEcbTwoFifty: estimated trends and anchors add more noise than they remove bias.
+
+The JISDOR sample is shorter and calmer: it starts after the 2008 and 2013 episodes, and the random walk's one-year error is \RwMaeJisTwoFifty\ percent. Several estimated mechanisms are below one at a year (global factors \RidgeJisTwoFifty, Fed shocks \FedJisTwoFifty, PPP regression \PppRegJisTwoFifty), and the combination reaches \CombJisTwoFifty. The Clark--West test rejects for all of these at one year, but the Diebold--Mariano test with the Holm adjustment does not: the combination's adjusted $p$-value is \CombJisHolm. Only three comparisons in Table~\ref{tab:point} reject before adjustment (UIP at one fixing and the combination at five and 250 fixings on JISDOR), fewer than the seven that would be expected by chance among \NCells\ independent tests. The model confidence set is uninformative from 60 fixings on, keeping 11 to 13 models.
+
+Table~\ref{tab:split} shows why the one-year gains are fragile. UIP gains in calm periods (\UipEcbCalm) and periods without a strong trend (\UipEcbNoTrend), but loses when global stress is high (\UipEcbStress) or the rupiah is moving fast (\UipEcbTrend). The spliced BI rate has been above the federal funds rate throughout the sample, by \DiffMean\ percentage points on average and never by less than \DiffMin, so UIP always forecasts depreciation, at a pace close to the rupiah's average trend. It is useful when the rupiah depreciates slowly and steadily, and it is overwhelmed when the rupiah moves sharply in either direction. In this sample UIP works as a proxy for the trend rather than as evidence that carry is priced: the carry regression, which estimates the response to the differential, is \CarryEcbTwoFifty\ times the random walk's error.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{One-year forecasts by period and regime: MAE relative to the random walk}
+\label{tab:split}
+\small
+\begin{tabular}{lrcccc@{\hspace{1.5em}}rcccc}
+\toprule
+& \multicolumn{5}{c}{ECB clock} & \multicolumn{5}{c}{JISDOR} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+Origins & $n$ & UIP & PPP & Fed & Comb. & $n$ & UIP & PPP & Fed & Comb. \\
+\midrule
+\tabinput{tables/tab_split.tex}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item Notes: Horizon 250 fixings. Periods by origin date. PPP: PPP pull. Fed: Fed-shock regression. Comb.: equal-weight combination. Stress: VIX above the 80th percentile of its previous 750 days at the origin. Trend: absolute 60-fixing change in the rupiah above the 80th percentile of its previous 750 days. Origins overlap: 500 one-year origins span about three years of outcomes.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+The PPP anchor fails in a way that is worth stating precisely. The rupiah's real exchange rate has been weaker than its ten-year average on every day since January 2022, so the PPP pull has forecast appreciation throughout, and the rupiah kept depreciating. The model's one-year error is \PppEcbTight\ times the random walk's for origins in 2022--23 and \PppEcbRecent\ in 2024--26. The anchor helps only in stress periods (\PppEcbStress) and in 2010--12 (\PppEcbPostGfc), after large depreciations that partly reversed. Any model that closes the exchange rate with a slowly moving anchor inherits this property. When the anchor itself drifts, the model systematically forecasts too strong a rupiah.
+
+The recent period also shows how unstable the rankings are. In 2024--26, the AR(1) model (\ArEcbRecent), the global-factor regression (\RidgeEcbRecent) and the Fed-shock regression (\FedEcbRecent) all have one-year errors two-thirds of the random walk's on the ECB clock. These are \NRecentEcb\ overlapping origins whose outcomes span less than three years. Over the full sample, the same three models are \ArEcbTwoFifty, \RidgeEcbTwoFifty\ and \FedEcbTwoFifty.
+
+\section{Bands}\label{sec:bands}
+
+A point forecast needs a band. I build five sets of bands around the random-walk forecast, each with quantiles from 0.005 to 0.995, using only errors observed before the origin:
+\begin{itemize}[nosep]
+\item \textit{Gaussian, EWMA}: normal quantiles scaled by $\hat\sigma_t \sqrt h$, with $\hat\sigma_t$ the exponentially weighted volatility of daily changes ($\lambda = 0.94$).
+\item \textit{Empirical, recent errors}: the same scale, with the quantiles of the last 250 standardised $h$-step errors.
+\item \textit{Empirical, all errors}: the quantiles of all past standardised $h$-step errors.
+\item \textit{GARCH(1,1)-$t$}: a GARCH(1,1) model with Student-$t$ errors \citep{bollerslev1987conditionally}, fitted on the last 1,000 fixings every 20 origins, with the $h$-step variance from the GARCH recursion.
+\item \textit{Gaussian plus drift uncertainty}: the Gaussian band with the variance $\hat\sigma_t^2 h + h^2 \tau_t^2$, where $\tau_t^2$ is the variance of the 250-day mean change over the previous five years.
+\end{itemize}
+
+Table~\ref{tab:bands} and Figure~\ref{fig:bands} report coverage, width and the continuous ranked probability score (CRPS) relative to the Gaussian band. At one day and one week, all five bands cover between 0.91 and 0.95 of outcomes and their CRPS differ by about one percent or less. They separate at longer horizons. The bands built from the 250 most recent errors cover \CovEmpRecentEcbSixty\ of outcomes at 60 fixings and \CovEmpRecentEcbTwoFifty\ at a year on the ECB clock, with a CRPS \CrpsEmpRecentEcb\ times the Gaussian band's. On JISDOR the coverage is \CovEmpRecentJisTwoFifty. The recent errors fail because a year of one-year errors is a single episode. After a calm year they describe a calm year, and the band is too narrow when the rupiah starts to trend. In trend regimes these bands cover \CovEmpRecentEcbTrend\ of one-year outcomes.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Bands around the random walk: coverage, width and CRPS}
+\label{tab:bands}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lccccc@{\hspace{1.2em}}ccccc}
+\toprule
+& \multicolumn{5}{c}{ECB clock} & \multicolumn{5}{c}{JISDOR} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+& \multicolumn{3}{c}{95\% coverage} & \multicolumn{2}{c}{$h = 250$} & \multicolumn{3}{c}{95\% coverage} & \multicolumn{2}{c}{$h = 250$} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}\cmidrule(lr){10-11}
+Method & 20 & 60 & 250 & Width & CRPS & 20 & 60 & 250 & Width & CRPS \\
+\midrule
+\tabinput{tables/tab_bands.tex}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item Notes: Bands around the random-walk forecast, built from information before each origin. Coverage: share of outcomes inside the central 95 percent band, at horizons of 20, 60 and 250 fixings. Width: mean width of the 95 percent band at 250 fixings, in percent. CRPS: mean continuous ranked probability score at 250 fixings relative to the Gaussian EWMA band; below one is better.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_bands.pdf}
+\caption{Coverage of 95 percent bands around the random-walk forecast, by horizon. The dashed line is the nominal rate.}
+\label{fig:bands}
+\end{figure}
+
+The Gaussian band undercovers more mildly: \CovGaussEcbTwoFifty\ at a year, falling to \CovGaussEcbGfc\ for origins in the global financial crisis and \CovGaussEcbTaper\ in 2013--15. The three remaining methods stay close to nominal. The band with drift uncertainty covers \CovDriftUncEcbTwoFifty\ at one year with the lowest CRPS on the ECB clock (\CrpsDriftUncEcb); the band built from all past errors covers \CovEmpAllJisTwoFifty\ on JISDOR, with the lowest CRPS there (\CrpsEmpAllJis). The GARCH band covers everything at one year but is too wide on JISDOR, with a CRPS of \CrpsGarchJis. The square-root-of-$h$ rule is not the problem in itself. The problem is that the uncertainty about the rupiah's drift grows with $h^2$, and a band that ignores it, or estimates it from too short a window, is too narrow exactly when the rupiah trends.
+
+\section{Two clocks}\label{sec:clocks}
+
+\subsection{The gap between the fixings}
+
+Let $j_t$ be log JISDOR and $e_t$ the log ECB-time rate on the same date. The daily change in JISDOR splits into two segments:
+\begin{equation}
+j_{t+1} - j_t = \underbrace{(e_t - j_t)}_{u_t:\ \text{Jakarta to Frankfurt}} + \underbrace{(j_{t+1} - e_t)}_{v_{t+1}:\ \text{Frankfurt to Jakarta}}.
+\end{equation}
+The first segment, $u_t$, is known once the Frankfurt fixing is published, in the Jakarta evening before the next JISDOR fixing. I use the \NPairs\ JISDOR dates from May 2013 to November 2026 that have an ECB fixing on the same date and a next fixing on each clock within five days.
+
+Table~\ref{tab:clocks} reports the split. Outside 2013, $u_t$ accounts for about half or more of the variance of the daily change in JISDOR: \ShareUPre\ in 2014--October 2018 and \ShareUDndf\ since domestic non-deliverable forwards were introduced in November 2018 \citep{warjiyo2019central}. By year the share ranges from \ShareUMinYr\ to \ShareUMaxYr; it fell to about a third in 2023--24 and recovered since. The two segments are almost uncorrelated, with a correlation of \CorrUvPre\ in 2014--2018 and \CorrUvDndf\ under DNDF. If JISDOR followed the market without delay, $u_t$ would be news that the next fixing simply carries forward. In 2013 the picture is different: the segments have a correlation of \CorrUvTaper\ and each has many times the variance of the daily change itself. JISDOR was then moving much less than the market from day to day and catching up gradually.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{The gap between the Jakarta and Frankfurt fixings}
+\label{tab:clocks}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrcccrlrlrl}
+\toprule
+& & & & & \multicolumn{4}{c}{Pass-through to JISDOR} & \multicolumn{2}{c}{ECB} \\
+\cmidrule(lr){6-9}\cmidrule(lr){10-11}
+JISDOR dates & $n$ & sd($\Delta j$) & Share $u$ & corr($u$, $v$) & \multicolumn{2}{c}{1 fixing} & \multicolumn{2}{c}{5 fixings} & \multicolumn{2}{c}{reversal} \\
+\midrule
+\tabinput{tables/tab_clocks.tex}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item Notes: $u_t = e_t - j_t$ is the ECB-time rate minus JISDOR on the same date and $v_{t+1} = j_{t+1} - e_t$; $\Delta j = u + v$ is the daily change in JISDOR (standard deviation in percent). Share $u$: $\mathrm{var}(u)/\mathrm{var}(\Delta j)$. Pass-through: slope of $j_{t+k} - j_t$ on $u_t$, $k = 1, 5$; ECB reversal: slope of $e_{t+1} - e_t$ on $u_t$. Newey--West standard errors with $k$ lags in parentheses.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\subsection{Pass-through}
+
+The regressions in Table~\ref{tab:clocks} and Figure~\ref{fig:clocks}(a) measure how much of $u_t$ appears in later JISDOR fixings. In 2014--2018 the next fixing carries \PtPreOne\ of the gap, and the cumulative pass-through reaches \PtPreThree\ after three fixings and \PtPreFive\ after five. Under DNDF the next fixing carries \PtDndfOne, rising to \PtDndfThree\ and \PtDndfFive. The estimates are consistent with full pass-through within a few fixings. The pooled DNDF period crosses the April 2021 change in the fixing window, so differences between periods cannot be attributed to DNDF alone. The Frankfurt fixing does not reverse the gap. The slope of the next day's ECB change on $u_t$ is \RevPre\ (\RevPreSe) in 2014--2018 and \RevDndf\ (\RevDndfSe) under DNDF. The gap is therefore information about the rupiah, not noise in the Frankfurt fixing that the market corrects. Since April 2026, with the earlier JISDOR window, the one-fixing pass-through is \PtNewOne\ (\PtNewOneSe) on \NPairsNew\ dates.
+
+In the 2013 taper episode the next fixing carried only \PtTaperOne\ (\PtTaperOneSe) of the gap and five fixings \PtTaperFive. JISDOR then followed the market with a long lag in both directions. An exploratory regression with separate slopes for positive and negative gaps, which was not pre-registered, gives no clear asymmetry outside 2013: \AsymUpPre\ for a weaker Frankfurt rupiah and \AsymDownPre\ for a stronger one in 2014--2018, and \AsymUpDndf\ and \AsymDownDndf\ under DNDF.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_clocks.pdf}
+\caption{Two clocks. Panel (a): cumulative pass-through of the gap $u_t$ between the Frankfurt and Jakarta fixings into JISDOR $k$ fixings later, by period, with 90 percent intervals. Panel (b): MAE of the 08:30 WIB nowcast of the next JISDOR fixing relative to the random walk, by year.}
+\label{fig:clocks}
+\end{figure}
+
+\subsection{An 08:30 nowcast}
+
+The pass-through implies a simple forecast. At 08:30 WIB on each JISDOR date, the previous JISDOR fixing, the previous evening's Frankfurt fixing, the overnight change in the Asian and dollar indices and the US close are all known. I compare three nowcasts of the change from the previous JISDOR fixing: the raw gap $u_t$ itself; the fitted value of a rolling regression on the gap; and a rolling regression on the gap, the changes in the Asian index, the dollar index, the VIX and the US 10-year yield, and the previous JISDOR change. The regressions use the last 500 JISDOR dates and are scored from June 2015, as in Section~\ref{sec:point}.
+
+Table~\ref{tab:nowcast} reports the results. The raw gap alone lowers the MAE of the next fixing to \NcRawAll\ of the random walk's, and the full regression to \NcFullAll, from \NcRwIdrAll\ to \NcFullIdrAll\ rupiah per dollar on average. The nowcast predicts the direction of the next change on \NcHitFullAll\ percent of days. The gains hold in every year from \NcFirstYear\ to \NcLastYear\ (Figure~\ref{fig:clocks}(b)): the full regression's relative MAE ranges from \NcFullYrMin\ to \NcFullYrMax\ and the raw gap's from \NcRawYrMin\ to \NcRawYrMax, with one-sided Diebold--Mariano $p$-values below \NcDmMaxYr\ in every year. The gain is smaller since 2020 than in 2016--2019. With the earlier window since April 2026 the full regression reaches \NcFullNew.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Nowcasting the next JISDOR fixing at 08:30 WIB}
+\label{tab:nowcast}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrcccccccc}
+\toprule
+& & Random walk & \multicolumn{2}{c}{Raw gap} & \multicolumn{2}{c}{Gap regression} & \multicolumn{2}{c}{Full regression} & DM \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Fixings & $n$ & MAE (Rp) & Rel. & Hit \% & Rel. & Hit \% & Rel. & Hit \% & $p$ \\
+\midrule
+\tabinput{tables/tab_nowcast.tex}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item Notes: Target: log change from the previous JISDOR fixing to the current one. Rel.: MAE relative to the random walk (no change). Hit: share of days on which the nowcast has the sign of the change. DM $p$: one-sided Diebold--Mariano $p$-value of the full regression against the random walk. Regressions on the last 500 JISDOR dates; the full regression adds the overnight changes in the Asian index, the dollar index, the VIX and the US 10-year yield, and the previous JISDOR change.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\subsection{FOMC announcements on two clocks}
+
+The two clocks also show how news reaches the fixings. For each of the \NFomc\ FOMC announcements from \FomcFirst\ to \FomcLast\ I measure the change in each series from the last fixing before the announcement to the first fixing after it and to the next three fixings, and regress it on the Jaroci\'nski--Karadi policy and information shocks, each scaled to one standard deviation across these announcements (\FomcSdBp\ and \FomcCbiSdBp\ basis points). Every announcement in the sample was released between 19:00 and 05:00 Jakarta time, so the first fixing after it does not depend on the exact JISDOR fixing time.
+
+A one-standard-deviation hawkish policy shock weakens the rupiah by \FomcJisZero\ percent (\FomcJisZeroSe) at the first JISDOR fixing after the announcement and by \FomcEcbZero\ percent (\FomcEcbZeroSe) at the first Frankfurt fixing (Figure~\ref{fig:fomc}). The paired Jakarta minus Frankfurt estimate is \FomcDiffZero\ (\FomcDiffZeroSe). One fixing later the estimated gap narrows (difference \FomcDiffOne), at \FomcJisOne\ and \FomcEcbOne\ percent. The information shock has no significant effect on either clock. The Frankfurt response in the first fixing is in line with the announcement-day estimate of \citet{utama2026fed}, but the order of the first two fixings varies. On 19 March 2020 the 09:00 New York announcement occurred at 14:00 Frankfurt time and 20:00 Jakarta time. Frankfurt fixed first. A claim about Jakarta catching up requires the chronology restriction in Appendix~\ref{app:timing}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig5_fomc.pdf}
+\caption{Response of the rupiah to a one-standard-deviation Jaroci\'nski--Karadi policy shock, from the last fixing before the FOMC announcement to the first fixing after it and the following three, on the JISDOR and ECB clocks. Percent; positive values are depreciation. Bars are 90 percent intervals with heteroskedasticity-robust standard errors. \NFomc\ announcements, \FomcFirst\ to \FomcLast.}
+\label{fig:fomc}
+\end{figure}
+
+\section{A monthly Bayesian VAR}\label{sec:bvar}
+
+Policy models often forecast at a monthly frequency with a vector autoregression. I fit a seven-variable BVAR to the log monthly-average rupiah, the BI rate, log Indonesian CPI, log reserves, the US two-year yield, log VIX and the log dollar index, with six lags, from July 2005. The prior is the Minnesota prior of \citet{litterman1986forecasting} with a random-walk mean for every variable, overall tightness 0.2, and the sum-of-coefficients and initial-observation priors of \citet{doan1984forecasting} and \citet{sims1993nine}, estimated in the natural-conjugate form of \citet{banbura2010large}. The model is refitted at each monthly origin from January 2010 to November 2026 on all earlier data, \NBvarOrigins\ origins in all.
+
+At the end of month $m$ the market variables for month $m$ are known, but CPI and reserves are not. I fit the BVAR on the complete months and fill the ragged edge with a conditional forecast that fixes the month-$m$ market variables at their observed values \citep{banbura2015conditional}. The target is the monthly-average rupiah 1, 3, 6, 12 and 24 months after month $m$; the benchmark is the month-$m$ average. The companion matrix has its largest root between 0.9997 and \BvarMaxMod, which is expected for a levels VAR with a random-walk prior.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Monthly forecasts: MAE relative to the monthly random walk}
+\label{tab:bvar}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{rrrcccccccc}
+\toprule
+& & Random walk & \multicolumn{2}{c}{BVAR} & \multicolumn{2}{c}{BVAR, edge ignored} & \multicolumn{2}{c}{BVAR, market only} & \multicolumn{2}{c}{End-of-month RW} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
+$h$ & $n$ & MAE (\%) & Rel. & $p$ & Rel. & $p$ & Rel. & $p$ & Rel. & $p$ \\
+\midrule
+\tabinput{tables/tab_bvar.tex}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item Notes: Target: 100 times the log monthly-average rupiah $h$ months after the origin month. Random walk: the origin month's average. BVAR: seven variables, ragged edge filled by a conditional forecast on the origin month's market variables (pre-registered). Edge ignored: the same fit, forecasting from the last complete month. Market only: five market variables fitted through the origin month. End-of-month RW: the last ECB-clock fixing of the origin month (post hoc). $p$: one-sided Diebold--Mariano $p$-value against the random walk.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig6_bvar.pdf}
+\caption{Monthly forecasts: MAE relative to the random walk on the monthly average, by horizon.}
+\label{fig:bvar}
+\end{figure}
+
+The BVAR does not beat the random walk at any horizon (Table~\ref{tab:bvar} and Figure~\ref{fig:bvar}). Its error is \BvarOne\ times the random walk's at one month, \BvarTwelve\ at a year and \BvarTwentyFour\ at two years. It loses most for origins in 2010--12 (\BvarPostGfcTwentyFour\ at 24 months) and 2022--23 (\BvarTightTwentyFour), and gains in 2024--26 (\BvarRecentTwentyFour), mirroring the instability of the daily results. A five-variable BVAR in the market variables alone does no better. Without the latest month of market data, the BVAR's one-month error rises to \UncondOne\ times the random walk's: most of what the BVAR knows about next month is what happened this month.
+
+The last comparison was added after the first results and is reported as exploratory. Because the target is a monthly average, the average of month $m$ is a stale forecast of the average of month $m+1$: under a random walk in daily rates, the change in monthly averages is predictable from the change within month $m$ \citep{working1960note}. Using the last fixing of month $m$ instead lowers the one-month error by \EomOneGainPct\ percent and the error at three months by \EomThreeGainPct\ percent. Monthly evaluations of exchange-rate models that use monthly averages on both sides start from a benchmark that is easy to beat with information about the end of the month.
+
+\section{Registered forecasts}\label{sec:register}
+
+The final block turns the evaluation into a forecast that can be checked. On \RegCreated\ I registered forecasts from the last observed fixing on each clock, \RegEcbOrigin\ on the ECB clock and \RegJisOrigin\ on JISDOR. The register file (\texttt{\RegFile}, SHA-256 beginning \texttt{\RegShaShort}) is in the replication package. The official point forecast is the random walk, because no challenger passed the headline rule. Each band comes from the method with the lowest mean CRPS at that horizon over the evaluation sample. The register also lists the twelve challengers as shadow forecasts. Horizons whose target date had already passed at registration (one fixing ahead on the ECB clock, one and five fixings ahead on JISDOR) are kept in the file but not registered, because their outcomes may already have been public.
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Registered forecasts of rupiah per US dollar}
+\label{tab:register}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llllllll}
+\toprule
+Clock, origin & $h$ & Target (approx.) & Point & 80\% band & 95\% band & Band method & Comb. \\
+\midrule
+\tabinput{tables/tab_register.tex}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item Notes: Point: random walk (official). Bands: quantiles of the method with the lowest mean CRPS at that horizon in the evaluation sample (Gauss.\ EWMA: Gaussian with EWMA volatility; Gauss.\ + drift: Gaussian with drift uncertainty; Emp.\ all: empirical quantiles of all past errors). Comb.: equal-weight combination of the eight mechanisms (shadow forecast). The target is the $h$-th fixing after the origin on the same clock; the date shown counts weekdays only and moves with holidays.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig7_register.pdf}
+\caption{Registered forecasts. The last two years of fixings, the random-walk point forecast with its 80 and 95 percent bands at each registered horizon, and the combination as a shadow forecast.}
+\label{fig:register}
+\end{figure}
+
+Table~\ref{tab:register} and Figure~\ref{fig:register} show the register. On the ECB clock the one-year forecast is \RegEcbPoint\ rupiah per dollar, with a 95 percent band from \RegEcbLo\ to \RegEcbHi\ that allows for drift uncertainty. On JISDOR the one-year band from all past errors runs from \RegJisLo\ to \RegJisHi\ and is not centred on the point forecast: its median is \RegJisMed, because past one-year errors of the random walk were mostly depreciations. The combination's one-year shadow forecasts, \RegEcbComb\ and \RegJisComb, lie on the depreciation side.
+
+The register comes with a rule for changing the official forecast, fixed now. A challenger replaces the random walk at a horizon only after at least 60 new origins, and only if over those origins its MAE is at most 0.95 times the random walk's, its one-sided Diebold--Mariano $p$-value is below 0.10, its absolute bias is no larger than the random walk's, and the 95 percent coverage of its bands lies between 0.90 and 0.98. In the original register only the combination has shadow bands. Of 108 registered shadow rows, 99 lack intervals and cannot count towards the coverage rule. Subsequent registrations give each challenger its own bands under the selected method. Scoring checks the file digest and counts distinct origins with complete bands. No intervals are backfilled.
+
+\section{Conclusion}\label{sec:conclusion}
+
+The original comparison finds no adjusted rejection of the random walk. Whether that finding survives the corrected timing rules remains a separate empirical question. The mechanisms that come closest at a year do so because they forecast depreciation, as UIP does whenever Indonesian rates exceed US rates, and they lose when the rupiah moves sharply. A purchasing-power anchor, the standard way to close such a model, forecasts a stronger rupiah whenever the real rate is weak, and was wrong in that direction throughout 2022--2026.
+
+Three lessons for structural models follow. First, a model whose closure pulls the exchange rate toward a fixed or slowly moving anchor will produce biased forecasts whenever the currency trends, and its forecast record should be checked against a random walk with drift uncertainty rather than against its own fit. Second, information timing matters more than structure: the Frankfurt fixing, observed hours after Jakarta's, lowers the error of the next JISDOR fixing by about a quarter, a gain that no fundamental comes close to at any horizon. A forecasting system for the rupiah should record when each input became public and use the latest price that was available. Third, bands should allow for an uncertain drift. Bands built from a year of recent errors were far too narrow when the rupiah trended.
+
+The registered forecasts make the conclusions testable. If a mechanism has real predictive content that this sample could not detect, it should show in the shadow forecasts, and the promotion rule says how much evidence it needs to replace the random walk.
+
+\bibliographystyle{apalike}
+\bibliography{references}
+
+\appendix
+\section{Replication package}\label{app:repro}
+
+The code is in \texttt{scripts/applications/idr\_usd\_forecast\_realtime/}. \texttt{fetch\_data.py} downloads the public series (BIS, FRED, the Jaroci\'nski--Karadi shocks) and stages the JISDOR fixings; \texttt{replicate.py} runs the five blocks: point forecasts (\texttt{block\_a\_point.py}), bands (\texttt{block\_b\_density.py}), the two clocks (\texttt{block\_c\_clocks.py}), the monthly BVAR (\texttt{block\_d\_bvar.py}) and the register (\texttt{block\_e\_register.py}, run only on request so that a rerun does not overwrite the registered forecasts). \texttt{paper/make\_figures.py} writes every table, figure and number in this paper. The original settings are in \texttt{config.yaml}. The research log in \texttt{session\_log/} records each decision with its source and the SHA-256 hashes of the configuration and the point-forecast code taken before the first evaluation run.
+
+The original look-ahead check truncated the constructed panel and could miss future information inside a predictor. The revised check rebuilds the panel at each cutoff, recomputes shocks using only eligible events and reproduces the filter's scheduled refits. The BVAR uses the Minnesota BVAR and conditional-forecast routines of the repository's estimation library.
+
+\section{Departures from the pre-registered design}\label{app:deviations}
+
+\begin{itemize}[nosep]
+\item The code for the bands, the two clocks, the BVAR and the register was written after the hashes were taken. It implements only methods, constants and samples fixed in the configuration file.
+\item The nowcast's first scored date (June 2015, the JISDOR first origin of the point forecasts) was not stated in the configuration.
+\item The BVAR's transformations (logs of the rupiah, CPI, reserves, VIX and the dollar index; levels of the two interest rates) were not stated in the configuration; they were fixed before the BVAR was run. When a release lags beyond the availability rule (reserves at the last origin), the BVAR is fitted on the last complete month and conditioned on every value released by the origin.
+\item Exploratory, not pre-registered: asymmetric pass-through (Section~\ref{sec:clocks}); the edge-ignored and market-only BVARs; and, added after the first BVAR results, the end-of-month random walk (Section~\ref{sec:bvar}).
+\item Horizons whose target date had passed at registration are not registered (Section~\ref{sec:register}).
+\end{itemize}
+
+\section{Timing audit and sensitivity analyses}\label{app:timing}
+
+The main tables report the original experiment at commit \texttt{1f7872d}. Its replication requires the original JISDOR export, the reconstruction files and the contemporaneous downloads. The following checks were designed after that experiment.
+
+\paragraph{Fed information.} I reconstructed all 334 published pairs of policy and information shocks through September 2026 from the authors' raw surprises \citep{jkdata}. Both columns match at eight decimal places. Re-estimating the principal component and rotation with data through 2019 changes 99 of the 102 pairs in 2008--2019 by more than $10^{-7}$ percentage points in at least one component. The largest policy revision is 0.467 basis points. This measures input revision, not a forecast gain.
+
+The event on 3 March 2020 at 10:00 New York time coincides with the 16:00 Frankfurt origin. The post-event median uses observations 15 to 25 minutes later, with a possible extension for thin trading. The sensitivity run permits 24 hours and 25 minutes for measurement, estimates the transformation on the expanding event history and freezes each new pair. This is a conservative proxy for market observability. The source data are a single vintage. The seven-member sensitivity drops the Fed term and renormalises the weights. Both comparisons recompute the Holm adjustment.
+
+\paragraph{Clock alignment.} Before 5 April 2021 the revised forecast origin is 10:15 WIB. It then follows the original afternoon schedule, allowing a buffer on days with shortened trading hours. The DNDF period is split at the methodology change. For the matched announcement analysis both baseline dates must agree and each subsequent pair through the specified horizon must fall on the same local date with Jakarta first. The estimates retain the original shock scaling.
+
+\IfFileExists{../outputs/recursive/robustness.tex}{\input{../outputs/recursive/robustness.tex}}{%
+\paragraph{Status.} The revised forecast scores, split-period estimates and chronology-matched regressions have not been evaluated on the original staged data in this edition. The 08:30 exercise uses neither the decomposed Fed shocks nor the afternoon forecast origin.}
+
+\end{document}
