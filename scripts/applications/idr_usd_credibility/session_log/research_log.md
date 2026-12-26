@@ -31,3 +31,27 @@
 - Outputs: data/staging/idr/cr/ (gitignored)
 - Decision: Stage under data/staging/idr/cr/ (source: user; confirmed by user). Rationale: Approved with the plan.
 - Flag: Central bank claims: none for China; India from October 2016; Russia ends January 2022; Czechia, Hungary and Poland end May 2025
+
+### 4: estimation (iteration 1, 2026-12-26T05:40:10Z)
+
+- Inputs: Specification committed in f92cc11; code unchanged since (session_log/spec_hashes.txt)
+- Outputs: Main tests: policy mix -0.3 (p 0.86); news at five days 0.46 (p 0.04); claims -0.2 points (p 0.76). Holm: 1.00, 0.13, 1.00
+- Flag: No lib function used: the panel projection with a restricted wild cluster bootstrap, placebo event study and panel DOLS are not in lib
+
+### 5: sensibility (iteration 1, 2026-12-26T05:40:10Z)
+
+- Inputs: Outputs of the three blocks
+- Outputs: outputs/posthoc.json
+- Decision: Two post hoc checks: other days in 2024-26 and the day before the baseline (source: data-driven; not separately confirmed). Rationale: A drifting rupiah or a leak could mimic a news effect; neither does on day one.
+- Decision: Report the one-day effect as secondary, not as the headline test (source: specification; not separately confirmed). Rationale: Five days was fixed as the main horizon; results do not change that.
+- Flag: Central bank claims have the wrong sign in the long-run model, not distinguishable from zero
+- Flag: BI claims on government barely grew in 2026, so the 2026 increases count as made with steady claims
+- Flag: Brazil supplies 48 of 116 increases with rising claims
+- Flag: The April 2026 MSCI notice has only 5 comparable placebo dates
+- Flag: Jakarta index fell about 12 percent on 16 October 2026; confirmed in press reports
+
+### 6: results (iteration 1, 2026-12-26T05:40:10Z)
+
+- Inputs: Outputs
+- Outputs: README.md, paper/paper.pdf (12 pages)
+- Flag: Full rerun reproduced every output file exactly; 6 study tests and the repository's documentation checks pass

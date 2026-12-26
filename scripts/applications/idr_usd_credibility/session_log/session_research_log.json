@@ -84,6 +84,58 @@
     "Central bank claims: none for China; India from October 2016; Russia ends January 2022; Czechia, Hungary and Poland end May 2025"
    ],
    "timestamp": "2026-12-26T05:33:51Z"
+  },
+  {
+   "stage": "4: estimation",
+   "iteration": 1,
+   "inputs": "Specification committed in f92cc11; code unchanged since (session_log/spec_hashes.txt)",
+   "outputs": "Main tests: policy mix -0.3 (p 0.86); news at five days 0.46 (p 0.04); claims -0.2 points (p 0.76). Holm: 1.00, 0.13, 1.00",
+   "decisions": [],
+   "flags": [
+    "No lib function used: the panel projection with a restricted wild cluster bootstrap, placebo event study and panel DOLS are not in lib"
+   ],
+   "timestamp": "2026-12-26T05:40:10Z"
+  },
+  {
+   "stage": "5: sensibility",
+   "iteration": 1,
+   "inputs": "Outputs of the three blocks",
+   "outputs": "outputs/posthoc.json",
+   "decisions": [
+    {
+     "description": "Two post hoc checks: other days in 2024-26 and the day before the baseline",
+     "knowledge_source": "data-driven",
+     "rationale": "A drifting rupiah or a leak could mimic a news effect; neither does on day one",
+     "human_confirmed": false,
+     "alternatives_considered": ""
+    },
+    {
+     "description": "Report the one-day effect as secondary, not as the headline test",
+     "knowledge_source": "specification",
+     "rationale": "Five days was fixed as the main horizon; results do not change that",
+     "human_confirmed": false,
+     "alternatives_considered": ""
+    }
+   ],
+   "flags": [
+    "Central bank claims have the wrong sign in the long-run model, not distinguishable from zero",
+    "BI claims on government barely grew in 2026, so the 2026 increases count as made with steady claims",
+    "Brazil supplies 48 of 116 increases with rising claims",
+    "The April 2026 MSCI notice has only 5 comparable placebo dates",
+    "Jakarta index fell about 12 percent on 16 October 2026; confirmed in press reports"
+   ],
+   "timestamp": "2026-12-26T05:40:10Z"
+  },
+  {
+   "stage": "6: results",
+   "iteration": 1,
+   "inputs": "Outputs",
+   "outputs": "README.md, paper/paper.pdf (12 pages)",
+   "decisions": [],
+   "flags": [
+    "Full rerun reproduced every output file exactly; 6 study tests and the repository's documentation checks pass"
+   ],
+   "timestamp": "2026-12-26T05:40:10Z"
   }
  ],
  "disposition_history": [],
