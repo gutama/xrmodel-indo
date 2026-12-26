@@ -1,0 +1,71 @@
+# What would make the rupiah appreciate? Specification fixed before estimation.
+id: idr_usd_appreciation_levers
+mode: C
+data:
+  staging: data/staging/idr/st
+  end: "2026-12-24"
+  # all quoted at the ECB fixing (about 14:15 Frankfurt), so windows line up
+  donors: [INR, PHP, THB, MYR, KRW, BRL, MXN, ZAR, PLN, HUF, CZK, ILS]
+  majors: [EUR, JPY, GBP, CAD, SEK, CHF]
+  excluded_currencies: {CNY: managed, TRY: "own inflation crisis", RUB: "sanctions, no ECB fixing"}
+
+block_a:            # how much of the fall is Indonesian?
+  beta_window: ["2015-01-01", "2023-12-31"]
+  split_from: "2023-12-29"
+  lags: 1           # one lag of each factor: rupiah trades onshore hours earlier
+  bootstrap: {reps: 1000, block_days: 20, seed: 4}
+  alternatives: {betas_from_2010: "2010-01-01", betas_from_2018: "2018-01-01"}
+  link_window: ["2014-02", "2026-12"]     # monthly, limited by public CDS
+
+block_b:            # did the measures work?
+  # day 0 = first ECB fixing after the news (Jakarta afternoon news precedes it);
+  # baseline = the fixing before. date = first public announcement unless noted.
+  measures:
+    dhe_2023:   {date: "2023-07-14", kind: retention, label: "Export retention 30%/3m", note: "PP 36/2023 signed 12 Jul, reported 14 Jul, in force 1 Aug"}
+    srbi_2023:  {date: "2023-08-24", kind: srbi, label: "SRBI announced", note: "first auction 15 Sep"}
+    hike_2023:  {date: "2023-10-19", kind: hike, label: "BI hike +25"}
+    hike_2024:  {date: "2024-04-24", kind: hike, label: "BI hike +25"}
+    dhe_2025:   {date: "2025-02-17", kind: retention, label: "Export retention 100%/12m", note: "PP 8/2025, in force 1 Mar; intentions known from January"}
+    # Corrected after review: PP 2/2026 (enacted 14 Jan, in force 26 Feb 2026) brought in the
+    # state-bank rule. The first run used PP 21/2026 (1 Jun), which mainly relaxed it.
+    dhe_2026:   {date: "2026-01-14", kind: retention, label: "Retention via state banks", note: "PP 2/2026 enacted and promulgated 14 Jan, in force 26 Feb; plan public from 8 Dec 2025"}
+    hike_2026a: {date: "2026-05-20", kind: hike, label: "BI hike +50"}
+    hike_2026b: {date: "2026-06-09", kind: hike, label: "BI off-cycle hike +25"}
+    hike_2026c: {date: "2026-06-18", kind: hike, label: "BI hike +25"}
+    hike_2026d: {date: "2026-11-18", kind: hike, label: "BI hike +25"}
+    hike_2026e: {date: "2026-12-16", kind: hike, label: "BI hike +25"}
+  packages:         # from first to last measure; read 20 and 60 days after the last
+    package_2023: {first: "2023-07-14", last: "2023-10-19", label: "2023 package"}
+    package_2026: {first: "2026-05-20", last: "2026-06-18", label: "2026 package"}
+  horizons: [1, 5, 20, 60]   # h = h-th fixing after the baseline
+  pre_days: 120
+  truncate_at_next_measure: true
+  headline_horizon: 20
+  estimator: "synthetic difference-in-differences (Arkhangelsky et al. 2021), effect at day h"
+  check: "synthetic control on the path relative to baseline"
+  placebo_time: {start: "2010-07-01", end: "2023-07-13", step_days: 3}
+  # primary p-value: share of placebo dates with a studentised effect as low
+  # (one-sided: appreciation) among dates after similar pressure
+  pressure_match: {lookback_days: 20, half_width_sd: 0.5}
+  pooled: {horizons: [5, 20], groups: {hikes: [hike], retention: [retention], all: [hike, retention, srbi]}, draws: 5000, seed: 11}
+  multiplicity: "Holm over the eleven measures at each measure's longest horizon up to 20 days"
+
+block_c:            # what moves the equilibrium?
+  countries: [IDN, IND, PHL, THA, MYS, KOR, CHN, BRA, MEX, ZAF, CHL, COL, PER, POL, HUN, CZE, TUR, RUS, ISR]
+  sample: [2000, 2025]
+  dependent: "100*log BIS broad real effective exchange rate, annual mean (up = appreciation)"
+  regressors:
+    ctot: "100*log IMF commodity terms of trade (GDP-weighted), annual mean"
+    prod: "100*log GDP per capita, PPP"
+    nfa_l1: "net foreign assets, % of GDP, end of previous year"
+    debt_l1: "general government gross debt, % of GDP, previous year"
+    open_l1: "exports plus imports, % of GDP, previous year"
+  fixed_effects: [country, year]     # year effects make every variable relative to the panel
+  estimator: "panel DOLS, one lead and lag of differences"
+  check: "pooled mean group, ARDL(1,1), data demeaned by year"
+  expected_signs: {ctot: 1, prod: 1, nfa_l1: 1, debt_l1: -1, open_l1: -1}
+  bootstrap: {reps: 1000, seed: 7, unit: country}
+  cointegration_test: {reps: 499, seed: 9}
+  min_years_country_dynamics: 15   # for PMG and residual unit-root tests
+  scenarios: {ctot: 10, prod: 10, nfa_l1: 10, debt_l1: -10, open_l1: 10}
+inference_level: 0.90

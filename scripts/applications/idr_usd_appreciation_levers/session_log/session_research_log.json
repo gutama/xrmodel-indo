@@ -1,0 +1,232 @@
+{
+ "entries": [
+  {
+   "stage": "0b-1: triage and model selection",
+   "iteration": 1,
+   "inputs": "Request: make a new research to strengthen USD/IDR and make it appreciate",
+   "outputs": "Mode C, three-part design",
+   "decisions": [
+    {
+     "description": "Read as rupiah appreciation (USD/IDR falling); the paper asks which levers work, not a predetermined answer",
+     "knowledge_source": "user",
+     "rationale": "The request says appreciate",
+     "human_confirmed": true,
+     "alternatives_considered": ""
+    },
+    {
+     "description": "Parts A diagnosis, B synthetic DiD of measures, C panel equilibrium exchange rate",
+     "knowledge_source": "parametric (no dictionary match)",
+     "rationale": "Papers 1-3 did not evaluate specific measures or the long-run anchor",
+     "human_confirmed": true,
+     "alternatives_considered": "B only; C only"
+    }
+   ],
+   "flags": [
+    "Stages 0-3 entries were written to the log after estimation because the log helper failed; the design they describe is in commit 19ac33f, made before estimation."
+   ],
+   "timestamp": "2026-12-26T04:09:12Z"
+  },
+  {
+   "stage": "2: specification",
+   "iteration": 1,
+   "inputs": "Approved design; dates checked in public sources",
+   "outputs": "config.yaml, code hashed before any estimate: 3cd22b6109badfb6 config.yaml; f240f3b0e7c971fb common.py; 8d3265a0bc7a907f block_a_diagnosis.py; fcd1ab03f55cc01f block_b_measures.py; fc79299ea511b76c block_c_anchor.py; f7646abed423b265 fetch_data.py",
+   "decisions": [
+    {
+     "description": "Eleven measures. Three added to the approved list before estimation: SRBI dated at its 24 Aug 2023 announcement; PP 21/2026 retention via state banks (in force 1 Jun 2026); the 16 Dec 2026 hike",
+     "knowledge_source": "data-driven",
+     "rationale": "Found while verifying dates; same class of measure",
+     "human_confirmed": false,
+     "alternatives_considered": ""
+    },
+    {
+     "description": "Twelve donors quoted at the ECB fixing instead of all 20 currencies",
+     "knowledge_source": "knowledge base (paper 2)",
+     "rationale": "Same quotation instant as the rupiah; CNY, TRY, RUB excluded",
+     "human_confirmed": false,
+     "alternatives_considered": ""
+    },
+    {
+     "description": "Inference: placebo dates 2010-2023 after similar 20-day pressure; Holm across measures; pooled tests",
+     "knowledge_source": "parametric",
+     "rationale": "Measures are adopted when the rupiah is weak, so ordinary dates are the wrong comparison",
+     "human_confirmed": false,
+     "alternatives_considered": ""
+    },
+    {
+     "description": "Panel DOLS with country and year effects, lagged stock variables, 19 countries 2000-2025; PMG check",
+     "knowledge_source": "parametric",
+     "rationale": "Year effects replace partner weighting; lags limit valuation feedback",
+     "human_confirmed": false,
+     "alternatives_considered": "Partner-weighted fundamentals"
+    }
+   ],
+   "flags": [
+    "The analyst knew the rupiah's level path 2019-2026 and the policy dates when writing the design, but had computed no effect."
+   ],
+   "timestamp": "2026-12-26T04:09:12Z"
+  },
+  {
+   "stage": "3: data",
+   "iteration": 1,
+   "inputs": "BIS bulk files, IMF, World Bank, EWN Oct 2026, FRED; public CDS staged for paper 1",
+   "outputs": "data/staging/idr/st/ (gitignored); daily to 2026-12-21, REER to 2026-11, annual to 2025",
+   "decisions": [
+    {
+     "description": "Store under data/staging/idr/st/, recipe fetch_data.py kept in the application",
+     "knowledge_source": "user",
+     "rationale": "Approved with the design",
+     "human_confirmed": true,
+     "alternatives_considered": ""
+    }
+   ],
+   "flags": [
+    "BIS query API returned 503; bulk files used",
+    "Korean debt starts 2011 in the IMF source, Chinese net foreign assets or debt 2004: unbalanced panel",
+    "Public CDS ends May 2026"
+   ],
+   "timestamp": "2026-12-26T04:09:12Z"
+  },
+  {
+   "stage": "4: estimation",
+   "iteration": 1,
+   "inputs": "Blocks A, B, C as committed",
+   "outputs": "outputs/a_*, b_*, c_*; 5 simulated-data tests pass; no lib function used (no panel DOLS, pooled mean group or synthetic DiD in lib)",
+   "decisions": [],
+   "flags": [
+    "Files unchanged since commit 19ac33f (hashes match)"
+   ],
+   "code_path": "replicate.py",
+   "timestamp": "2026-12-26T04:09:12Z"
+  },
+  {
+   "stage": "5: sensibility",
+   "iteration": 1,
+   "inputs": "First-pass results",
+   "outputs": "Baseline kept; no sensibility-driven revision of the main estimates; block_d_posthoc.py added",
+   "decisions": [
+    {
+     "description": "Regional factor for India and the Philippines",
+     "knowledge_source": "post hoc",
+     "rationale": "Peers have large own parts too",
+     "human_confirmed": false
+    },
+    {
+     "description": "Packages compared with all placebo dates",
+     "knowledge_source": "post hoc",
+     "rationale": "Only 2 pressure-matched dates in 2026",
+     "human_confirmed": false
+    },
+    {
+     "description": "Terms-of-trade illustration 10 -> 2 points",
+     "knowledge_source": "post hoc",
+     "rationale": "10 points is about 10% of GDP",
+     "human_confirmed": false
+    },
+    {
+     "description": "Six BI rate cuts tested; eleven variants of the gap",
+     "knowledge_source": "post hoc",
+     "rationale": "Own part grew while BI cut; undervaluation needs robustness",
+     "human_confirmed": false
+    }
+   ],
+   "flags": [
+    "SDID point estimates include part of the pre-measure weakening; placebo bands allow for it",
+    "Retention estimates have the wrong sign, confounded by April 2025",
+    "SDID and synthetic control disagree at 60 days after June 2026",
+    "Resampling bands of all long-run coefficients include zero"
+   ],
+   "timestamp": "2026-12-26T04:09:12Z"
+  },
+  {
+   "stage": "6: results",
+   "iteration": 1,
+   "inputs": "outputs/",
+   "outputs": "paper/paper.pdf (12 pages), README.md; full rerun reproduces every number; no HTML report (paper is the agreed output)",
+   "decisions": [],
+   "flags": [
+    "Stage 7 disposition awaits the user"
+   ],
+   "timestamp": "2026-12-26T04:09:12Z"
+  },
+  {
+   "stage": "7: disposition and tool review",
+   "iteration": 1,
+   "inputs": "User accepted the results and asked for a pull request",
+   "outputs": "Run closed",
+   "decisions": [
+    {
+     "description": "Save as application; no dictionary entry",
+     "knowledge_source": "user",
+     "rationale": "Novel Mode C design with no source paper",
+     "human_confirmed": true
+    },
+    {
+     "description": "Queue sdid and panel_dols_pmg for possible promotion; keep all other helpers ad hoc; scripts/lib unchanged",
+     "knowledge_source": "parametric",
+     "rationale": "Generic estimators missing from lib",
+     "human_confirmed": false
+    }
+   ],
+   "flags": [],
+   "timestamp": "2026-12-26T04:10:06Z"
+  },
+  {
+   "stage": "4-6: revision after PR review",
+   "iteration": 2,
+   "inputs": "Review on gutama/xrmodel-indo#4; JDIH Kemenkeu pages for PP 2/2026 and PP 21/2026; BI release of 9 June 2026",
+   "outputs": "Blocks rerun, paper rebuilt (13 pages), README updated",
+   "decisions": [
+    {
+     "description": "Replace PP 21/2026 with PP 2/2026, dated at enactment (14 Jan 2026)",
+     "knowledge_source": "user",
+     "rationale": "First run used the wrong regulation; enactment matches the earlier steps. In-force dating gives -3.3 at 20 days, Holm p 0.07, reported in the paper; the user chose after seeing both",
+     "human_confirmed": true
+    },
+    {
+     "description": "2026 package starts 20 May instead of 6 May; pressure-matched placebos used again",
+     "knowledge_source": "user",
+     "rationale": "Follows from the event correction",
+     "human_confirmed": true
+    },
+    {
+     "description": "Baseline-anchored estimates, 80% power threshold, wider gap band, subset-consistent latest gap, concentrated PMG standard errors, lag in the regional split, bootstrap off-by-one, CDS download",
+     "knowledge_source": "user",
+     "rationale": "Review findings, each reproduced before being accepted",
+     "human_confirmed": true
+    },
+    {
+     "description": "Keep differences within 2000-2025 as baseline; report 1998 start as a variant",
+     "knowledge_source": "parametric",
+     "rationale": "Pre-specified choice is not changed by results",
+     "human_confirmed": false
+    }
+   ],
+   "flags": [
+    "Turkey's adjustment coefficient is positive (+0.02)",
+    "Pooled bands draw placebos independently across overlapping windows; noted, not changed",
+    "The regulations were read as JDIH summary pages, not the full legal text"
+   ],
+   "timestamp": "2026-12-26T04:52:36Z"
+  }
+ ],
+ "disposition_history": [
+  {
+   "decision": "save_as_application",
+   "decided_at": "2026-12-26T04:10:06Z",
+   "destination": "scripts/applications/idr_usd_appreciation_levers/",
+   "rationale": "Mode C novel specification; checks passed",
+   "dictionary_entry_updated": false,
+   "prior_runs": []
+  }
+ ],
+ "version_history": [
+  {
+   "version": "v2",
+   "created": "2026-12-26",
+   "status": "closed",
+   "reason": "Corrections after review of gutama/xrmodel-indo#4"
+  }
+ ],
+ "branches": {}
+}
