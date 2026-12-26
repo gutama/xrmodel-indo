@@ -13,7 +13,8 @@
   7
  ],
  "next_action": "none (closed)",
- "updated_at": "2026-12-26T04:10:06Z",
+ "updated_at": "2026-12-26T04:50:58Z",
  "disposition": "save_as_application",
- "version": "v1"
+ "version": "v2",
+ "script_dir": "scripts/applications/idr_usd_appreciation_levers/"
 }

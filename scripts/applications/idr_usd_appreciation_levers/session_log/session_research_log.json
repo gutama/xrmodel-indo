@@ -170,6 +170,44 @@
    ],
    "flags": [],
    "timestamp": "2026-12-26T04:10:06Z"
+  },
+  {
+   "stage": "4-6: revision after PR review",
+   "iteration": 2,
+   "inputs": "Review on gutama/xrmodel-indo#4; JDIH Kemenkeu pages for PP 2/2026 and PP 21/2026; BI release of 9 June 2026",
+   "outputs": "Blocks rerun, paper rebuilt (13 pages), README updated",
+   "decisions": [
+    {
+     "description": "Replace PP 21/2026 with PP 2/2026, dated at enactment (14 Jan 2026)",
+     "knowledge_source": "user",
+     "rationale": "First run used the wrong regulation; enactment matches the earlier steps. In-force dating gives -3.3 at 20 days, Holm p 0.07, reported in the paper; the user chose after seeing both",
+     "human_confirmed": true
+    },
+    {
+     "description": "2026 package starts 20 May instead of 6 May; pressure-matched placebos used again",
+     "knowledge_source": "user",
+     "rationale": "Follows from the event correction",
+     "human_confirmed": true
+    },
+    {
+     "description": "Baseline-anchored estimates, 80% power threshold, wider gap band, subset-consistent latest gap, concentrated PMG standard errors, lag in the regional split, bootstrap off-by-one, CDS download",
+     "knowledge_source": "user",
+     "rationale": "Review findings, each reproduced before being accepted",
+     "human_confirmed": true
+    },
+    {
+     "description": "Keep differences within 2000-2025 as baseline; report 1998 start as a variant",
+     "knowledge_source": "parametric",
+     "rationale": "Pre-specified choice is not changed by results",
+     "human_confirmed": false
+    }
+   ],
+   "flags": [
+    "Turkey's adjustment coefficient is positive (+0.02)",
+    "Pooled bands draw placebos independently across overlapping windows; noted, not changed",
+    "The regulations were read as JDIH summary pages, not the full legal text"
+   ],
+   "timestamp": "2026-12-26T04:52:36Z"
   }
  ],
  "disposition_history": [
@@ -182,6 +220,13 @@
    "prior_runs": []
   }
  ],
- "version_history": [],
+ "version_history": [
+  {
+   "version": "v2",
+   "created": "2026-12-26",
+   "status": "closed",
+   "reason": "Corrections after review of gutama/xrmodel-indo#4"
+  }
+ ],
  "branches": {}
 }

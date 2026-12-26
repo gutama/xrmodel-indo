@@ -1,5 +1,9 @@
 # Research log: what would make the rupiah appreciate?
 
+## Versions
+
+- **v2** (2026-12-26): closed
+
 ## Decisions by stage
 
 ### 0b-1: triage and model selection (iteration 1, 2026-12-26T04:09:12Z)
@@ -61,6 +65,18 @@
 - Outputs: Run closed
 - Decision: Save as application; no dictionary entry (source: user; confirmed by user). Rationale: Novel Mode C design with no source paper.
 - Decision: Queue sdid and panel_dols_pmg for possible promotion; keep all other helpers ad hoc; scripts/lib unchanged (source: parametric; not separately confirmed). Rationale: Generic estimators missing from lib.
+
+### 4-6: revision after PR review (iteration 2, 2026-12-26T04:52:36Z)
+
+- Inputs: Review on gutama/xrmodel-indo#4; JDIH Kemenkeu pages for PP 2/2026 and PP 21/2026; BI release of 9 June 2026
+- Outputs: Blocks rerun, paper rebuilt (13 pages), README updated
+- Decision: Replace PP 21/2026 with PP 2/2026, dated at enactment (14 Jan 2026) (source: user; confirmed by user). Rationale: First run used the wrong regulation; enactment matches the earlier steps. In-force dating gives -3.3 at 20 days, Holm p 0.07, reported in the paper; the user chose after seeing both.
+- Decision: 2026 package starts 20 May instead of 6 May; pressure-matched placebos used again (source: user; confirmed by user). Rationale: Follows from the event correction.
+- Decision: Baseline-anchored estimates, 80% power threshold, wider gap band, subset-consistent latest gap, concentrated PMG standard errors, lag in the regional split, bootstrap off-by-one, CDS download (source: user; confirmed by user). Rationale: Review findings, each reproduced before being accepted.
+- Decision: Keep differences within 2000-2025 as baseline; report 1998 start as a variant (source: parametric; not separately confirmed). Rationale: Pre-specified choice is not changed by results.
+- Flag: Turkey's adjustment coefficient is positive (+0.02)
+- Flag: Pooled bands draw placebos independently across overlapping windows; noted, not changed
+- Flag: The regulations were read as JDIH summary pages, not the full legal text
 
 ## Disposition
 
