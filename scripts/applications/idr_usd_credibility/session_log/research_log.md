@@ -2,7 +2,7 @@
 
 ## Versions
 
-- **v1** (2026-12-26): open
+- **v1** (2026-12-26): closed
 
 ## Decisions by stage
 
@@ -55,3 +55,13 @@
 - Inputs: Outputs
 - Outputs: README.md, paper/paper.pdf (12 pages)
 - Flag: Full rerun reproduced every output file exactly; 6 study tests and the repository's documentation checks pass
+
+### 7: disposition (iteration 1, 2026-12-26T06:09:48Z)
+
+- Inputs: User approved the proposal
+- Outputs: Saved as application; pull request to main
+- Decision: Save as application (source: user; confirmed by user). Rationale: Mode C novel specification; checks passed.
+
+## Disposition
+
+- save_as_application (2026-12-26T06:09:48Z): Mode C novel specification; checks passed

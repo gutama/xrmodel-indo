@@ -136,14 +136,40 @@
     "Full rerun reproduced every output file exactly; 6 study tests and the repository's documentation checks pass"
    ],
    "timestamp": "2026-12-26T05:40:10Z"
+  },
+  {
+   "stage": "7: disposition",
+   "iteration": 1,
+   "inputs": "User approved the proposal",
+   "outputs": "Saved as application; pull request to main",
+   "decisions": [
+    {
+     "description": "Save as application",
+     "knowledge_source": "user",
+     "rationale": "Mode C novel specification; checks passed",
+     "human_confirmed": true,
+     "alternatives_considered": ""
+    }
+   ],
+   "flags": [],
+   "timestamp": "2026-12-26T06:09:48Z"
   }
  ],
- "disposition_history": [],
+ "disposition_history": [
+  {
+   "decision": "save_as_application",
+   "destination": "scripts/applications/idr_usd_credibility/",
+   "rationale": "Mode C novel specification; checks passed",
+   "decided_at": "2026-12-26T06:09:48Z",
+   "dictionary_entry_updated": false,
+   "prior_runs": []
+  }
+ ],
  "version_history": [
   {
    "version": "v1",
    "created": "2026-12-26",
-   "status": "open",
+   "status": "closed",
    "reason": "First version"
   }
  ],
