@@ -55,3 +55,13 @@
 - Outputs: paper/paper.pdf (12 pages), README.md; full rerun reproduces every number; no HTML report (paper is the agreed output)
 - Flag: Stage 7 disposition awaits the user
 
+### 7: disposition and tool review (iteration 1, 2026-12-26T04:10:06Z)
+
+- Inputs: User accepted the results and asked for a pull request
+- Outputs: Run closed
+- Decision: Save as application; no dictionary entry (source: user; confirmed by user). Rationale: Novel Mode C design with no source paper.
+- Decision: Queue sdid and panel_dols_pmg for possible promotion; keep all other helpers ad hoc; scripts/lib unchanged (source: parametric; not separately confirmed). Rationale: Generic estimators missing from lib.
+
+## Disposition
+
+- save_as_application (2026-12-26T04:10:06Z): Mode C novel specification; checks passed

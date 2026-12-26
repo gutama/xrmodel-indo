@@ -148,9 +148,40 @@
     "Stage 7 disposition awaits the user"
    ],
    "timestamp": "2026-12-26T04:09:12Z"
+  },
+  {
+   "stage": "7: disposition and tool review",
+   "iteration": 1,
+   "inputs": "User accepted the results and asked for a pull request",
+   "outputs": "Run closed",
+   "decisions": [
+    {
+     "description": "Save as application; no dictionary entry",
+     "knowledge_source": "user",
+     "rationale": "Novel Mode C design with no source paper",
+     "human_confirmed": true
+    },
+    {
+     "description": "Queue sdid and panel_dols_pmg for possible promotion; keep all other helpers ad hoc; scripts/lib unchanged",
+     "knowledge_source": "parametric",
+     "rationale": "Generic estimators missing from lib",
+     "human_confirmed": false
+    }
+   ],
+   "flags": [],
+   "timestamp": "2026-12-26T04:10:06Z"
   }
  ],
- "disposition_history": [],
+ "disposition_history": [
+  {
+   "decision": "save_as_application",
+   "decided_at": "2026-12-26T04:10:06Z",
+   "destination": "scripts/applications/idr_usd_appreciation_levers/",
+   "rationale": "Mode C novel specification; checks passed",
+   "dictionary_entry_updated": false,
+   "prior_runs": []
+  }
+ ],
  "version_history": [],
  "branches": {}
 }
