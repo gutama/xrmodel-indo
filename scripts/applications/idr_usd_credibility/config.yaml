@@ -1,10 +1,12 @@
 # Policy mix, credibility and the rupiah. Specification fixed before estimation.
+# Blocks 1 and 3 were redrawn after a precision check that used no estimates
+# (session_log/design_precision.md); the author approved the changes.
 id: idr_usd_credibility
 mode: C
 data: {staging: data/staging/idr/cr, end: "2026-12-24"}
 countries: [IDN, IND, PHL, THA, MYS, KOR, CHN, BRA, MEX, ZAF, CHL, COL, PER, POL, HUN, CZE, TUR, RUS, ISR]
 
-block_1:            # does the policy mix matter for what follows a rate increase under pressure?
+block_1:            # does the policy mix matter for what follows a rate increase?
   sample_start: "2002-01"
   outcome: "100*log local currency per USD, monthly average, month t+h minus month t-1 (positive = weaker)"
   hike: "end-of-month policy rate up by at least min_hike percentage points in month t"
@@ -18,7 +20,8 @@ block_1:            # does the policy mix matter for what follows a rate increas
   controls: [dep1, dep3, dep12, infl_l1, rate_l1]
   fixed_effects: [country, month]
   horizons: [1, 3, 6, 9, 12]
-  primary: {h: 6, parameter: "hike under pressure with rising claims minus hike under pressure without"}
+  primary: {h: 6, parameter: "hike with rising claims minus hike without, all months, allowing hikes under pressure to differ"}
+  secondary: "same contrast among hikes under pressure only; reported as imprecise (detects about 8 points)"
   inference: "clustered by country; restricted wild cluster bootstrap-t, Rademacher; two-sided"
   wild: {reps: 4999, seed: 21}
   power: {reps: 1000, seed: 22, max_mde: 5.0}     # stop rule: 80 percent power effect above 5 log points
@@ -70,19 +73,20 @@ block_2:            # did credibility news move the rupiah?
 block_3:            # do institutions account for the undervaluation?
   sample: [2000, 2025]
   base: [ctot, prod, nfa_l1, debt_l1, open_l1]
-  add: [ge_l1, claims_l1]          # government effectiveness (x100); central bank claims on government, % of GDP
+  add: [claims_l1]                 # central bank claims on central government, % of GDP
   estimator: "panel DOLS of the fourth study; both models on the observations of the larger one"
-  primary: {parameter: "change in Indonesia's 2025 gap when the two variables are added", test: "two-sided, country bootstrap"}
+  primary: {parameter: "change in Indonesia's 2025 gap when central bank claims are added", test: "two-sided, country bootstrap"}
   bootstrap: {reps: 2000, seed: 24}
   expected_signs: {ge_l1: 1, claims_l1: -1}
-  # reading: a smaller gap means weak institutions lower the rupiah's long-run value;
+  # reading: a smaller gap means the variable lowers the rupiah's long-run value;
   # it does not mean the rupiah is due to rise
+  # governance variants are descriptive: the design cannot test them (detects 9 to 17 points)
   variants:
     ge_only_all_countries: {add: [ge_l1]}
-    claims_only: {add: [claims_l1]}
+    ge_and_claims: {add: [ge_l1, claims_l1]}
     wgi_average: {add: [wgi_l1, claims_l1]}
     plus_fiscal: {add: [ge_l1, claims_l1, rev_l1, bal_l1]}
-    no_TUR_RUS: {add: [ge_l1, claims_l1], drop: [TUR, RUS]}
+    no_TUR_RUS: {add: [claims_l1], drop: [TUR, RUS]}
 
 multiplicity: "Holm over the three primary tests"
 inference_level: 0.90

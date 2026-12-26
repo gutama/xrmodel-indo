@@ -1,4 +1,4 @@
-"""Block 1: what follows a rate increase under pressure, by policy mix?
+"""Block 1: what follows a rate increase, by policy mix?
 
 Panel local projections with country and month effects. Positive = weaker currency.
 """
@@ -15,7 +15,6 @@ import pandas as pd
 import base as Z
 
 B = Z.CFG["block_1"]
-CELLS = ["hPR", "hPS", "hQR", "hQS"]          # hike x (pressure, quiet) x (claims rising, steady)
 
 
 def build(p: pd.DataFrame, opt: dict | None = None) -> pd.DataFrame:
@@ -48,9 +47,11 @@ def build(p: pd.DataFrame, opt: dict | None = None) -> pd.DataFrame:
     return p[p.date >= pd.Timestamp(o["start"])].dropna(subset=["H", "R", "P", *B["controls"]]).reset_index(drop=True)
 
 
-def cells(d: pd.DataFrame, H=None, R=None) -> np.ndarray:
-    """Contrast first: pressure hike x rising; then the remaining regressors."""
+def cells(d: pd.DataFrame, H=None, R=None, scope="all") -> np.ndarray:
+    """Contrast (hike x rising) first, hike second; over all months or under pressure only."""
     H, R, P = d.H.to_numpy() if H is None else H, d.R.to_numpy() if R is None else R, d.P.to_numpy()
+    if scope == "all":
+        return np.c_[H * R, H, H * P, P * R, P, R]
     return np.c_[H * P * R, H * P, H * (1 - P) * R, H * (1 - P), P * R, P, R]
 
 
@@ -63,9 +64,9 @@ def basis(A):
     return u[:, s > 1e-9 * s[0]]
 
 
-def fit(d: pd.DataFrame, h: int, reps: int, seed: int) -> dict:
+def fit(d: pd.DataFrame, h: int, reps: int, seed: int, scope="all") -> dict:
     e = d.dropna(subset=[f"y{h}"]).reset_index(drop=True)
-    y, X = e[f"y{h}"].to_numpy(), cells(e)
+    y, X = e[f"y{h}"].to_numpy(), cells(e, scope=scope)
     Q0 = basis(dummies(e))
     r = lambda M, Q: M - Q @ (Q.T @ M)
     Xr, yr = r(X, Q0), r(y, Q0)
@@ -92,10 +93,10 @@ def fit(d: pd.DataFrame, h: int, reps: int, seed: int) -> dict:
         s = np.zeros((G, 500))
         np.add.at(s, ids, x[:, None] * us)
         t.append(ths / (np.sqrt(G / (G - 1)) * np.sqrt((s ** 2).sum(0)) / xx))
-    out = {"h": h, "n": len(e), "clusters": int(G), "theta": th, "se": se, "hike_steady": b[1], "hike_steady_se": np.sqrt(V[1, 1]), "hike_rising": b[0] + b[1],
-           "hike_rising_se": np.sqrt(V[0, 0] + V[1, 1] + 2 * V[0, 1]), "quiet_rising": b[2] + b[3], "quiet_steady": b[3],
-           "n_PR": int(((e.H > 0) & (e.P == 1) & (e.R == 1)).sum()), "n_PS": int(((e.H > 0) & (e.P == 1) & (e.R == 0)).sum()),
-           "c_PR": int(e.iso[(e.H > 0) & (e.P == 1) & (e.R == 1)].nunique())}
+    k = (e.H > 0) & ((e.P == 1) | (scope == "all"))
+    out = {"scope": scope, "h": h, "n": len(e), "clusters": int(G), "theta": th, "se": se, "hike_steady": b[1], "hike_steady_se": np.sqrt(V[1, 1]), "hike_rising": b[0] + b[1],
+           "hike_rising_se": np.sqrt(V[0, 0] + V[1, 1] + 2 * V[0, 1]),
+           "n_rising": int((k & (e.R == 1)).sum()), "n_steady": int((k & (e.R == 0)).sum()), "c_rising": int(e.iso[k & (e.R == 1)].nunique())}
     if reps:
         t = np.concatenate(t)[:reps]
         q = np.quantile(np.abs(t), .9)
@@ -103,7 +104,7 @@ def fit(d: pd.DataFrame, h: int, reps: int, seed: int) -> dict:
     return out
 
 
-def placebo(d: pd.DataFrame, h: int, reps: int, seed: int) -> np.ndarray:
+def placebo(d: pd.DataFrame, h: int, reps: int, seed: int, scope="all") -> np.ndarray:
     """Contrast after shifting each country's (hike, mix) history by a random number of months."""
     e = d.dropna(subset=[f"y{h}"]).reset_index(drop=True)
     Q0 = basis(dummies(e))
@@ -118,7 +119,7 @@ def placebo(d: pd.DataFrame, h: int, reps: int, seed: int) -> np.ndarray:
         for i in G:
             k = rng.integers(12, max(13, len(i) - 12))
             H[i], R[i] = np.roll(H0[i], k), np.roll(R0[i], k)
-        X = cells(e, H, R)
+        X = cells(e, H, R, scope)
         X = X - Q0 @ (Q0.T @ X)
         out.append(np.linalg.lstsq(X, yr, rcond=None)[0][0])
     return np.array(out)
@@ -132,7 +133,7 @@ def main():
     p = load()
     d = build(p)
     w = B["wild"]
-    pd.DataFrame([fit(d, h, w["reps"], w["seed"]) for h in B["horizons"]]).to_csv(Z.OUT / "b1_main.csv", index=False)
+    pd.DataFrame([fit(d, h, w["reps"], w["seed"], s) for s in ("all", "pressure") for h in B["horizons"]]).to_csv(Z.OUT / "b1_main.csv", index=False)
     h = B["primary"]["h"]
     V = [{"variant": k, **fit(build(p, o), h, w["reps"], w["seed"])} for k, o in B["variants"].items()]
     pd.DataFrame(V).to_csv(Z.OUT / "b1_variants.csv", index=False)
@@ -143,7 +144,7 @@ def main():
     json.dump({"p_shift": Z.pval(main_, pl), "shift_sd": float(pl.std())}, open(Z.OUT / "b1_shift.json", "w"))
     i = d[(d.iso == "IDN") & (d.date >= "2025-01-01")]
     i[["date", "H", "P", "R", "mix", "rate"]].to_csv(Z.OUT / "b1_indonesia.csv", index=False)
-    d[(d.H > 0) & (d.P == 1)][["iso", "date", "R", "mix", *[f"y{k}" for k in B["horizons"]]]].to_csv(Z.OUT / "b1_episodes.csv", index=False)
+    d[d.H > 0][["iso", "date", "P", "R", "mix", *[f"y{k}" for k in B["horizons"]]]].to_csv(Z.OUT / "b1_episodes.csv", index=False)
 
 
 if __name__ == "__main__":

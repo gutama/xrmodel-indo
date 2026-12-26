@@ -19,11 +19,16 @@ import block3_gap as B3
 d = B1.build(B1.load())
 b = B1.B
 e = d.dropna(subset=[f"y{b['primary']['h']}"])
-pl = B1.placebo(d, b["primary"]["h"], b["power"]["reps"], b["power"]["seed"])
-q = np.quantile(pl, [.025, .2, .975])
+def mde(scope):
+    pl = B1.placebo(d, b["primary"]["h"], b["power"]["reps"], b["power"]["seed"], scope)
+    q = np.quantile(pl, [.025, .2, .975])
+    return float(pl.std()), float(q[2] - q[1])
+
+
+(sd, all_), (_, prs) = mde("all"), mde("pressure")
 m1 = {"rows": len(e), "countries": int(e.iso.nunique()), "pressure_months": int(e.P.sum()), "hikes": int((e.H > 0).sum()),
       "hikes_pressure_rising": int(((e.H > 0) & (e.P == 1) & (e.R == 1)).sum()), "hikes_pressure_steady": int(((e.H > 0) & (e.P == 1) & (e.R == 0)).sum()),
-      "placebo_sd": float(pl.std()), "mde80": float(q[2] - q[1]), "max_mde": b["power"]["max_mde"]}
+      "hikes_rising": int(((e.H > 0) & (e.R == 1)).sum()), "placebo_sd": sd, "mde80": all_, "mde80_pressure_only": prs, "max_mde": b["power"]["max_mde"]}
 m1["proceed"] = m1["mde80"] <= m1["max_mde"]
 X = B2.frame()
 P = B2.placebos(X.to_numpy(), X.index)

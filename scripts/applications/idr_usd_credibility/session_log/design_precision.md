@@ -24,4 +24,10 @@ Alternatives (300 placebo histories or 200 resamples each):
 | Block 3, government effectiveness only, 19 countries | 8.7 | |
 | Block 3, both, without Turkey and Russia | 6.5 | |
 
-Status: stopped, waiting for the author's choice.
+
+## Decision (author, 26 December 2026, before any estimate)
+
+Block 1 compares all rate increases; the pressure-only contrast is reported as
+imprecise. Block 3 tests central bank claims only; governance is descriptive.
+Final precision (`power_final.json`, 1,000 placebo histories; 500 resamples): block 1
+3.3 points, block 1 under pressure 7.9, block 2 0.6 points, block 3 3.6 points.

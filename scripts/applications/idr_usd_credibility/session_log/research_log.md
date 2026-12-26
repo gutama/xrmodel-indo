@@ -1,0 +1,33 @@
+# Research log: policy mix, credibility and the rupiah
+
+## Versions
+
+- **v1** (2026-12-26): open
+
+## Decisions by stage
+
+### 0b-1: triage and model selection (iteration 1, 2026-12-26T05:33:51Z)
+
+- Inputs: Draft plan pasted by the user; revised plan approved
+- Outputs: Mode C, three blocks, one primary test each
+- Decision: Panel local projections, event study, panel DOLS (source: parametric (no dictionary match); confirmed by user). Rationale: Each block answers one question left open by the fourth study.
+
+### 2: specification (iteration 1, 2026-12-26T05:33:51Z)
+
+- Inputs: Approved plan; event dates checked in public sources
+- Outputs: config.yaml, code and simulated-data tests; session_log/design_precision.md
+- Decision: Block 1 compares all rate increases, not only those under pressure (source: user; confirmed by user). Rationale: As first drafted it detected 7.9 points against a preset limit of 5.
+- Decision: Block 3 tests central bank claims only; governance descriptive (source: user; confirmed by user). Rationale: The joint test detected only 17 points.
+- Decision: Pressure defined by each currency's own standard deviation instead of a fixed 5 percent (source: parametric; not separately confirmed). Rationale: A fixed cut-off would select the most volatile currencies; set before any estimate.
+- Decision: Nine adverse and eight neutral events chosen by a fixed rule; two-sided tests (source: parametric; not separately confirmed). Rationale: Avoids choosing events by the market's reaction.
+- Decision: Block 2 uses the baseline-anchored estimator (source: parametric; not separately confirmed). Rationale: It was the preferred reading after review of the fourth study.
+- Flag: Some press reports read while checking dates mentioned market reactions to a few events before the list was fixed.
+- Flag: The rupiah's level path and the fourth study's 2025 gap were known when the design was written.
+- Flag: No estimate was computed before this commit.
+
+### 3: data (iteration 1, 2026-12-26T05:33:51Z)
+
+- Inputs: BIS, IMF, World Bank, External Wealth of Nations, Yahoo Finance
+- Outputs: data/staging/idr/cr/ (gitignored)
+- Decision: Stage under data/staging/idr/cr/ (source: user; confirmed by user). Rationale: Approved with the plan.
+- Flag: Central bank claims: none for China; India from October 2016; Russia ends January 2022; Czechia, Hungary and Poland end May 2025

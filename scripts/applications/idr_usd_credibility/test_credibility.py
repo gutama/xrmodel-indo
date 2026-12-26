@@ -58,15 +58,22 @@ class T(unittest.TestCase):
 
     def test_contrast_matches_dummy_ols(self):
         d = B1.build(monthly(np.random.default_rng(2), G=6))
-        f = B1.fit(d, 3, 0, 0)
+        f = B1.fit(d, 3, 0, 0, "pressure")
         e = d.dropna(subset=["y3"])
-        X = np.c_[B1.cells(e), B1.dummies(e)]
+        X = np.c_[B1.cells(e, scope="pressure"), B1.dummies(e)]
         b = np.linalg.lstsq(X, e.y3.to_numpy(), rcond=None)[0]
         self.assertAlmostEqual(f["theta"], b[0], places=6)
         self.assertAlmostEqual(f["hike_rising"], b[0] + b[1], places=6)
 
+    def test_all_scope_recovers_direct_shift(self):
+        d = B1.build(monthly(np.random.default_rng(8)))
+        d["y6"] += 4 * d.H * d.R - 1.5 * d.H + 2 * d.H * d.P
+        f = B1.fit(d, 6, 0, 0)
+        self.assertAlmostEqual(f["theta"], 4, delta=2.5)
+        self.assertAlmostEqual(f["hike_rising"] - f["hike_steady"], f["theta"], places=6)
+
     def test_block1_recovers_effect_and_size(self):
-        f = [B1.fit(B1.build(monthly(np.random.default_rng(10 + s), 6.0)), 6, 0, 0)["theta"] for s in range(12)]
+        f = [B1.fit(B1.build(monthly(np.random.default_rng(10 + s), 6.0)), 6, 0, 0, "pressure")["theta"] for s in range(12)]
         self.assertAlmostEqual(np.mean(f), 6, delta=1.6)
         p = [B1.fit(B1.build(monthly(np.random.default_rng(50 + s))), 6, 499, s)["p"] for s in range(60)]
         self.assertLess(np.mean(np.array(p) <= .1), .22)
@@ -98,7 +105,7 @@ class T(unittest.TestCase):
             if i == 0:
                 x[-3:, 5] -= 8
             y = x[:, 0] * .5 + x[:, 5] * 1.0 + rng.normal(size=26) * .5
-            rows.append(pd.DataFrame(x, columns=[*B3.B["base"], *B3.B["add"]]).assign(iso=iso, year=range(2000, 2026), reer=y))
+            rows.append(pd.DataFrame(x, columns=[*B3.B["base"], "claims_l1", "ge_l1"]).assign(iso=iso, year=range(2000, 2026), reer=y))
         r = B3.compare(pd.concat(rows, ignore_index=True), B3.B["add"], 60, 1)
         self.assertLess(r["gap_base"], -4)
         self.assertLess(abs(r["gap_aug"]), 1.5)
