@@ -28,7 +28,7 @@ def effect(Y: np.ndarray, base: int, steps, unit: int = 0) -> dict:
     q = r["sd"] * np.sqrt(np.array(steps))
     k = B["pressure_match"]["lookback_days"]
     rel = Y[:, unit] - Y[:, d].mean(1)
-    r.update(t=r["sdid"] / q, t_sc=r["sc"] / q, pressure=(rel[base] - rel[base - k]) / (r["sd"] * np.sqrt(k)))
+    r.update(t=r["sdid"] / q, t_sc=r["sc"] / q, t_an=r["anch"] / q, pressure=(rel[base] - rel[base - k]) / (r["sd"] * np.sqrt(k)))
     return r
 
 
@@ -48,7 +48,7 @@ def run(X: pd.DataFrame, measures: dict, packages: dict) -> dict:
     lo = max(ix.searchsorted(pd.Timestamp(pt["start"])), T0)
     grid = [b for b in range(lo, ix.searchsorted(pd.Timestamp(pt["end"])), pt["step_days"]) if b + max(H) <= first]
     P = [effect(Y, b, H) for b in grid]
-    pt_t, pt_sc = np.array([p["t"] for p in P]), np.array([p["t_sc"] for p in P])
+    pt_t, pt_sc, pt_an = (np.array([p[k] for p in P]) for k in ("t", "t_sc", "t_an"))
     pp = np.array([p["pressure"] for p in P])
     rows, weights = [], {}
     for i, k in enumerate(order):
@@ -68,7 +68,13 @@ def run(X: pd.DataFrame, measures: dict, packages: dict) -> dict:
                          "p_app_sc": pvals(r["t_sc"][j], pt_sc[near, a])[0], "p_space": pvals(r["t"][j], np.array(space)[:, j])[0],
                          "lo": r["sdid"][j] - r["sd"] * np.sqrt(h) * np.quantile(pt_t[near, a], .95),
                          "hi": r["sdid"][j] - r["sd"] * np.sqrt(h) * np.quantile(pt_t[near, a], .05),
-                         "detectable": -r["sd"] * np.sqrt(h) * np.quantile(pt_t[near, a], .05)})
+                         "critical": -r["sd"] * np.sqrt(h) * np.quantile(pt_t[near, a], .05),
+                         # effect needed for 80% power in the 5% one-sided test
+                         "mde80": r["sd"] * np.sqrt(h) * (np.quantile(pt_t[near, a], .8) - np.quantile(pt_t[near, a], .05)),
+                         # same donor weights, measured from the baseline fixing (added after review)
+                         "anch": r["anch"][j], "p_anch": pvals(r["t_an"][j], pt_an[near, a])[0],
+                         "anch_lo": r["anch"][j] - r["sd"] * np.sqrt(h) * np.quantile(pt_an[near, a], .95),
+                         "anch_hi": r["anch"][j] - r["sd"] * np.sqrt(h) * np.quantile(pt_an[near, a], .05)})
     E = pd.DataFrame(rows)
     head = E[E.h <= B["headline_horizon"]].groupby("measure").h.idxmax()
     E["headline"], E["p_holm"] = False, np.nan
@@ -77,6 +83,7 @@ def run(X: pd.DataFrame, measures: dict, packages: dict) -> dict:
     # pooled: average studentised effect against averages of random placebo sets
     rng = np.random.default_rng(B["pooled"]["seed"])
     pool = []
+    corr = {h: {"sdid": float(np.corrcoef(pp, pt_t[:, a])[0, 1]), "anch": float(np.corrcoef(pp, pt_an[:, a])[0, 1])} for a, h in enumerate(H)}
     for g, kinds in B["pooled"]["groups"].items():
         for h in B["pooled"]["horizons"]:
             s = E[(E.h == h) & E.kind.isin(kinds)]
@@ -85,9 +92,11 @@ def run(X: pd.DataFrame, measures: dict, packages: dict) -> dict:
             sets = [np.flatnonzero(np.abs(pp - q) <= B["pressure_match"]["half_width_sd"]) for q in s.pressure]
             sim = np.mean([rng.choice(pt_t[c, H.index(h)], B["pooled"]["draws"]) for c in sets], axis=0)
             sime = np.mean([rng.choice(pt_t[c, H.index(h)], B["pooled"]["draws"]) * sd * np.sqrt(h) for c, sd in zip(sets, s.sd)], axis=0)
+            an = np.mean([rng.choice(pt_an[c, H.index(h)], B["pooled"]["draws"]) * sd * np.sqrt(h) for c, sd in zip(sets, s.sd)], axis=0)
             p1, p2 = pvals(s.t.mean(), sim)
             pool.append({"group": g, "h": h, "n": len(s), "effect": s.effect.mean(), "t": s.t.mean(), "p_app": p1, "p_two": p2,
-                         "lo": s.effect.mean() - np.quantile(sime, .95), "hi": s.effect.mean() - np.quantile(sime, .05)})
+                         "lo": s.effect.mean() - np.quantile(sime, .95), "hi": s.effect.mean() - np.quantile(sime, .05),
+                         "anch": s.anch.mean(), "anch_lo": s.anch.mean() - np.quantile(an, .95), "anch_hi": s.anch.mean() - np.quantile(an, .05), "p_anch": pvals(s.anch.mean(), an)[0]})
     pk = []
     for k, m in packages.items():
         b0, last = ix.searchsorted(pd.Timestamp(m["first"])) - 1, ix.searchsorted(pd.Timestamp(m["last"])) - 1
@@ -112,7 +121,7 @@ def run(X: pd.DataFrame, measures: dict, packages: dict) -> dict:
         paths[k] = pd.Series(gap[seg] - gap[b0], index=np.arange(seg.start, seg.stop) - b0)
     pb = pd.DataFrame(pt_t, columns=[f"t{h}" for h in H], index=ix[grid]).assign(pressure=pp, sd=[p["sd"] for p in P])
     return {"effects": E, "pooled": pd.DataFrame(pool), "packages": pd.DataFrame(pk), "paths": pd.DataFrame(paths),
-            "placebos": pb, "weights": weights}
+            "placebos": pb, "weights": weights, "corr": corr}
 
 
 def main():
@@ -121,6 +130,7 @@ def main():
         r[k].to_csv(C.OUT / f"b_{k}.csv", index=False)
     r["paths"].to_csv(C.OUT / "b_paths.csv", index_label="day")
     r["placebos"].to_csv(C.OUT / "b_placebos.csv", index_label="date")
+    json.dump(r["corr"], open(C.OUT / "b_corr.json", "w"), indent=1)
     json.dump(r["weights"], open(C.OUT / "b_weights.json", "w"), indent=1)
 
 

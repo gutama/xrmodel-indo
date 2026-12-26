@@ -3,7 +3,7 @@
 Sources: BIS bulk files (daily USD rates, broad real effective rates, policy rate), IMF
 (commodity terms of trade; government debt, WEO via DataMapper), World Bank WDI,
 Lane and Milesi-Ferretti External Wealth of Nations (Brookings), FRED (EFFR,
-Brent), and the public BI/CSIS monthly CDS series staged for the first study.
+Brent), and Bank Indonesia's monthly CDS series from the CSIS registry.
 
 Run: .venv/bin/python -I scripts/applications/idr_usd_appreciation_levers/fetch_data.py [--refresh]
 """
@@ -31,6 +31,8 @@ FX = {"ID": "IDR", "IN": "INR", "PH": "PHP", "TH": "THB", "MY": "MYR", "KR": "KR
       "XM": "EUR", "JP": "JPY", "GB": "GBP", "CA": "CAD", "SE": "SEK", "CH": "CHF"}
 ISO2 = dict(IDN="ID", IND="IN", PHL="PH", THA="TH", MYS="MY", KOR="KR", CHN="CN", BRA="BR", MEX="MX",
             ZAF="ZA", CHL="CL", COL="CO", PER="PE", POL="PL", HUN="HU", CZE="CZ", TUR="TR", RUS="RU", ISR="IL")
+CSIS = ("https://index.csis.or.id/registry/"
+            "domestic-indicators-indonesia-5-year-credit-default-swap-monthly-monthly")
 EWN = "https://www.brookings.edu/wp-content/uploads/2026/11/EWN-dataset-October-23-2026.xlsx"
 NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 
@@ -91,6 +93,20 @@ def sheet(path: Path, name: str) -> pd.DataFrame:
     return d
 
 
+def read_cds(path: Path) -> pd.Series:
+    """Bank Indonesia's monthly 5-year CDS spread, from the CSIS registry page."""
+    page = path.read_bytes().decode("utf-8", errors="replace")
+    a = page.find('{date:"2014-01-01"')
+    z = page.find("],latest:", a)
+    if a < 0 or z < 0:
+        raise ValueError("CSIS page layout changed: CDS block not found")
+    obs = re.findall(r'\{date:"(\d{4}-\d{2}-\d{2})",value:([-\d.eE]+)\}', page[a:z])
+    s = pd.Series({pd.Timestamp(d): float(v) for d, v in obs}).sort_index()
+    if s.index.to_period("M").has_duplicates:
+        raise ValueError("CDS: duplicate months")
+    return s
+
+
 def main() -> None:
     refresh = "--refresh" in sys.argv
     ST.mkdir(parents=True, exist_ok=True)
@@ -148,7 +164,7 @@ def main() -> None:
     ann = pd.DataFrame(rows)
     ann.to_csv(ST / "annual.csv", index=False)
 
-    cds = pd.read_csv(ROOT / "data/staging/idr/raw_cds_bi_monthly.csv", parse_dates=["date"]).set_index("date").cds_5y_bp
+    cds = read_cds(get("raw_cds_bi_csis.html", CSIS, refresh))
     m = pd.DataFrame({"idr": fx.IDR.resample("MS").last(), "cds": cds, "bi_rate": rate.resample("MS").last(),
                       "effr": fred["effr"].resample("MS").last(), "brent": fred["brent"].resample("MS").last(),
                       "ctot": ctm["IDN"]}).loc["2010":CFG["data"]["end"]]

@@ -53,7 +53,7 @@ class T(unittest.TestCase):
         self.assertEqual(m.baseline, "2024-04-23")
         s = E[E.measure == "hike_2026a"]
         self.assertEqual(s.h.tolist(), [1, 5])
-        self.assertTrue((pd.to_datetime(s.day) < "2026-06-01").all())
+        self.assertTrue((pd.to_datetime(s.day) < "2026-06-09").all())
 
     def panel(self):
         rows = []

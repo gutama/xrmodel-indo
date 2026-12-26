@@ -26,15 +26,17 @@ block_b:            # did the measures work?
     hike_2023:  {date: "2023-10-19", kind: hike, label: "BI hike +25"}
     hike_2024:  {date: "2024-04-24", kind: hike, label: "BI hike +25"}
     dhe_2025:   {date: "2025-02-17", kind: retention, label: "Export retention 100%/12m", note: "PP 8/2025, in force 1 Mar; intentions known from January"}
+    # Corrected after review: PP 2/2026 (enacted 14 Jan, in force 26 Feb 2026) brought in the
+    # state-bank rule. The first run used PP 21/2026 (1 Jun), which mainly relaxed it.
+    dhe_2026:   {date: "2026-01-14", kind: retention, label: "Retention via state banks", note: "PP 2/2026 enactment; plan public from 8 Dec 2025"}
     hike_2026a: {date: "2026-05-20", kind: hike, label: "BI hike +50"}
-    dhe_2026:   {date: "2026-06-01", kind: retention, label: "Retention via state banks", note: "PP 21/2026 enacted 6 May; in-force date used"}
     hike_2026b: {date: "2026-06-09", kind: hike, label: "BI off-cycle hike +25"}
     hike_2026c: {date: "2026-06-18", kind: hike, label: "BI hike +25"}
     hike_2026d: {date: "2026-11-18", kind: hike, label: "BI hike +25"}
     hike_2026e: {date: "2026-12-16", kind: hike, label: "BI hike +25"}
   packages:         # from first to last measure; read 20 and 60 days after the last
     package_2023: {first: "2023-07-14", last: "2023-10-19", label: "2023 package"}
-    package_2026: {first: "2026-05-06", last: "2026-06-18", label: "2026 package"}
+    package_2026: {first: "2026-05-20", last: "2026-06-18", label: "2026 package"}
   horizons: [1, 5, 20, 60]   # h = h-th fixing after the baseline
   pre_days: 120
   truncate_at_next_measure: true

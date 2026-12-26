@@ -15,12 +15,12 @@ K = C.CFG["block_c"]
 XS = list(K["regressors"])
 
 
-def load() -> pd.DataFrame:
+def load(start=None) -> pd.DataFrame:
     d = pd.read_csv(C.ST / "annual.csv").sort_values(["iso", "year"])
     g = d.groupby("iso")
     for v in ("nfa", "debt", "open"):
         d[f"{v}_l1"] = g[v].shift(1)
-    return d[d.year.between(*K["sample"])].dropna(subset=["reer", *XS])[["iso", "year", "reer", *XS]].reset_index(drop=True)
+    return d[d.year.between(start or K["sample"][0], K["sample"][1])].dropna(subset=["reer", *XS])[["iso", "year", "reer", *XS]].reset_index(drop=True)
 
 
 def twoway(d: pd.DataFrame, cols, unit="iso") -> np.ndarray:
@@ -30,7 +30,7 @@ def twoway(d: pd.DataFrame, cols, unit="iso") -> np.ndarray:
     return V - D @ np.linalg.lstsq(D, V, rcond=None)[0]
 
 
-def dols(d: pd.DataFrame, unit="iso", y="reer"):
+def dols(d: pd.DataFrame, unit="iso", y="reer", first=None):
     """Within (country, year) OLS with one lead and lag of each difference."""
     d = d.copy()
     extra = []
@@ -41,6 +41,8 @@ def dols(d: pd.DataFrame, unit="iso", y="reer"):
             d[f"d{k}_{v}"] = dv.groupby(d[unit]).shift(k)
             extra.append(f"d{k}_{v}")
     e = d.dropna(subset=extra)
+    if first is not None:      # earlier years used only to form differences
+        e = e[e.year >= first]
     W = twoway(e, [y, *XS, *extra], unit)
     X, yy = W[:, 1:], W[:, 0]
     b = np.linalg.lstsq(X, yy, rcond=None)[0]
@@ -98,7 +100,14 @@ def pmg(d: pd.DataFrame, th0: np.ndarray):
         th = 0.5 * th + 0.5 * new
         if done:
             break
-    return th, np.sqrt(np.diag(np.linalg.inv(A))), np.array(phis), it < 4999
+    # information for the long-run coefficients after concentrating out each phi_i
+    I = 0
+    for dy, yl, X, dof in P:
+        ec = yl - X @ th
+        f = (ec @ dy) / (ec @ ec)
+        Xe = X - np.outer(ec, ec @ X) / (ec @ ec)
+        I = I + f ** 2 / (((dy - f * ec) ** 2).sum() / dof) * Xe.T @ Xe
+    return th, np.sqrt(np.diag(np.linalg.inv(I))), np.array(phis), it < 4999
 
 
 def main():
@@ -143,9 +152,14 @@ def main():
     m = pd.read_csv(C.ST / "reer_monthly.csv", parse_dates=["date"]).set_index("date")
     ch = 100 * np.log(m.iloc[-1] / m.loc[str(K["sample"][1])].mean())
     now = ch.IDN - ch.mean()
-    r = np.random.default_rng(1)
+    # uncertainty in Indonesia's mean and the 2025 mean, added to that of the slopes
+    gi, gy = gap[d.iso == "IDN"], gap[(d.year == K["sample"][1]) & (d.iso != "IDN")]
+    rho = np.corrcoef(gi[1:], gi[:-1])[0, 1]
+    se_i, se_y = gi.std(ddof=1) / np.sqrt(len(gi)) * np.sqrt((1 + rho) / (1 - rho)), gy.std(ddof=1) / np.sqrt(len(gy) + 1)
+    wide = 1.645 * np.sqrt(np.var(Gb) + se_i ** 2 + se_y ** 2)
+    ids = [i for i, q in d.groupby("iso") if len(q) >= K["min_years_country_dynamics"]]
     json.dump({"n_dols": n, "n_panel": len(d), "r2_within": r2, "countries": int(d.iso.nunique()), "tbar": stat, "p_coint": (1 + sum(s <= stat for s in sim)) / (len(sim) + 1),
-               "tbar_crit10": float(np.quantile(sim, .1)), "phi_mean": float(phi.mean()), "phi": phi.tolist(), "pmg_converged": bool(conv),
+               "tbar_crit10": float(np.quantile(sim, .1)), "phi_mean": float(phi.mean()), "phi": dict(zip(ids, phi.tolist())), "wide": float(wide), "se_country": float(se_i), "se_year": float(se_y), "first_year": d.groupby("iso").year.min().astype(int).to_dict(), "pmg_converged": bool(conv),
                "gap_2025": float(gap[last][0]), "gap_2025_lo": float(np.quantile(Gb, .05)), "gap_2025_hi": float(np.quantile(Gb, .95)),
                "gap_sd_panel": float(gap.std()), "gap_sd_idn": float(gap[d.iso == "IDN"].std()), "latest": str(m.index[-1].date()), "reer_change_latest": float(ch.IDN),
                "reer_change_rel": float(now), "gap_latest": float(gap[last][0] + now), "gap_latest_lo": float(np.quantile(Gb, .05) + now),

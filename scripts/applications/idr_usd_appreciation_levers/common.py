@@ -48,7 +48,7 @@ def sdid(y: np.ndarray, Y: np.ndarray, post: np.ndarray, Ypost: np.ndarray) -> d
         lam = simplex_ls(Y.T, P, ridge=(1e-6 * sig) ** 2 * Y.shape[1])
         eff.append((p - P @ w) - lam @ gap)
     w0 = simplex_ls_noint(Y, y)
-    return {"sdid": np.array(eff), "sc": post - Ypost @ w0, "w": w,
+    return {"sdid": np.array(eff), "sc": post - Ypost @ w0, "anch": post - Ypost @ w, "w": w,
             "sd": float(np.diff(gap).std(ddof=1))}
 
 

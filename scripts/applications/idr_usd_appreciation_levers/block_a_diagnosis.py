@@ -60,7 +60,7 @@ def main():
     L, n = A["bootstrap"]["block_days"], len(y)
     draws = {k: [] for k in spans}
     for _ in range(A["bootstrap"]["reps"]):
-        idx = (rng.integers(0, n - L, n // L + 1)[:, None] + np.arange(L)).ravel()[:n]
+        idx = (rng.integers(0, n - L + 1, n // L + 1)[:, None] + np.arange(L)).ravel()[:n]
         bb = np.linalg.lstsq(M[idx], y[idx], rcond=None)[0]
         Z = split(R, D, bb, s0)
         for k, (a, z) in spans.items():
