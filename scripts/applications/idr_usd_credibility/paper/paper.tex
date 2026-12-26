@@ -1,0 +1,240 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,threeparttable,multirow,makecell}
+\usepackage{graphicx}
+\usepackage[labelfont=bf,font=small]{caption}
+\usepackage[authoryear,round]{natbib}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor={blue!60!black},citecolor={blue!60!black},urlcolor={blue!60!black}]{hyperref}
+\usepackage{url}
+
+\input{numbers.tex}
+% Primitive \input inside tabulars: LaTeX's \input adds hook code after the
+% file, which would start a new row before \bottomrule.
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+\setstretch{1.25}
+\renewcommand{\topfraction}{.9}\renewcommand{\bottomfraction}{.7}\renewcommand{\textfraction}{.08}\renewcommand{\floatpagefraction}{.75}
+\setlength{\parskip}{0.35em}
+
+\title{\textbf{Does Credibility Move the Rupiah?}\\[0.3em]
+\large Policy Mix, News and the Exchange Rate}
+\author{Ginanjar Utama\thanks{Institut Teknologi Bandung. Email: \href{mailto:ginanjar.utama@gmail.com}{\texttt{ginanjar.utama@gmail.com}}. The views expressed are the author's own.}\\[0.3em]\normalsize Institut Teknologi Bandung}
+\date{December 2026 \\[0.3em] \small Working paper. Comments welcome.}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+An earlier study found that most of the rupiah's fall since 2023 is its own rather than the dollar's, and that no policy measure was followed by a detectable recovery. This paper asks whether credibility is the missing piece. It runs three tests, fixed and published before estimation. First, in \MixG\ emerging economies since 2002, currencies did no better or worse after rate increases made while central bank claims on government were rising than after other increases. The six-month difference is \MixT\ percent, with a 90 percent interval of \MixCi. Second, the rupiah weakened by \NewsOne\ percent relative to its peers on the first trading day after nine adverse credibility events in 2025--2026: early exits of senior officials, rating outlook cuts and index-provider warnings. Neutral news shows no such move. Five days later the average is about the same, \NewsFive\ percent, but less certain, and this main test does not survive adjustment for the three tests run (adjusted $p=\HolmB$). Third, central bank claims on government do not explain why the rupiah looks undervalued. Allowing for them changes the estimated gap by \GapC\ points. Credibility news therefore appears to move the rupiah, by about half a percent an event. The study finds no evidence that the policy mix matters, though it could have missed differences smaller than about 3 percent.
+
+\medskip
+\noindent\textbf{Keywords:} central bank credibility, fiscal dominance, event study, local projections, exchange rates, Indonesia.\\
+\textbf{JEL codes:} F31, E52, E58, E63, G14.
+\end{abstract}
+
+\newpage
+\section{Introduction}
+
+Between the end of 2023 and the end of 2026 the rupiah fell sharply, and most of the fall was specific to Indonesia. A companion paper \citep{utama2026levers} shows this and finds that none of eleven measures, including seven rate increases, was followed by an appreciation that could be told apart from chance. It leaves the cause open and names fiscal credibility and central bank independence as candidates.
+
+Over the same period Indonesia replaced its finance minister twice. The governor and a deputy governor of Bank Indonesia (BI) left before their terms ended. Moody's and Fitch cut the outlook on the sovereign rating. MSCI froze changes to Indonesian stocks in its indexes and then proposed to remove the country from its emerging-market group. Many commentators read the weak rupiah as a verdict on these events. This paper tests that reading in three ways.
+
+The first test concerns the policy mix. If a central bank raises rates while financing the government, investors may doubt that the increase will last, or may see it as adding to the government's interest bill. \citet{blanchard2004fiscal} shows that a rate increase can then weaken the currency. \citet{hnatkovska2013nonmonotonic} find that the link between interest rates and the exchange rate can change sign with the size of the increase. I ask whether currencies fare worse after increases made while central bank claims on government are rising.
+
+The second test looks at news. \citet{moser2010governor} find that markets in emerging economies react badly on the day a central bank governor is replaced. I examine nine adverse events in Indonesia, chosen by a rule rather than by the size of the reaction.
+
+The third test concerns the level. The companion paper puts the rupiah about 10 percent below its estimated long-run value in 2025. If weak institutions or central bank financing lower that long-run value, the rupiah is less undervalued than it seems.
+
+The specification and code were committed to a public repository before any estimate was made \citep[in the spirit of][]{nosek2018preregistration}. Each block has one main test, and the three are adjusted together using the method of \citet{holm1979simple}. The precision of each test was simulated first, and two of the three were redesigned as a result (Section~\ref{sec:precision}).
+
+\section{Data and design}
+
+\subsection{Rate increases and the policy mix}
+
+The panel is monthly and covers \MixG\ emerging and recently emerging economies from 2002 to 2026. Exchange rates, policy rates and consumer prices come from the BIS \citep{bis2026data}, and central bank claims on central government from the IMF \citep{imf2026cbs}. The IMF source has no claims series for China, which is left out.
+
+The outcome is the change in 100 times the log of the monthly average exchange rate against the dollar, from the month before the rate decision to $h$ months after it. Positive numbers mean a weaker currency. An increase is a rise of at least 0.1 percentage points in the end-of-month policy rate. Claims are \textit{rising} if they grew by more than 0.25 percent of the previous year's GDP over six months. A currency is under \textit{pressure} if, in any of the previous three months, its three-month depreciation relative to the panel median exceeded one standard deviation for that currency.
+
+I estimate local projections \citep{jorda2005lp}
+\[
+s_{i,t+h}-s_{i,t-1}=\alpha_i+\delta_t+\theta_h H_{it}R_{it}+\beta_h H_{it}+\gamma_h' z_{it}+u_{it},
+\]
+where $H$ marks a rate increase and $R$ marks rising claims. The vector $z$ holds rising claims and pressure on their own, the interactions of pressure with $H$ and $R$, past depreciation over 1, 3 and 12 months, lagged inflation and the lagged policy rate. The main parameter is $\theta_6$, the difference after six months. Inference uses a wild cluster bootstrap by country \citep{cameron2008bootstrap}. This is an association. Central banks choose when to raise rates, and claims on government move for many reasons.
+
+\subsection{Credibility news}
+
+The event list covers January 2024 to December 2026 and follows a fixed rule: every rating or outlook action by Fitch, Moody's and S\&P; every MSCI notice on Indonesia's index treatment or market class; and every exit of a finance minister or BI board member before the end of a term. An event is adverse if it lowers a rating or outlook, adds a restriction or a newly stated step towards reclassification, or is an early exit. All other events are neutral. None qualifies as favourable. The rule treats both changes of finance minister alike, whatever was thought of the person leaving. Sources are listed in the appendix.
+
+Exchange rates are quoted at the European Central Bank fixing, about 14:15 in Frankfurt. The baseline is the last fixing before the news. Twelve emerging-market currencies are weighted so that together they track the rupiah over the preceding 120 trading days, using the regularised weights of \citet{arkhangelsky2021synthetic}. The effect is the change in the rupiah minus the change in the weighted peers, as in a synthetic control \citep{abadie2010synthetic}. Synthetic difference-in-differences is the check. The same calculation on dates from July 2010 to July 2023 supplies the reference distribution, using only dates that followed similar pressure on the rupiah. The main test is the mean effect over the nine adverse events after five trading days, two-sided. One-day effects were specified in advance as a secondary horizon.
+
+\subsection{The long-run value}
+
+As in the companion paper, the real effective exchange rate of each economy is related to the commodity terms of trade \citep{gruss2019commodity}, productivity, net foreign assets \citep{lane2018external}, government debt and openness, with country and year effects, over 2000--2025 \citep{clark1999exchange,ricci2013real}. Estimation is by panel dynamic OLS \citep{mark2003cointegration}. I then add central bank claims on government, in percent of GDP and lagged one year. The main test is the change in Indonesia's 2025 gap, with uncertainty from resampling countries. Both versions use the same \GapN\ observations. Versions with governance scores \citep{kaufmann2011wgi,worldbank2026} are descriptive only.
+
+\subsection{Precision before estimation}\label{sec:precision}
+
+Before computing any result I simulated the smallest effect each main test would detect with 80 percent power. As first drafted, the first test compared only increases made under pressure. It would have needed a difference of \MixMdePr\ percent, more than the limit of 5 I had set in advance. The third test added governance and central bank claims together and would have needed a change of 17 points, more than the gap itself. I therefore widened the first test to all rate increases and limited the third to central bank claims. The final tests detect about \MixMde\ percent, \NewsFiveMde\ percent and \GapMde\ points. The original versions are still reported.
+
+\section{Results}
+
+\subsection{The policy mix makes no detectable difference}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.95\textwidth]{figures/fig1_mix.pdf}
+\caption{Currencies after rate increases, by policy mix}\label{fig:mix}
+\begin{minipage}{.93\textwidth}\footnotesize \textit{Notes:} Panel (a): change relative to months without an increase, for currencies not under pressure, with 90 percent bands from country-clustered errors. Panel (b): the difference, with 90 percent bootstrap bands.\end{minipage}
+\end{figure}
+
+\begin{table}[htbp]\centering\footnotesize
+\begin{threeparttable}
+\caption{Exchange rates after rate increases}\label{tab:mix}
+\begin{tabular}{lcccccc}
+\toprule
+ & Claims steady & Claims rising & Difference & 90\% interval & $p$ & Cases \\
+\midrule
+\tabinput{tables/mix}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item \textit{Notes:} Percent change (100 times log) in local currency per dollar; positive means weaker. Country-clustered standard errors in parentheses. The interval and two-sided $p$-value for the difference come from a restricted wild cluster bootstrap with 4,999 draws. Cases are increases with claims rising / steady or falling. The main test is the six-month row for all increases. In the last row effects are per percentage point of increase, capped at two points.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Six months after a rate increase, currencies are on average \AbsMixS\ percent stronger if claims were steady and \AbsMixR\ percent stronger if they were rising (Table~\ref{tab:mix}, Figure~\ref{fig:mix}). Neither can be told apart from zero. The difference is \MixT\ percent, with a 90 percent interval of \MixCi\ and $p=\MixP$. The interval rules out differences much larger than 3 percent in either direction but not smaller ones.
+
+No alternative version changes this. The difference ranges from \MixVarLo\ to \MixVarHi\ percent across them, and the smallest $p$-value is \MixVarP. Leaving out one country at a time gives \MixLooLo\ to \MixLooHi. Brazil accounts for \NBra\ of the \NRise\ increases with rising claims, so the evidence rests on fewer independent experiences than the count suggests. Among increases under pressure the difference is \MixPrT\ percent, with an interval too wide to be useful (\MixPrCi).
+
+For Indonesia the premise itself is weak in 2026. BI's claims on the government grew by only \ClRise\ percent between December 2025 and \ClEnd. By this measure the 2026 rate increases were made with steady claims, not rising ones. Claims had been rising through most of 2025, when BI was cutting rates.
+
+\subsection{The rupiah falls on credibility news}
+
+\begin{table}[htbp]\centering\footnotesize
+\begin{threeparttable}
+\caption{The rupiah around credibility news}\label{tab:events}
+\begin{tabular}{llccccc}
+\toprule
+ & & \multicolumn{2}{c}{One day} & \multicolumn{2}{c}{Five days} & Stocks \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Date & Event & Effect & $p$ & Effect & $p$ & one day \\
+\midrule
+\tabinput{tables/events}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item \textit{Notes:} Effect: rupiah minus weighted peers from the last fixing before the news, 100 times log, positive means a weaker rupiah. Two-sided $p$-values from placebo dates in 2010--2023 that followed similar pressure, unadjusted. The last column is the change in the Jakarta Composite index, 100 times log, on the first session after the news; it is not adjusted for other markets. The April 2026 MSCI notice has only \AprN\ comparable placebo dates.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.95\textwidth]{figures/fig2_news.pdf}
+\caption{Effect of each event on the rupiah relative to peers}\label{fig:news}
+\begin{minipage}{.93\textwidth}\footnotesize \textit{Notes:} Bars are 90 percent intervals from placebo dates.\end{minipage}
+\end{figure}
+
+On the first trading day the rupiah weakened against its peers after every one of the nine adverse events, though in three cases by about 0.1 percent or less (Table~\ref{tab:events}, Figure~\ref{fig:news}). The average is \NewsOne\ percent, with an interval of \NewsOneCi\ and $p\NewsOnePrel$. The average after neutral news is \NeutOne\ percent ($p=\NeutOneP$). The largest moves followed the replacement of the finance minister in September 2025 (\FinOne\ percent) and the governor's exit in July 2026 (\GovOne\ percent).
+
+After five days the average is \NewsFive\ percent. The size is the same but daily noise has accumulated, and the interval is \NewsFiveCi. This was the main test. Its $p$-value is \NewsFiveP\ alone and \HolmB\ after adjusting for the three main tests, so by the standard set in advance it is not established. It also depends on single events. Without the governor's exit the average falls to \NewsFiveLooLo\ percent ($p=\NewsFiveLooP$). The one-day result does not depend on any one event: the average stays between \NewsOneLooLo\ and \NewsOneLooHi\ percent whichever is left out.
+
+\begin{table}[htbp]\centering\small
+\begin{threeparttable}
+\caption{Adverse news by type and method}\label{tab:groups}
+\begin{tabular}{lcccc}
+\toprule
+ & One day & $p$ & Five days & $p$ \\
+\midrule
+\tabinput{tables/groups}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item \textit{Notes:} Mean effects in percent, positive means a weaker rupiah. The first row covers all nine events with the alternative estimator.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Two further checks were added after seeing these results. The first asks whether the rupiah was simply drifting down throughout the period. On \NOther\ other trading days in 2024--2026 the same calculation gives an average of \OtherOne\ percent after one day and \OtherFive\ after five. Set against those days, the one-day effect remains (excess of \ExcOne\ percent, $p\ExcOnePrel$), and the five-day effect is less clear (\ExcFive\ percent, $p=\ExcFiveP$). The second asks whether the news had leaked. The rupiah's average relative move on the day before the baseline was \DayBefore\ percent, so there is no sign of it.
+
+The type of news matters differently for currency and stocks. Official exits moved the rupiah most, by an average of \ExitOne\ percent on the first day, while stocks changed little on the day the governor's exit was announced. MSCI's notices hit stocks hardest: the Jakarta index fell \MsciOEqPct\ percent on the first session after the October proposal, and the rupiah lost \MsciOOne\ percent against its peers. With two to four events of each type this is a description, not a test.
+
+The nine one-day effects add up to \NewsOneSum\ percent. The companion paper puts the rupiah's own fall over 2024--2026 at 15.3 log points. If every one-day move lasted, these events would account for roughly a quarter of it. That is an upper-end reading of uncertain numbers: at five days the interval for the sum is \NewsFiveSumCi. Most of the fall did not happen around these dates.
+
+\subsection{Central bank claims do not explain the undervaluation}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.95\textwidth]{figures/fig3_gap.pdf}
+\caption{The rupiah's gap from its long-run value, and BI's claims on government}\label{fig:gap}
+\end{figure}
+
+\begin{table}[htbp]\centering\small
+\begin{threeparttable}
+\caption{Indonesia's 2025 gap with added variables}\label{tab:gap}
+\begin{tabular}{lcccc}
+\toprule
+Added to the five fundamentals & Countries & Gap before & Gap after & Change \\
+\midrule
+\tabinput{tables/gap}
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item \textit{Notes:} 100 times log; negative means undervalued. Each row uses one sample for both columns. Only the first row is a test; the others are descriptive.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+BI's claims on the government fell from \ClA\ percent of GDP in 2001 to \ClZ\ in 2019, then rose to \ClY\ percent by 2025 after the pandemic purchases (Figure~\ref{fig:gap}). Adding claims to the model moves the 2025 gap from \GapB\ to \GapA\ percent. The change of \GapC\ points has an interval of \GapCi\ ($p=\GapP$). The coefficient on claims is \ClB\ (standard error \ClSe). Its sign is the opposite of what central bank financing would imply, and it is not distinguishable from zero.
+
+Adding governance scores makes the rupiah look more undervalued, not less (Table~\ref{tab:gap}). The reason is that Indonesia's score for government effectiveness improved, from \GeA\ in 2002 to \GePk\ in \GePkY, before slipping to \GeY\ in 2025. A model that rewards better governance therefore expects a stronger rupiah than two decades ago. These versions are too imprecise to support a conclusion, but they give no support to the idea that weak institutions, as these scores measure them, account for the gap. Annual scores built from surveys may also be slow to register what investors saw in 2025 and 2026.
+
+\section{What this means}
+
+Credibility news appears to matter for the rupiah in the short run. The move is about half a percent an event. It shows up on the first day, does not appear after neutral news and does not reverse on average within a week. It is comparable to the one-day gain of 0.6 percent that the companion paper finds after BI's off-cycle rate increase in June 2026, which would mean that a single adverse event can offset one such increase. That comparison sets an average against a single episode, so it is only a guide to size.
+
+The tests do not support a broader story in which central bank financing of the government has undone monetary policy or lowered the rupiah's long-run value. The limits of the evidence matter here. The first test could have missed differences below about 3 percent. Claims on government also measure only one channel. They do not capture burden sharing, pressure on interest rate decisions or spending outside the budget.
+
+For policy, the practical lesson concerns events that the authorities control. Four of the nine were early departures of senior officials, and these have the largest average effect. Completing terms and announcing successions in advance would avoid that kind of news. The results do not show that doing so would bring the rupiah back to its earlier level.
+
+Several cautions apply. Nine events are few, they fall in 14 months, and some came close to other news. Fitch's decision came days after the start of the war between the United States and Iran, and the September 2025 change of minister followed violent protests. Events may themselves respond to a weak currency. There are no favourable events, so I cannot say whether good news would help by as much.
+
+\section{Conclusion}
+
+The rupiah loses about half a percent against its peers on the first trading day after adverse credibility news. The effect is clear on the first day and uncertain after a week, and it does not meet the standard set in advance for the main test. Neither the policy mix nor central bank claims on the government shows a detectable link to the exchange rate, in the months after rate increases or in the long run. Most of the rupiah's own fall since 2023 remains unexplained by measured credibility.
+
+\clearpage
+\appendix
+\section{Specification, sources and data}
+
+\textit{Timing of decisions.} The first draft of the specification failed its precision check and was changed before any estimate was computed. Both versions, and the check, are in the repository. When writing them I knew the path of the rupiah through 2026 and the companion paper's results. While verifying dates I read some press reports that described market reactions to a few events, before the list was final. The fixed rule and the two-sided tests limit the influence of that knowledge but cannot remove it.
+
+\textit{Changes from the first draft.} (i) The first test covers all rate increases instead of those under pressure. (ii) The third test adds central bank claims only. (iii) Pressure is defined by each currency's own standard deviation. The two checks based on other days in 2024--2026 and on the day before the baseline were added after the results.
+
+\textit{Event sources.} Change of finance minister, September 2025: \citet{star2025}. Deputy governor: \citet{cnn2026juda}; the resignation was dated 13 January and became public on 19 January. MSCI: \citet{msci2026jan}, \citet{nst2026} and \citet{msci2026oct}. Moody's: \citet{bi2026moodys}. Fitch: \citet{ktwb2026}. Governor: \citet{star2026perry}. Change of finance minister, September 2026: \citet{cnbc2026}. Neutral affirmations come from BI press releases and MSCI notices from press reports. MSCI's notices are issued in the evening in Jakarta or later, so their first day is the next one.
+
+\textit{Data limits.} Claims series start in October 2016 for India and 2006 for Peru, and end in January 2022 for Russia and May 2025 for Czechia, Hungary and Poland. Claims are measured in national currency and include valuation changes where the source does. Pressure uses standard deviations over the full sample. For Indonesia that includes the volatile years after 1998, so few recent months count as pressure. The long-run coefficients are in Table~\ref{tab:coef}. Governance indicators were published every two years before 2002 and are interpolated. Stock prices are the Jakarta Composite index from Yahoo Finance.
+
+\begin{table}[htbp]\centering\small
+\caption{Long-run coefficients with central bank claims}\label{tab:coef}
+\begin{tabular}{lcc}
+\toprule
+ & Coefficient (s.e.) & 90\% interval \\
+\midrule
+\tabinput{tables/coef}
+\bottomrule
+\end{tabular}
+\\[.3em]\footnotesize \textit{Notes:} Panel dynamic OLS, \GapDols\ observations, country-clustered errors; intervals from resampling countries.
+\end{table}
+
+\textit{Replication.} \texttt{fetch\_data.py} downloads the public inputs and \texttt{replicate.py} reproduces every number in about a minute.
+
+\clearpage\setstretch{1.05}\raggedright
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,27 @@
+{
+ "block_1": {
+  "rows": 4841,
+  "countries": 18,
+  "pressure_months": 1083,
+  "hikes": 597,
+  "hikes_pressure_rising": 44,
+  "hikes_pressure_steady": 139,
+  "placebo_sd": 2.6977532300190608,
+  "mde80": 7.883647498321464,
+  "max_mde": 5.0,
+  "proceed": false
+ },
+ "block_2": {
+  "h": 5,
+  "n": 9,
+  "critical": 0.4435934854099536,
+  "mde80": 0.5983535588061315,
+  "placebo_mean": 0.019526906209583986
+ },
+ "block_3": {
+  "n_panel": 401,
+  "countries": 18,
+  "sd_change": 6.1567333973908225,
+  "mde80": 17.238853512694302
+ }
+}

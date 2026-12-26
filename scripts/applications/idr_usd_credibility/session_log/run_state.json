@@ -1,0 +1,20 @@
+{
+ "run_id": "idr_usd_credibility",
+ "mode": "C",
+ "status": "closed",
+ "current_stage": 7,
+ "stages_completed": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "next_action": "none (closed)",
+ "disposition": "save_as_application",
+ "updated_at": "2026-12-26T06:09:48Z",
+ "version": "v1",
+ "script_dir": "scripts/applications/idr_usd_credibility/"
+}

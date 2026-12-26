@@ -1,0 +1,177 @@
+{
+ "entries": [
+  {
+   "stage": "0b-1: triage and model selection",
+   "iteration": 1,
+   "inputs": "Draft plan pasted by the user; revised plan approved",
+   "outputs": "Mode C, three blocks, one primary test each",
+   "decisions": [
+    {
+     "description": "Panel local projections, event study, panel DOLS",
+     "knowledge_source": "parametric (no dictionary match)",
+     "rationale": "Each block answers one question left open by the fourth study",
+     "human_confirmed": true,
+     "alternatives_considered": ""
+    }
+   ],
+   "flags": [],
+   "timestamp": "2026-12-26T05:33:51Z"
+  },
+  {
+   "stage": "2: specification",
+   "iteration": 1,
+   "inputs": "Approved plan; event dates checked in public sources",
+   "outputs": "config.yaml, code and simulated-data tests; session_log/design_precision.md",
+   "decisions": [
+    {
+     "description": "Block 1 compares all rate increases, not only those under pressure",
+     "knowledge_source": "user",
+     "rationale": "As first drafted it detected 7.9 points against a preset limit of 5",
+     "human_confirmed": true,
+     "alternatives_considered": ""
+    },
+    {
+     "description": "Block 3 tests central bank claims only; governance descriptive",
+     "knowledge_source": "user",
+     "rationale": "The joint test detected only 17 points",
+     "human_confirmed": true,
+     "alternatives_considered": ""
+    },
+    {
+     "description": "Pressure defined by each currency's own standard deviation instead of a fixed 5 percent",
+     "knowledge_source": "parametric",
+     "rationale": "A fixed cut-off would select the most volatile currencies; set before any estimate",
+     "human_confirmed": false,
+     "alternatives_considered": ""
+    },
+    {
+     "description": "Nine adverse and eight neutral events chosen by a fixed rule; two-sided tests",
+     "knowledge_source": "parametric",
+     "rationale": "Avoids choosing events by the market's reaction",
+     "human_confirmed": false,
+     "alternatives_considered": ""
+    },
+    {
+     "description": "Block 2 uses the baseline-anchored estimator",
+     "knowledge_source": "parametric",
+     "rationale": "It was the preferred reading after review of the fourth study",
+     "human_confirmed": false,
+     "alternatives_considered": ""
+    }
+   ],
+   "flags": [
+    "Some press reports read while checking dates mentioned market reactions to a few events before the list was fixed.",
+    "The rupiah's level path and the fourth study's 2025 gap were known when the design was written.",
+    "No estimate was computed before this commit."
+   ],
+   "timestamp": "2026-12-26T05:33:51Z"
+  },
+  {
+   "stage": "3: data",
+   "iteration": 1,
+   "inputs": "BIS, IMF, World Bank, External Wealth of Nations, Yahoo Finance",
+   "outputs": "data/staging/idr/cr/ (gitignored)",
+   "decisions": [
+    {
+     "description": "Stage under data/staging/idr/cr/",
+     "knowledge_source": "user",
+     "rationale": "Approved with the plan",
+     "human_confirmed": true,
+     "alternatives_considered": ""
+    }
+   ],
+   "flags": [
+    "Central bank claims: none for China; India from October 2016; Russia ends January 2022; Czechia, Hungary and Poland end May 2025"
+   ],
+   "timestamp": "2026-12-26T05:33:51Z"
+  },
+  {
+   "stage": "4: estimation",
+   "iteration": 1,
+   "inputs": "Specification committed in f92cc11; code unchanged since (session_log/spec_hashes.txt)",
+   "outputs": "Main tests: policy mix -0.3 (p 0.86); news at five days 0.46 (p 0.04); claims -0.2 points (p 0.76). Holm: 1.00, 0.13, 1.00",
+   "decisions": [],
+   "flags": [
+    "No lib function used: the panel projection with a restricted wild cluster bootstrap, placebo event study and panel DOLS are not in lib"
+   ],
+   "timestamp": "2026-12-26T05:40:10Z"
+  },
+  {
+   "stage": "5: sensibility",
+   "iteration": 1,
+   "inputs": "Outputs of the three blocks",
+   "outputs": "outputs/posthoc.json",
+   "decisions": [
+    {
+     "description": "Two post hoc checks: other days in 2024-26 and the day before the baseline",
+     "knowledge_source": "data-driven",
+     "rationale": "A drifting rupiah or a leak could mimic a news effect; neither does on day one",
+     "human_confirmed": false,
+     "alternatives_considered": ""
+    },
+    {
+     "description": "Report the one-day effect as secondary, not as the headline test",
+     "knowledge_source": "specification",
+     "rationale": "Five days was fixed as the main horizon; results do not change that",
+     "human_confirmed": false,
+     "alternatives_considered": ""
+    }
+   ],
+   "flags": [
+    "Central bank claims have the wrong sign in the long-run model, not distinguishable from zero",
+    "BI claims on government barely grew in 2026, so the 2026 increases count as made with steady claims",
+    "Brazil supplies 48 of 116 increases with rising claims",
+    "The April 2026 MSCI notice has only 5 comparable placebo dates",
+    "Jakarta index fell about 12 percent on 16 October 2026; confirmed in press reports"
+   ],
+   "timestamp": "2026-12-26T05:40:10Z"
+  },
+  {
+   "stage": "6: results",
+   "iteration": 1,
+   "inputs": "Outputs",
+   "outputs": "README.md, paper/paper.pdf (12 pages)",
+   "decisions": [],
+   "flags": [
+    "Full rerun reproduced every output file exactly; 6 study tests and the repository's documentation checks pass"
+   ],
+   "timestamp": "2026-12-26T05:40:10Z"
+  },
+  {
+   "stage": "7: disposition",
+   "iteration": 1,
+   "inputs": "User approved the proposal",
+   "outputs": "Saved as application; pull request to main",
+   "decisions": [
+    {
+     "description": "Save as application",
+     "knowledge_source": "user",
+     "rationale": "Mode C novel specification; checks passed",
+     "human_confirmed": true,
+     "alternatives_considered": ""
+    }
+   ],
+   "flags": [],
+   "timestamp": "2026-12-26T06:09:48Z"
+  }
+ ],
+ "disposition_history": [
+  {
+   "decision": "save_as_application",
+   "destination": "scripts/applications/idr_usd_credibility/",
+   "rationale": "Mode C novel specification; checks passed",
+   "decided_at": "2026-12-26T06:09:48Z",
+   "dictionary_entry_updated": false,
+   "prior_runs": []
+  }
+ ],
+ "version_history": [
+  {
+   "version": "v1",
+   "created": "2026-12-26",
+   "status": "closed",
+   "reason": "First version"
+  }
+ ],
+ "branches": {}
+}
