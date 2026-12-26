@@ -32,7 +32,7 @@
 
 \begin{abstract}
 \noindent
-The rupiah lost \RupiahLoss\ percent of its dollar value between the end of 2023 and December 2026, while the authorities raised the policy rate, launched a central bank security for foreign investors and required exporters to keep their dollar proceeds at home. I ask what would reverse the fall. First, I split the daily exchange rate into a dollar-wide part, a part shared with emerging-market currencies, and the rupiah's own part. The own part accounts for \Own\ of the \Tot\ log points, nearly all of it in 2025 and the first half of 2026, although Mexico, Brazil and the Philippines have own parts of similar size. Second, I compare the rupiah with a weighted group of twelve peers after each of \NMeas\ measures. None is followed by a detectable appreciation once multiple testing is allowed for. The clearest move, after the off-cycle rate increase of June 2026, is a gain of \AbsOffOne\ percent on the first day. The test can only detect large effects, of roughly \DetLo\ to \DetHi\ percent after 20 trading days. Third, a panel of 19 countries places the rupiah \AbsGapYHi\ to \AbsGapYLo\ percent below its estimated long-run value in 2025, and further below by November 2026. The long-run drivers have the expected signs but are imprecisely estimated. The evidence does not show that rate increases or retention rules raise the currency's level. An undervalued currency has room to recover, but the estimates do not say when.
+The rupiah lost \RupiahLoss\ percent of its dollar value between the end of 2023 and \DataEndMonth, while the authorities raised the policy rate, launched a central bank security for foreign investors and required exporters to keep their dollar proceeds at home. I ask what would reverse the fall. First, I split the daily exchange rate into a dollar-wide part, a part shared with emerging-market currencies, and the rupiah's own part. The own part accounts for \Own\ of the \Tot\ log points, nearly all of it in 2025 and the first half of 2026, although Mexico, Brazil and the Philippines have own parts of similar size. Second, I compare the rupiah with a weighted group of twelve peers after each of \NMeas\ measures. None is followed by a detectable appreciation once multiple testing is allowed for. The clearest move, after the off-cycle rate increase of June 2026, is a gain of \AbsOffOne\ percent on the first day. The test can only detect large effects reliably, of roughly \MdeLo\ to \MdeHi\ percent after 20 trading days. Third, a panel of 19 countries places the rupiah about \AbsGapY\ percent below its estimated long-run value in 2025. The 90 percent band is \AbsGapYHi\ to \AbsGapYLo\ percent counting uncertainty in the coefficients only, and \AbsGapYWideHi\ to \AbsGapYWideLo\ once the estimated country and year means are included. The gap was larger by \GapMonth\ if fundamentals did not change. The long-run drivers have the expected signs but are imprecisely estimated. The evidence does not show that rate increases or retention rules raise the currency's level. An undervalued currency has room to recover, but the estimates do not say when.
 
 \medskip
 \noindent\textbf{Keywords:} exchange rate policy, synthetic difference-in-differences, export-proceeds retention, equilibrium exchange rate, Indonesia.\\
@@ -42,13 +42,13 @@ The rupiah lost \RupiahLoss\ percent of its dollar value between the end of 2023
 \newpage
 \section{Introduction}
 
-The rupiah traded at \RateStart\ per dollar at the end of 2023 and \RateEnd\ on 21 December 2026. Over that period Bank Indonesia (BI) and the government used most of the tools available to a managed float. BI raised its policy rate in April 2024 and five times in 2026, once outside its meeting calendar \citep{bi2026hikes}. It had already introduced rupiah securities (SRBI) aimed at foreign investors in 2023 \citep{bi2023srbi}. The government required natural-resource exporters to retain 30 percent of proceeds for three months from August 2023 \citep{pp36}, raised this to 100 percent for twelve months from March 2025 for sectors other than oil and gas \citep{pp8}, and channelled the deposits through state banks from June 2026 \citep{pp21}. The rupiah kept weakening. Policy also pulled the other way for part of the period: between September 2024 and September 2025 BI cut its rate six times, from 6.25 to 4.75 percent.
+The rupiah traded at \RateStart\ per dollar at the end of 2023 and \RateEnd\ on \DataEnd. Over that period Bank Indonesia (BI) and the government used most of the tools available to a managed float. BI raised its policy rate in October 2023, in April 2024 and five times in 2026, once outside its meeting calendar \citep{bi2026hikes}. It had already introduced rupiah securities (SRBI) aimed at foreign investors in 2023 \citep{bi2023srbi}. The government required natural-resource exporters to retain 30 percent of proceeds for three months from August 2023 \citep{pp36}, raised this to 100 percent for twelve months from March 2025 for sectors other than oil and gas \citep{pp8}, and confined the deposits to state banks from February 2026 \citep{pp2}. A later amendment eased the rule for some mining exporters from June 2026 \citep{pp21}. The rupiah kept weakening. Policy also pulled the other way for part of the period: between September 2024 and September 2025 BI cut its rate six times, from 6.25 to 4.75 percent.
 
 That record does not show that the measures failed. They were adopted because the rupiah was under pressure, and it might have fallen further without them. This paper asks three questions. How much of the fall is the rupiah's own, and so within reach of domestic policy? Did the rupiah do better than comparable currencies after each measure? What moves its value in the long run, and is it now undervalued?
 
 It extends three companion papers. \citet{utama2026rupiah} finds that global shocks explain about half of the rupiah's variance and that the estimated effect of BI rate increases is unreliable. \citet{utama2026fed} measures the response to Federal Reserve surprises. \citet{utama2026predicts} finds that no structural mechanism, including a purchasing-power anchor, forecasts the rupiah better than a random walk. None evaluates the measures taken since 2023 or estimates a long-run value.
 
-The answers are more cautious than the policy debate. Most of the fall is not a dollar story. No measure is followed by an appreciation that can be told apart from chance. The rupiah looks undervalued in every version of the long-run model. The study was designed so that any of these could have come out otherwise: the specification and code were committed to a public repository before the first estimate \citep[in the spirit of][]{nosek2018preregistration}. Checks added afterwards are labelled post hoc.
+The answers are more cautious than the policy debate. Most of the fall is not a dollar story. No measure is followed by an appreciation that can be told apart from chance. The rupiah looks undervalued in every version of the long-run model. The study was designed so that any of these could have come out otherwise: the specification and code were committed to a public repository before the first estimate \citep[in the spirit of][]{nosek2018preregistration}. Checks added afterwards are labelled post hoc. One event was wrong in that specification and was corrected after review; the appendix sets out this and the other corrections.
 
 \section{Data and design}
 
@@ -58,9 +58,9 @@ Daily dollar rates come from the BIS \citep{bis2026data}. For the currencies use
 
 \subsection{The measures}
 
-I study \NMeas\ measures: seven rate increases, three steps in the retention rule and the SRBI announcement. Each is dated at its first public announcement, except the 2026 retention rule, which is dated when it came into force. BI announces in the Jakarta afternoon, before the Frankfurt fixing, so the baseline is the fixing on the previous day.
+I study \NMeas\ measures: seven rate increases, three steps in the retention rule and the SRBI announcement. Each is dated at its announcement or enactment. The state-bank rule is dated at its enactment on 14 January 2026. The plan had been public since early December 2025 and the rule took effect on 26 February, so I also report those dates. BI announces in the Jakarta afternoon, before the Frankfurt fixing, so the baseline is the fixing on the previous day.
 
-The estimator is synthetic difference-in-differences \citep{arkhangelsky2021synthetic}. It chooses weights on the twelve peers so that the weighted group tracks the rupiah over the 120 trading days before the measure, chooses weights on those days so that they resemble the day being evaluated, and takes the difference in differences. I report the effect 1, 5, 20 and 60 trading days after the baseline and stop before the next measure. A plain synthetic control \citep{abadie2010synthetic}, measured from the baseline day, is the check.
+The estimator is synthetic difference-in-differences \citep{arkhangelsky2021synthetic}. It chooses weights on the twelve peers so that the weighted group tracks the rupiah over the 120 trading days before the measure, chooses weights on those days so that they resemble the day being evaluated, and takes the difference in differences. I report the effect 1, 5, 20 and 60 trading days after the baseline and stop before the next measure. A plain synthetic control \citep{abadie2010synthetic}, measured from the baseline day, is one check. A second, added after review, keeps the weights on the peers but measures the change from the baseline day (``anchored'').
 
 The main threat is timing. Measures arrive when the rupiah is weak, and a currency under pressure may keep falling or rebound for its own reasons. I therefore repeat the estimate on \NPlac\ dates between July 2010 and July 2023 and compare each measure only with dates that followed similar pressure, meaning a 20-day relative move within half a standard deviation of the measure's own. The one-sided $p$-value is the share of those dates with an equal or stronger appreciation, each scaled by its volatility. Bands of 90 percent come from the same distribution. The headline result for each measure is its longest window up to 20 days, with a \citet{holm1979simple} adjustment across all \NMeas.
 
@@ -83,12 +83,12 @@ Following the behavioural equilibrium approach \citep{clark1999exchange,ricci201
 \bottomrule
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item Changes in $100\times\log$ rupiah per dollar; positive = weaker rupiah. 2026 ends on 21 December. The band reflects uncertainty in the factor coefficients only (block bootstrap). The last two columns are post hoc: they add the common movement of the Indian rupee and Philippine peso as a third factor.
+\item Changes in $100\times\log$ rupiah per dollar; positive = weaker rupiah. 2026 ends on \DataEnd. The band reflects uncertainty in the factor coefficients only (block bootstrap). The last two columns are post hoc: they add the common movement of the Indian rupee and Philippine peso as a third factor.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
 
-Table~\ref{tab:split} and Figure~\ref{fig:split} give the split. The rupiah moves \BetaUsd\ percent for each percent in the dollar factor and \BetaEm\ for each percent in the emerging-market factor. Together these explain \Dol\ log points and \Em\ log points of the \Tot-point fall. The remaining \Own\ points are the rupiah's own. The result does not depend on the estimation window: starting in 2010 or 2018 gives \AltHi\ or \AltLo.
+Table~\ref{tab:split} and Figure~\ref{fig:split} give the split. Over two days the rupiah moves \BetaUsd\ percent for each percent in the dollar factor and \BetaEm\ for each percent in the emerging-market factor. Together these explain \Dol\ log points and \Em\ log points of the \Tot-point fall. The remaining \Own\ points are the rupiah's own. The result does not depend on the estimation window: starting in 2010 or 2018 gives \AltHi\ or \AltLo.
 
 The years differ. In 2024 the whole fall can be put down to common factors. In 2025 the dollar weakened, which on its own would have strengthened the rupiah by about four points, and the rupiah fell anyway. Its own part was \OwnY\ points that year and \OwnZ\ in 2026. The own part peaked on \PeakDay. Since then it has shrunk by \AbsSincePeakOwn\ points while the dollar part added \SincePeakDol. The own part thus grew while BI was cutting rates and for some months after, and eased once BI was raising them. That turn coincides with the 2026 measures but does not identify their effect, which is the task of the next section.
 
@@ -99,25 +99,25 @@ The years differ. In 2024 the whole fall can be put down to common factors. In 2
 
 Two qualifications matter. First, ``own'' does not mean ``caused by Indonesia''. The Mexican peso (\OwnMXN), Brazilian real (\OwnBRL), Philippine peso (\OwnPHP) and Indian rupee (\OwnINR) also have large own parts. In a post hoc check, adding the shared movement of India and the Philippines lowers the rupiah's own part to \OwnReg. Second, long cumulative sums wander. Of the \Own\ points, \OwnTrend\ is the average pre-2024 drift, and the rest is about \OwnRatio\ times the standard deviation expected if daily surprises were independent. The own part is large, but not extraordinary for a three-year span.
 
-Monthly data offer only weak clues to its source. Over \LinkN\ months to May 2026, a regression of the own part on changes in the sovereign default spread, the policy-rate gap with the United States, the commodity terms of trade and the oil price explains \LinkR\ of the variance. Only the terms of trade carry a clear coefficient (\LinkCtot, standard error \LinkCtotSe): better export prices go with a stronger rupiah. The default spread has the expected sign but is imprecise (\LinkCds, \LinkCdsSe). A wider policy-rate gap does not go with a stronger rupiah (\LinkGap, \LinkGapSe), as one would expect if BI raises rates when the rupiah is weak.
+Monthly data offer only weak clues to its source. Over \LinkN\ months to \CdsEnd, a regression of the own part on changes in the sovereign default spread, the policy-rate gap with the United States, the commodity terms of trade and the oil price explains \LinkR\ of the variance. Only the terms of trade carry a clear coefficient (\LinkCtot\ percent per 1 percent rise in the index, standard error \LinkCtotSe): better export prices go with a stronger rupiah. The default spread has the expected sign but is imprecise (\LinkCds\ per 10 percent, \LinkCdsSe). A policy-rate gap one percentage point wider does not go with a stronger rupiah (\LinkGap, \LinkGapSe), as one would expect if BI raises rates when the rupiah is weak. Dearer oil goes with a slightly stronger rupiah given the terms of trade (\LinkOil\ per 10 percent, \LinkOilSe), which is unexpected for a net oil importer and too imprecise to interpret.
 
 \section{Did the measures strengthen the rupiah?}
 
 \begin{table}[t]\centering\footnotesize
 \begin{threeparttable}
 \caption{The rupiah after each measure, relative to peers}\label{tab:measures}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{llcccccrc}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{llcccccrrc}
 \toprule
-& & \multicolumn{4}{c}{Effect after trading days ($p$-value)} & \multicolumn{3}{c}{Headline window}\\
-\cmidrule(lr){3-6}\cmidrule(lr){7-9}
-Date & Measure & 1 & 5 & 20 & 60 & 90\% band & SC & Holm $p$\\
+& & \multicolumn{4}{c}{Effect after trading days ($p$-value)} & \multicolumn{4}{c}{Headline window}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+Date & Measure & 1 & 5 & 20 & 60 & 90\% band & Anch. & SC & Holm $p$\\
 \midrule
 \tabinput{tables/measures.tex}
 \bottomrule
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item Synthetic difference-in-differences, $100\times\log$ rupiah per dollar; negative = stronger. One-sided $p$-values for appreciation against placebo dates after similar pressure. Dashes: the window would run into the next measure or past the data. The headline window is the longest one up to 20 days. SC: synthetic control for that window. Rate changes in basis points.
+\item Synthetic difference-in-differences, $100\times\log$ rupiah per dollar; negative = stronger. One-sided $p$-values for appreciation against placebo dates after similar pressure. Dashes: the window would run into the next measure or past the data. The headline window is the longest one up to 20 days. Anch.: same peer weights, measured from the baseline day (post hoc). SC: synthetic control. Rate changes in basis points.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -129,39 +129,40 @@ Date & Measure & 1 & 5 & 20 & 60 & 90\% band & SC & Holm $p$\\
 
 Table~\ref{tab:measures} and Figure~\ref{fig:measures} show no reliable appreciation. The smallest adjusted $p$-value is \HolmMin. Of \NEst\ estimates, \NLow\ have an unadjusted $p$-value of 0.05 or less, where about \NLowExp\ would be expected by chance.
 
-\textit{Rate increases.} The two low $p$-values both follow rate increases. After the off-cycle increase of 9 June 2026 the rupiah gained \AbsOffOneRaw\ percent in a day, or \AbsOffOne\ relative to peers ($p=\OffOneP$). After five days the estimate is \OffFive\ ($p=\OffFiveP$). After the November 2026 increase the estimate is \NovFive\ at five days ($p=\NovFiveP$), fading to \NovTwenty\ at twenty ($p=\NovTwentyP$). Other increases were followed by a rupiah that did no better than peers. Averaged over all available increases, the effect is \HikeFive\ after five days (90 percent band \HikeFiveCi) and \HikeTwenty\ after twenty (\HikeTwentyCi).
+\textit{Rate increases.} The two low $p$-values both follow rate increases. After the off-cycle increase of 9 June 2026 the rupiah gained \AbsOffOneRaw\ percent in a day, or \AbsOffOne\ relative to peers ($p=\OffOneP$). BI announced other steps the same day, including higher SRBI yields, cheaper hedging swaps for foreign investors and more intervention \citep{bi2026june}, so the move is not the effect of the rate alone. After five days the estimate is \OffFive\ ($p=\OffFiveP$). After the November 2026 increase the estimate is \NovFive\ at five days ($p=\NovFiveP$), fading to \NovTwenty\ at twenty ($p=\NovTwentyP$). Other increases were followed by a rupiah that did no better than peers. Averaged over all available increases, the effect is \HikeFive\ after five days (90 percent band \HikeFiveCi) and \HikeTwenty\ after twenty (\HikeTwentyCi). Anchored at the baseline day, both averages are close to zero (\HikeFiveAn\ and \HikeTwentyAn).
 
-\textit{Rate cuts (post hoc).} If increases help, cuts should hurt. Applied to the six cuts of 2024--2025, the same estimator gives an average of \CutFive\ after five days (\CutFiveCi) and \CutTwenty\ after twenty (\CutTwentyCi). The rupiah was slightly weaker, again within the range of chance. The tests see only short windows around each decision. They cannot rule out that the cumulative 1.5 point easing, much of it expected, contributed to the weakness of 2025.
+\textit{Rate cuts (post hoc).} If increases help, cuts should hurt. Applied to the six cuts of 2024--2025, the same estimator gives an average of \CutFive\ after five days (\CutFiveCi) and \CutTwenty\ after twenty (\CutTwentyCi). The rupiah was slightly weaker, again within the range of chance (one-sided $p$ for a weaker rupiah \CutFiveP\ and \CutTwentyP). The tests see only short windows around each decision. They cannot rule out that the cumulative 1.5 point easing, much of it expected, contributed to the weakness of 2025.
 
-\textit{Retention rules.} The rupiah was weaker relative to peers after each step. The average is \RetFive\ after five days (\RetFiveCi). Sixty days after the 2025 rule was announced the estimate is \DheSixty\ (\DheSixtyCi). This is not evidence that retention weakens the rupiah. The window includes the global tariff shock of April 2025, there are only three steps, and intentions were known before the 2025 announcement. It does rule out a large and quick gain.
+\textit{Retention rules.} The rupiah was weaker relative to peers after each step. The average is \RetFive\ after five days (\RetFiveCi), within the range of chance. Sixty days after the 2025 rule was announced the estimate is \DheSixty\ (\DheSixtyCi). This is not evidence that retention weakens the rupiah. The window includes the global tariff shock of April 2025, there are only three steps, and intentions were known before the 2025 announcement. The dating of the state-bank rule matters. Twenty days after enactment the estimate is \RdEnact\ (\RdEnactCi), and after the plan became public it is \RdPlan\ (\RdPlanCi). Twenty days after the rule took effect it is \RdForce\ (\RdForceCi, $p=\RdForceP$, Holm $p=\RdForceHolm$), the strongest reading in the study. I do not treat that as the effect of the rule. The rupiah itself hardly moved (\RdForceRaw); its peers fell. War between the United States and Iran broke out within days and hit other Asian currencies \citep{pesek2026}. Enactment is the main date because it matches the treatment of the earlier steps, not because of what it shows.
 
 \textit{SRBI.} The estimate after 20 days is \Srbi\ (\SrbiCi). It has the hoped-for sign and is too imprecise to interpret.
 
 \begin{table}[t]\centering\small
 \begin{threeparttable}
 \caption{Measures taken together}\label{tab:pooled}
-\begin{tabular}{lccrccc}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccrcccc}
 \toprule
-\multicolumn{7}{l}{\textit{Panel a. Average effect by type}}\\
-& Days & Measures & Effect & 90\% band & $p$, stronger & $p$, two-sided\\
+\multicolumn{8}{l}{\textit{Panel a. Average effect by type}}\\
+& Days & Measures & Effect & 90\% band & $p$, stronger & $p$, two-sided & Anchored\\
 \midrule
 \tabinput{tables/pooled.tex}
 \midrule
-\multicolumn{7}{l}{\textit{Panel b. Policy packages, from the first measure to 20 or 60 days after the last}}\\
-& Days after & Raw move & Effect & 90\% band & $p$, stronger & SC\\
+\multicolumn{8}{l}{\textit{Panel b. Policy packages, from the first measure to 20 or 60 days after the last}}\\
+& Days after & Raw move & Effect & 90\% band & $p$, stronger & $p$, two-sided & Check\\
 \midrule
 \tabinput{tables/packages.tex}
 \bottomrule
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item Units as in Table~\ref{tab:measures}. Panel b uses all placebo dates. The pre-registered comparison with dates after similar pressure is not informative for 2026, when only \PkMatch\ dates match; the change is post hoc.
+\item Units as in Table~\ref{tab:measures}. Anchored: same peer weights, measured from the baseline day (post hoc). SC: synthetic control. The 2026 package starts with the rate increase of 20 May. Panel a draws placebo dates for each measure independently, although measures close together share most of their pre-measure window, so its bands are probably too narrow.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
 
 Because the measures came in clusters, each may work only together with the others. Table~\ref{tab:pooled} treats the 2023 and 2026 clusters as packages. Neither was followed by a detectable relative appreciation, and the bands run from several points stronger to several points weaker.
 
-\textit{What the test can and cannot show.} The daily exchange rate is close to a random walk \citep{meese1983empirical,engel2005exchange}, so effects are hard to see after a few weeks. A measure would have to strengthen the rupiah by \DetLo\ to \DetHi\ percent within 20 days to be detected. Smaller gains, or a slower fall than would otherwise have happened, could be real and missed here. Some measures were partly expected and priced in before the baseline. The estimator also carries some of the weakening before a measure into the point estimate: on the first day after the 2023 retention rule it shows \DheOne\ although the rupiah moved only \DheOneRaw. The placebo dates share this feature, so the bands and $p$-values allow for it, but the point estimates should not be read alone. The synthetic control, which starts at the baseline, agrees on the overall finding but diverges at long windows after June 2026 (\JuneSixtySc\ against \JuneSixty\ at 60 days), so estimates that far out are fragile.
+\textit{What the test can and cannot show.} The daily exchange rate is close to a random walk \citep{meese1983empirical,engel2005exchange}, so effects are hard to see after a few weeks. A gain within 20 days has to reach \CritLo\ to \CritHi\ percent to be significant at 5 percent, and a measure would need a true effect of \MdeLo\ to \MdeHi\ percent to reach that four times out of five. Smaller gains, or a slower fall than would otherwise have happened, could be real and missed here. Some measures were partly expected and priced in before the baseline. The estimator also carries some of the weakening before a measure into the point estimate: on the first day after the 2023 retention rule it shows \DheOne\ although the rupiah moved only \DheOneRaw. Across placebo dates the estimate has a correlation of up to \CorSdid\ with earlier pressure. The placebo dates share this feature, so the bands and $p$-values allow for it, but the point estimates should not be read alone. The anchored estimate removes most of it (correlation \CorAnch\ at five days) and leads to the same conclusion. Estimates 60 days out are fragile: after June 2026 the three methods give \JuneSixty, \JuneSixtyAn\ (anchored) and \JuneSixtySc\ (synthetic control).
 
 \section{The long-run anchor}
 
@@ -184,11 +185,11 @@ Because the measures came in clusters, each may work only together with the othe
 \end{threeparttable}
 \end{table}
 
-Table~\ref{tab:coef} reports the drivers. All five dynamic OLS coefficients have the expected sign. None has a resampling band that excludes zero. Relative productivity is the best supported: a rise of 10 percent goes with a real appreciation of \EffProd\ percent (\EffProdCi), and the two estimators agree. Net foreign assets have the sign found by \citet{lane2004transfer}, with an effect of \EffNfa\ percent for an improvement of 10 percent of GDP (\EffNfaCi). The estimators disagree about debt and openness, so I draw no conclusion from either. A residual test against simulated random walks rejects the absence of a long-run relation ($p=\PCoint$), and the pooled mean group estimate implies that about a third of a gap closes each year on average.
+Table~\ref{tab:coef} reports the drivers. All five dynamic OLS coefficients have the expected sign. None has a resampling band that excludes zero. Relative productivity is the best supported: a rise of 10 percent goes with a real appreciation of \EffProd\ percent (\EffProdCi), and the two estimators agree. Net foreign assets have the sign found by \citet{lane2004transfer}, with an effect of \EffNfa\ percent for an improvement of 10 percent of GDP (\EffNfaCi). The estimators disagree about debt and openness, so I draw no conclusion from either. A residual test against simulated random walks rejects the absence of a long-run relation ($p=\PCoint$), and the pooled mean group estimate implies that about a third of a gap closes each year on average. Turkey is an exception: its adjustment coefficient is slightly positive (\PhiTur), meaning no return to the long-run value, and Table~\ref{tab:gap} includes a version without it.
 
 \begin{figure}[t]\centering
 \includegraphics[width=.95\textwidth]{figures/fig3_gap.pdf}
-\caption{The rupiah's estimated misalignment. Below zero = undervalued. Bands reflect uncertainty in the coefficients only.}\label{fig:gap}
+\caption{The rupiah's estimated misalignment. Below zero = undervalued. Bands reflect uncertainty in the coefficients only; including the estimated country and year means widens the 2025 band to \GapYWideLo\ to \GapYWideHi.}\label{fig:gap}
 \end{figure}
 
 \begin{table}[t]\centering\small
@@ -196,20 +197,20 @@ Table~\ref{tab:coef} reports the drivers. All five dynamic OLS coefficients have
 \caption{How far the undervaluation depends on the model (post hoc)}\label{tab:gap}
 \begin{tabular}{lrrrc}
 \toprule
-& Gap 2025 & Gap Nov 2026 & S.d. of gap & Rank of 2025\\
+& Gap 2025 & Gap \GapMonth\ & S.d. of gap & Rank of 2025\\
 \midrule
 \tabinput{tables/gap.tex}
 \bottomrule
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item Gaps in $100\times\log$; negative = undervalued. The November 2026 gap adds the change in Indonesia's real effective rate relative to the panel and holds fundamentals at 2025. Rank 1 = most undervalued year.
+\item Gaps in $100\times\log$; negative = undervalued. The \GapMonth\ gap adds the change in Indonesia's real effective rate relative to the countries in each version and holds fundamentals at 2025. Rank 1 = most undervalued year.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
 
-Figure~\ref{fig:gap} shows the gap. In 2025 the real effective rupiah was \AbsGapY\ percent below its fitted long-run value (90 percent band \AbsGapYHi\ to \AbsGapYLo), about \GapRatio\ times the usual size of its deviations. Its real effective rate then fell by a further \AbsReerCh\ percent to November 2026, which widens the gap to \AbsGapNow\ if fundamentals have not changed since 2025. Table~\ref{tab:gap} shows that the sign holds in all eleven variants, with a 2025 range of \GapMin\ to \GapMax. Even with no fundamentals at all, the gap is \GapNoF.
+Figure~\ref{fig:gap} shows the gap. In 2025 the real effective rupiah was \AbsGapY\ percent below its fitted long-run value (90 percent band \AbsGapYHi\ to \AbsGapYLo\ for the coefficients alone, \AbsGapYWideHi\ to \AbsGapYWideLo\ with the country and year means), about \GapRatio\ times the usual size of its deviations. Its real effective rate then fell by a further \AbsReerCh\ percent to \GapMonth\ while the panel average rose by \PeerCh. The relative fall of \AbsReerRel\ widens the gap to \AbsGapNow\ if fundamentals have not changed since 2025. Table~\ref{tab:gap} shows that the sign holds in all \NVar\ versions, with a 2025 range of \GapMin\ to \GapMax. Even with no fundamentals at all, the gap is \GapNoF.
 
-Undervaluation is not a forecast. The bands leave out the ordinary noise around the long-run relation. The November figure would be too large if the fundamentals worsened in 2026. The model cannot separate a temporary overshoot from a lasting loss of confidence that it does not measure. In real-time tests, a purchasing-power anchor did worse than a random walk for the rupiah in 2022--2026 \citep{utama2026predicts}, in line with the slow and uneven reversion found elsewhere \citep{rogoff1996purchasing}. A real gap can also close through inflation, not only through a stronger nominal rate.
+Undervaluation is not a forecast. The bands leave out the ordinary noise around the long-run relation. The \GapMonth\ figure would be too large if the fundamentals worsened in 2026. The model cannot separate a temporary overshoot from a lasting loss of confidence that it does not measure. In real-time tests, a purchasing-power anchor did worse than a random walk for the rupiah in 2022--2026 \citep{utama2026predicts}, in line with the slow and uneven reversion found elsewhere \citep{rogoff1996purchasing}. A real gap can also close through inflation, not only through a stronger nominal rate.
 
 \section{What the levers can do}
 
@@ -252,11 +253,13 @@ Most of the rupiah's fall since 2023 is its own rather than the dollar's, though
 \appendix
 \section{Specification, changes and data}
 
-\textit{Timing of decisions.} The configuration and estimation code were committed before any estimate was made. When writing them I knew the rupiah's level through 2026 and the policy dates. Two of the \NMeas\ measures were added while dates were being verified, before estimation: the 2026 retention rule and the December 2026 rate increase. SRBI was dated at its announcement rather than its first auction. The peer group was narrowed from twenty to twelve currencies so that all are quoted at the same moment; the Chinese yuan, Turkish lira and Russian rouble are excluded.
+\textit{Timing of decisions.} The configuration and estimation code were committed before any estimate was made. When writing them I knew the rupiah's level through 2026 and the policy dates. Two of the \NMeas\ measures were added while dates were being verified, before estimation: a 2026 retention rule and the December 2026 rate increase. SRBI was dated at its announcement rather than its first auction. The peer group was narrowed from twenty to twelve currencies so that all are quoted at the same moment; the Chinese yuan, Turkish lira and Russian rouble are excluded.
 
-\textit{Changes after seeing results.} None altered the main estimates. (i) A regional factor was added to the split. (ii) The packages are compared with all placebo dates because too few matched in 2026. (iii) The terms-of-trade illustration was cut from 10 points to 2, since 10 points would mean an income gain near 10 percent of GDP. (iv) Table~\ref{tab:gap} and the test of the six rate cuts were added.
+\textit{Corrections after review.} The committed specification took Regulation 21/2026, in force on 1 June 2026, for the state-bank rule. That rule came with Regulation 2/2026; Regulation 21/2026 only eased it for some mining exporters. The event was replaced and the 2026 package now starts on 20 May instead of 6 May. In the first run the average retention effect at five days was \RdFirst\ (\RdFirstCi), a weakening that no longer stands out. Review also led to the anchored estimates, the alternative dates for the state-bank rule, the wider band for the gap, a restatement of the detectable effect, corrected standard errors for the pooled mean group estimator, gaps measured against the countries in each version, one lag in the regional split, and a small fix to the block bootstrap.
 
-\textit{Data limits.} The panel is unbalanced: Korean debt data start in 2012, and Chinese data are complete only from 2004. Countries with fewer than 15 usable years are left out of the pooled mean group and residual tests. The default-spread series is Bank Indonesia's public monthly five-year series and ends in May 2026. The policy rate is adjusted for the 2016 change of instrument. All annual series are current vintages, and 2025 values may be revised. Policy rates for the United States and oil prices are from \citet{fred2026}.
+\textit{Checks added after seeing results.} (i) A regional factor was added to the split. (ii) The terms-of-trade illustration was cut from 10 points to 2, since 10 points would mean an income gain near 10 percent of GDP. (iii) Table~\ref{tab:gap} and the test of the six rate cuts were added.
+
+\textit{Data limits.} The panel is unbalanced: after lags, Korea enters in 2013, China in 2005 and Indonesia, Brazil, Mexico, Malaysia and the Philippines in 2002. The dynamic OLS forms differences within 2000--2025; taking them from 1998 raises the sample from \NDols\ to \NEarly\ observations and lowers the terms-of-trade coefficient from \BdCtot\ to \CtotEarly. Countries with fewer than 15 usable years are left out of the pooled mean group and residual tests. The default-spread series is Bank Indonesia's public monthly five-year series and ends in \CdsEnd. The policy rate is adjusted for the 2016 change of instrument. All annual series are current vintages, and 2025 values may be revised. Policy rates for the United States and oil prices are from \citet{fred2026}.
 
 \textit{Replication.} \texttt{fetch\_data.py} downloads the public inputs and \texttt{replicate.py} reproduces every number in about a minute.
 

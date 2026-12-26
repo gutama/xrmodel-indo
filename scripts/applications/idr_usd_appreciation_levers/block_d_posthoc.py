@@ -113,10 +113,10 @@ def undervaluation():
         old, K.XS[:] = list(K.XS), [x for x in K.XS if x != v]
         add(f"drop {v}", d, K.dols(d)[0])
         K.XS[:] = old
-    pd.DataFrame(out).to_csv(C.OUT / "d_gap.csv", index=False)
     b = K.dols(K.load(1998), first=2000)
     add("1998-99 in differences", d, b[0])
     pd.DataFrame({"var": K.XS, "b": b[0], "se": b[1], "n": b[2]}).to_csv(C.OUT / "d_dols_early.csv", index=False)
+    pd.DataFrame(out).to_csv(C.OUT / "d_gap.csv", index=False)
     t = d[d.iso == "IDN"].ctot.diff().std()
     json.dump({"ctot_annual_sd": float(t)}, open(C.OUT / "d_diag.json", "w"))
 

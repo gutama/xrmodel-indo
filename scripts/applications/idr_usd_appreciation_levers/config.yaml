@@ -28,7 +28,7 @@ block_b:            # did the measures work?
     dhe_2025:   {date: "2025-02-17", kind: retention, label: "Export retention 100%/12m", note: "PP 8/2025, in force 1 Mar; intentions known from January"}
     # Corrected after review: PP 2/2026 (enacted 14 Jan, in force 26 Feb 2026) brought in the
     # state-bank rule. The first run used PP 21/2026 (1 Jun), which mainly relaxed it.
-    dhe_2026:   {date: "2026-01-14", kind: retention, label: "Retention via state banks", note: "PP 2/2026 enactment; plan public from 8 Dec 2025"}
+    dhe_2026:   {date: "2026-01-14", kind: retention, label: "Retention via state banks", note: "PP 2/2026 enacted and promulgated 14 Jan, in force 26 Feb; plan public from 8 Dec 2025"}
     hike_2026a: {date: "2026-05-20", kind: hike, label: "BI hike +50"}
     hike_2026b: {date: "2026-06-09", kind: hike, label: "BI off-cycle hike +25"}
     hike_2026c: {date: "2026-06-18", kind: hike, label: "BI hike +25"}
