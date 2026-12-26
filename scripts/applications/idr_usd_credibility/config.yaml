@@ -1,0 +1,88 @@
+# Policy mix, credibility and the rupiah. Specification fixed before estimation.
+id: idr_usd_credibility
+mode: C
+data: {staging: data/staging/idr/cr, end: "2026-12-24"}
+countries: [IDN, IND, PHL, THA, MYS, KOR, CHN, BRA, MEX, ZAF, CHL, COL, PER, POL, HUN, CZE, TUR, RUS, ISR]
+
+block_1:            # does the policy mix matter for what follows a rate increase under pressure?
+  sample_start: "2002-01"
+  outcome: "100*log local currency per USD, monthly average, month t+h minus month t-1 (positive = weaker)"
+  hike: "end-of-month policy rate up by at least min_hike percentage points in month t"
+  min_hike: 0.10
+  # pressure: 3-month depreciation relative to the panel median of at least one
+  # own standard deviation, reached in any of months t-1, t-2, t-3
+  pressure: {months: 3, sd: 1.0, memory: 3}
+  # rising: central bank claims on central government up by more than this over
+  # six months to t, in percent of the previous year's GDP
+  rising: {months: 6, pct_gdp: 0.25}
+  controls: [dep1, dep3, dep12, infl_l1, rate_l1]
+  fixed_effects: [country, month]
+  horizons: [1, 3, 6, 9, 12]
+  primary: {h: 6, parameter: "hike under pressure with rising claims minus hike under pressure without"}
+  inference: "clustered by country; restricted wild cluster bootstrap-t, Rademacher; two-sided"
+  wild: {reps: 4999, seed: 21}
+  power: {reps: 1000, seed: 22, max_mde: 5.0}     # stop rule: 80 percent power effect above 5 log points
+  variants:
+    rising_0: {pct_gdp: 0.0}
+    rising_05: {pct_gdp: 0.5}
+    pressure_15: {sd: 1.5}
+    base_money: {mix: m0}                         # base money growth above its own median
+    no_TUR_RUS: {drop: [TUR, RUS]}
+    from_2010: {start: "2010-01"}
+    by_size: {size: true}                         # rate change in percentage points, capped at 2
+
+block_2:            # did credibility news move the rupiah?
+  # Rule, fixed before any return was computed: every (a) rating or outlook action by
+  # Fitch, Moody's and S&P; (b) MSCI notice on Indonesia's index treatment or market class;
+  # (c) exit of the finance minister or a BI board member before the end of the term.
+  # Window January 2024 to December 2026. Adverse = lower rating or outlook, a new
+  # restriction or a newly stated reclassification step, or an early exit. Others neutral.
+  # No event in the window is favourable under the rule.
+  # base = last ECB fixing (14:15 Frankfurt) before the news.
+  adverse:
+    finmin_2025: {date: "2025-09-08", base: "2025-09-05", kind: exit, label: "Finance minister replaced", note: "afternoon in Jakarta"}
+    bi_deputy:   {date: "2026-01-19", base: "2026-01-16", kind: exit, label: "BI deputy governor's exit confirmed", note: "resignation dated 13 Jan, public 19 Jan"}
+    msci_jan:    {date: "2026-01-27", base: "2026-01-27", kind: msci, label: "MSCI freeze and warning", note: "21:24 GMT"}
+    moodys:      {date: "2026-02-05", base: "2026-02-04", kind: rating, label: "Moody's outlook to negative", note: "by 11:18 UTC"}
+    fitch:       {date: "2026-03-04", base: "2026-03-03", kind: rating, label: "Fitch outlook to negative", note: "Asian daytime; days after the US-Iran war began"}
+    msci_jun:    {date: "2026-06-23", base: "2026-06-23", kind: msci, label: "MSCI classification review", note: "reported 24 Jun in Asia"}
+    governor:    {date: "2026-07-27", base: "2026-07-24", kind: exit, label: "BI governor's exit", note: "morning in Jakarta"}
+    finmin_2026: {date: "2026-09-14", base: "2026-09-11", kind: exit, label: "Finance minister replaced", note: "about 15:00 in Jakarta"}
+    msci_oct:    {date: "2026-10-15", base: "2026-10-15", kind: msci, label: "MSCI proposes standalone status", note: "New York release; Asia trades it on 16 Oct"}
+  neutral:
+    fitch_2024:  {date: "2024-03-15", base: "2024-03-14", label: "Fitch affirms"}
+    moodys_2024: {date: "2024-04-16", base: "2024-04-15", label: "Moody's affirms"}
+    sp_2024:     {date: "2024-07-30", base: "2024-07-29", label: "S&P affirms"}
+    fitch_2025:  {date: "2025-03-11", base: "2025-03-10", label: "Fitch affirms"}
+    sp_2025:     {date: "2025-07-29", base: "2025-07-28", label: "S&P affirms"}
+    msci_apr:    {date: "2026-04-20", base: "2026-04-20", label: "MSCI extends review"}
+    msci_jul:    {date: "2026-07-06", base: "2026-07-06", label: "MSCI keeps freeze"}
+    sp_2026:     {date: "2026-07-13", base: "2026-07-10", label: "S&P affirms"}
+  horizons: [1, 5]
+  estimator: "rupiah minus weighted peers from the baseline fixing; weights by regularised synthetic control on 120 days (fourth study)"
+  check: "synthetic difference-in-differences"
+  primary: {h: 5, parameter: "mean effect over the nine adverse events", test: "two-sided, placebo sets matched on prior pressure"}
+  placebo_time: {start: "2010-07-01", end: "2023-07-13", step_days: 3}
+  draws: 20000
+  seed: 23
+  own_part_window: ["2023-12-29", "2026-12-21"]   # fourth study: 15.3 of 17.3 points
+
+block_3:            # do institutions account for the undervaluation?
+  sample: [2000, 2025]
+  base: [ctot, prod, nfa_l1, debt_l1, open_l1]
+  add: [ge_l1, claims_l1]          # government effectiveness (x100); central bank claims on government, % of GDP
+  estimator: "panel DOLS of the fourth study; both models on the observations of the larger one"
+  primary: {parameter: "change in Indonesia's 2025 gap when the two variables are added", test: "two-sided, country bootstrap"}
+  bootstrap: {reps: 2000, seed: 24}
+  expected_signs: {ge_l1: 1, claims_l1: -1}
+  # reading: a smaller gap means weak institutions lower the rupiah's long-run value;
+  # it does not mean the rupiah is due to rise
+  variants:
+    ge_only_all_countries: {add: [ge_l1]}
+    claims_only: {add: [claims_l1]}
+    wgi_average: {add: [wgi_l1, claims_l1]}
+    plus_fiscal: {add: [ge_l1, claims_l1, rev_l1, bal_l1]}
+    no_TUR_RUS: {add: [ge_l1, claims_l1], drop: [TUR, RUS]}
+
+multiplicity: "Holm over the three primary tests"
+inference_level: 0.90
